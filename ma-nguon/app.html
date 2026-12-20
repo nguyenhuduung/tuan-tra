@@ -55,13 +55,15 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;padding:0 6px 
 nav button{flex:1;border:0;border-top:2px solid transparent;border-radius:0;background:none;color:var(--mu);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;padding:14px 2px}
 nav button.chon{color:var(--red);border-top-color:var(--red)}
 .an{display:none!important}
-#camera{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#camera{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20;background:#000;display:flex;flex-direction:column}
 #camera video{flex:1;width:100%;object-fit:cover}
 #camera .khung{position:absolute;left:50%;top:42%;width:70vw;max-width:340px;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold2);border-radius:16px;box-shadow:0 0 0 9999px rgba(18,9,10,.55)}
-#camera .duoi{padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:#120909;display:flex;gap:8px}
+#camera .duoi{padding:12px 12px calc(env(safe-area-inset-bottom) + 28px);background:#120909;display:flex;gap:8px}
 #camera .duoi button{flex:1;background:#8f1d22;border-color:#8f1d22;color:#fff}
-#camera .duoi button#nutDen{background:#3a2a1a;border-color:var(--gold2);color:#f3e2b8}
-#camera .duoi button#nutDen.bat{background:var(--gold2);color:#1a0d0d}
+#camera .camTren{position:absolute;z-index:3;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;flex-direction:column;gap:8px}
+#camera .camTren button{background:rgba(18,9,10,.8);color:#f3e2b8;border:2px solid var(--gold2);border-radius:22px;padding:10px 16px;font-size:16px;font-weight:600}
+#camera .camTren button.bat{background:var(--gold2);color:#1a0d0d}
+#camera .camBan{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);font-size:11px;color:rgba(255,255,255,.6)}
 #camera p{color:#f3e9e0;text-align:center;margin:8px;background:#120909}
 #camera .quayLai{position:absolute;z-index:2;left:12px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(18,9,10,.75);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:9px 16px;font-size:16px}
 .dang-doc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -170,13 +172,27 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <img id="anhBien" class="an" alt="Ảnh chứng nhận đăng ký xe">
       <div id="bienBao" class="canh an"></div>
       <details id="khoiChuDkx" class="an" style="margin-top:8px"><summary class="goi-y" style="cursor:pointer">Nội dung đọc được từ đăng ký xe (để đối chiếu, chép tay)</summary><pre id="chuDkx" style="white-space:pre-wrap;font-size:12.5px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:220px;overflow:auto"></pre></details>
-      <p class="goi-y">Chứng nhận đăng ký xe mẫu mới: quét mã QR. Mẫu cũ không có QR: chụp thẳng, sát giấy, không lóa; app đọc biển số, chủ xe, nhãn hiệu, số máy, số khung; cán bộ đối chiếu với giấy.</p>
+      <p class="goi-y">Chụp hoặc quét giấy đăng ký xe: app tự quét QR (lấy biển số), sau đó tự đọc chữ để bổ sung chủ xe, địa chỉ, nhãn hiệu, số loại, số máy, số khung, màu sơn, số chỗ ngồi, ngày cấp, giá trị đến. Chụp thẳng, sát giấy, không lóa. Trường nào lấy từ QR hay từ chữ được ghi ở dòng nguồn; cán bộ đối chiếu với giấy.</p>
       <label for="f_bienso">Biển số/Số đăng ký</label><input id="f_bienso" autocapitalize="characters" placeholder="Ví dụ: 77A-123.45">
       <label for="f_chuxe">Tên chủ xe</label><input id="f_chuxe">
-      <label for="f_nhanhieu">Nhãn hiệu, số loại</label><input id="f_nhanhieu">
+      <label for="f_diachichuxe">Địa chỉ chủ xe</label><input id="f_diachichuxe">
+      <div class="hang">
+        <div><label for="f_nhanhieu">Nhãn hiệu</label><input id="f_nhanhieu"></div>
+        <div><label for="f_soloai">Số loại</label><input id="f_soloai" autocapitalize="characters"></div>
+      </div>
       <div class="hang">
         <div><label for="f_somay">Số máy</label><input id="f_somay" autocapitalize="characters"></div>
         <div><label for="f_sokhung">Số khung</label><input id="f_sokhung" autocapitalize="characters"></div>
+      </div>
+      <div class="hang">
+        <div><label for="f_mausac">Màu sơn</label><input id="f_mausac"></div>
+        <div><label for="f_sochongoi">Số chỗ ngồi</label><input id="f_sochongoi" inputmode="numeric"></div>
+      </div>
+      <div class="hang">
+        <div><label for="f_dkxcap">Ngày cấp đăng ký</label><input id="f_dkxcap" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_dkxhan">Giá trị đến</label><input id="f_dkxhan" placeholder="dd/mm/yyyy"></div>
+      </div>
+      <p class="goi-y" id="dkxNguonTxt"></p>
       </div>
       <label for="f_loaipt">Loại phương tiện</label>
       <select id="f_loaipt"><option></option><option>Xe mô tô</option><option>Xe gắn máy</option><option>Xe ô tô con</option><option>Xe ô tô tải</option><option>Xe ô tô khách</option><option>Xe đầu kéo, sơ mi rơ moóc</option><option>Xe máy chuyên dùng</option><option>Xe thô sơ</option><option>Khác</option></select>
@@ -281,10 +297,12 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 
 <div id="camera" class="an">
   <button class="quayLai" id="nutQuayLaiCam">‹ Quay lại</button>
+  <div class="camTren"><button id="nutDen">Bật đèn</button><button id="nutSang">Tăng sáng</button></div>
+  <div class="camBan" id="camBan"></div>
   <video id="video" playsinline muted></video>
   <div class="khung"></div>
   <p id="camBao">Đưa mã QR vào khung</p>
-  <div class="duoi"><button id="nutDen">Bật đèn</button><button id="nutDongCam">Quay lại, nhập tay</button></div>
+  <div class="duoi"><button id="nutDongCam">Quay lại, nhập tay</button></div>
 </div>
 <canvas id="canvas" class="an"></canvas>
 
@@ -294,7 +312,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.7.2";
+const PHIEN_BAN = "0.8.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -471,7 +489,7 @@ async function moCam(cd) {
     luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
   } catch (e) { hienBao(cd.bao, "Không mở được camera: " + e.message + ". Kiểm tra quyền camera của Safari.", "loi"); return; }
   try { const tr = luong.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes("continuous")) await tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
-  denBat = false; $("nutDen").classList.remove("bat"); $("nutDen").textContent = "Bật đèn";
+  denBat = false; $("nutDen").classList.remove("bat"); $("nutDen").textContent = "Bật đèn"; tangSang = false; $("nutSang").classList.remove("bat"); $("nutSang").textContent = "Tăng sáng"; $("video").style.filter = ""; $("camBan").textContent = "Phiên bản " + PHIEN_BAN;
   cheDo = cd; soKhung = 0;
   const v = $("video"); v.srcObject = luong; await v.play();
   $("camera").classList.remove("an"); $("camBao").textContent = cd.huongDan + ". Giữ cách 10–20 cm, đủ sáng."; dangQuet = true; quetKhung();
@@ -499,10 +517,11 @@ async function quetKhung() {
         const g = vungKhung(v), n = Math.round(g.c < 700 ? g.c * 2 : Math.min(g.c, 1000)); cv.width = cv.height = n; /* vùng nhỏ thì phóng to để mã nhỏ vẫn đọc được */
         ctx.drawImage(v, g.x, g.y, g.c, g.c, 0, 0, n, n);
       }
-      d = ctx.getImageData(0, 0, cv.width, cv.height);
+      d = ctx.getImageData(0, 0, cv.width, cv.height); if (tangSang) tuongPhan(d);
       const t = await giaiMaQr(d, caKhung);
       if (t && dangQuet) {
         const cd = cheDo;
+        if (cd === CD_DKX) { const fc = document.createElement("canvas"); fc.width = v.videoWidth; fc.height = v.videoHeight; fc.getContext("2d").drawImage(v, 0, 0); anhKhungCam = fc; } /* giữ khung hình để đọc chữ bổ sung */
         if (cd.nhan(t, "camera")) { dongCam(); if (navigator.vibrate) navigator.vibrate(80); dangGiai = false; return; }
         $("camBao").textContent = cd.sai;
       }
@@ -512,14 +531,26 @@ async function quetKhung() {
   requestAnimationFrame(quetKhung);
 }
 /* Đèn flash khi quét: Safari iOS 18 trở lên cho trang web bật đèn qua camera đang mở (thuộc tính torch) */
-let denBat = false;
+let denBat = false, tangSang = false;
+const HD_DEN_PIN = "Máy hoặc trình duyệt này không cho trang web bật đèn (cần iOS 18 trở lên). Cách khác: vuốt từ góc trên bên phải màn hình xuống, chạm biểu tượng đèn pin rồi quay lại app. Đã bật \"Tăng sáng\" để quét tốt hơn.";
+function datTangSang(b) { tangSang = b; $("nutSang").classList.toggle("bat", b); $("nutSang").textContent = b ? "Tắt tăng sáng" : "Tăng sáng"; $("video").style.filter = b ? "brightness(1.45) contrast(1.3)" : ""; }
+$("nutSang").onclick = () => datTangSang(!tangSang);
 $("nutDen").onclick = async () => {
   const tr = luong && luong.getVideoTracks()[0]; if (!tr) return;
   const cap = tr.getCapabilities ? tr.getCapabilities() : {};
-  if (!cap.torch) { $("camBao").textContent = "Máy hoặc phiên bản iOS này không cho trang web bật đèn. Cập nhật iOS 18 trở lên, hoặc tăng ánh sáng xung quanh."; return; }
+  if (!cap.torch) { $("camBao").textContent = HD_DEN_PIN; datTangSang(true); return; }
   try { await tr.applyConstraints({ advanced: [{ torch: !denBat }] }); denBat = !denBat; $("nutDen").classList.toggle("bat", denBat); $("nutDen").textContent = denBat ? "Tắt đèn" : "Bật đèn"; }
-  catch (e) { $("camBao").textContent = "Không bật được đèn: " + e.message; }
+  catch (e) { $("camBao").textContent = "Không bật được đèn (" + e.message + "). " + HD_DEN_PIN; datTangSang(true); }
 };
+/* Tăng sáng: kéo giãn tương phản (cắt 2% đầu và cuối) trước khi giải mã; cũng làm sáng hình xem trước */
+function tuongPhan(d) {
+  const p = d.data, n = p.length / 4, h = new Uint32Array(256);
+  for (let i = 0; i < n; i++) h[p[i * 4 + 1]]++;
+  let lo = 0, hi = 255, c = 0; while (lo < 255 && (c += h[lo]) < n * 0.02) lo++; c = 0; while (hi > 0 && (c += h[hi]) < n * 0.02) hi--;
+  if (hi - lo < 20) return d; const k = 255 / (hi - lo);
+  for (let i = 0; i < n; i++) { const g = Math.max(0, Math.min(255, ((p[i * 4 + 1] - lo) * k) | 0)); p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = g; }
+  return d;
+}
 function dongCam() { dangQuet = false; denBat = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
 $("nutQuetCccd").onclick = () => moCam(CD_CCCD);
@@ -622,7 +653,6 @@ $("fileGplx").onchange = async e => {
   const txt = await docQrTuAnh(img);
   if (!(txt && nhanGplx(txt, "anh"))) { anhGplxGoc = img; await docGplxTuAnh(); }
 };
-["f_bienso", "f_chuxe", "f_nhanhieu", "f_somay", "f_sokhung"].forEach(i => $(i).addEventListener("input", () => { if (dkxCach && !/sửa tay/.test(dkxCach)) dkxCach += ", đã sửa tay"; }));
 $("f_gplx").addEventListener("input", () => { if (gplxCach === "QR") gplxCach = "QR, đã sửa tay"; else if (gplxCach === "Đọc ảnh") gplxCach = "Đọc ảnh, đã sửa tay"; });
 function nenAnh(img) {
   const cv = document.createElement("canvas"), tl = Math.min(1, 1280 / Math.max(img.width, img.height));
@@ -856,8 +886,9 @@ $("nutTaiOcr").onclick = async () => {
 };
 
 /* ===================== 5. ẢNH BIỂN SỐ, TỌA ĐỘ ===================== */
-let anhBien = null, dkxCach = "";
-/* Chứng nhận đăng ký xe: nội dung QR mẫu mới chưa đối chiếu trên giấy thật, nên tách theo nhãn (nếu có) và theo mẫu biển số, số khung (VIN 17 ký tự) */
+let anhBien = null, dkxNguon = {}, anhKhungCam = null;
+const DKX_TRUONG = [["bienso", "Biển số"], ["chuxe", "Tên chủ xe"], ["diachichuxe", "Địa chỉ chủ xe"], ["nhanhieu", "Nhãn hiệu"], ["soloai", "Số loại"], ["somay", "Số máy"], ["sokhung", "Số khung"], ["mausac", "Màu sơn"], ["sochongoi", "Số chỗ ngồi"], ["dkxcap", "Ngày cấp đăng ký"], ["dkxhan", "Giá trị đến"]];
+/* QR đăng ký xe thực tế chỉ chứa biển số (dạng 77F00315-x-y); các trường còn lại lấy từ chữ trên giấy. Hàm này cũng nhận QR có nhãn (nếu có mẫu khác). */
 function tachDkx(txt) {
   const t = String(txt || ""), dong = t.split(/[\n|;]+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
   const kq = { bienso: "", chuxe: "", nhanhieu: "", somay: "", sokhung: "" };
@@ -875,19 +906,79 @@ function tachDkx(txt) {
   if (!kq.sokhung) { const v = boDau(t).toUpperCase().match(/(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])/); if (v && /[A-Z]/.test(v[0]) && /\d/.test(v[0])) kq.sokhung = v[0]; }
   return kq;
 }
-function dienDkx(kq, cach) {
-  const tim = [];
-  for (const [k, ten] of [["bienso", "biển số"], ["chuxe", "chủ xe"], ["nhanhieu", "nhãn hiệu"], ["somay", "số máy"], ["sokhung", "số khung"]])
-    if (kq[k]) { $("f_" + k).value = k === "bienso" ? bsChuan(kq[k]) : kq[k]; tim.push(ten); }
-  dkxCach = cach; return tim;
+/* Đọc chữ giấy đăng ký xe mẫu mới: theo nhãn Tên chủ xe, Địa chỉ, Nhãn hiệu/Số loại, Số máy, Số khung, Màu sơn/Số chỗ ngồi, ngày cấp, giá trị đến */
+function tachDkxChu(txt) {
+  const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
+  const kq = { bienso: "", chuxe: "", diachichuxe: "", nhanhieu: "", soloai: "", somay: "", sokhung: "", mausac: "", sochongoi: "", dkxcap: "", dkxhan: "" };
+  const cat = x => x.split(/\s{3,}/).map(y => y.trim()).filter(y => (y.match(/[A-Za-zÀ-ỹ0-9]/g) || []).length >= 4).sort((a, b) => b.length - a.length)[0] || "";
+  const sauNhan = x => x.replace(/^.*[:)]\s*/, "").trim();
+  const ngay = t => { const m = t.match(/(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})/); if (m) return `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}/${m[3]}`; const d = t.replace(/[Oo]/g, "0").replace(/\D/g, ""); return d.length >= 8 && +d.slice(0, 2) <= 31 && +d.slice(2, 4) <= 12 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4, 8)}` : ""; };
+  for (let i = 0; i < kd.length; i++) {
+    const k = kd[i], tiep = dong[i + 1] || "";
+    if (!kq.chuxe && /(TEN CHU XE|OWNER)/.test(k)) { const c = cat(tiep).replace(/[^A-Za-zÀ-ỹ0-9\s-]/g, "").replace(/\s+/g, " ").trim(); if (c) kq.chuxe = c.toUpperCase(); }
+    if (!kq.diachichuxe && /(DIA CHI|ADDRESS)/.test(k)) { const c = cat(tiep).replace(/^[^A-Za-zÀ-ỹ0-9]+/, "").replace(/^[A-Z]\s{1,3}(?=[A-ZÀ-Ỹ])/, "").replace(/\s+/g, " ").trim(); if (c) kq.diachichuxe = c; }
+    if (!kq.nhanhieu && /(NHAN HIEU|BRAND)/.test(k)) {
+      const m = dong[i].match(/[:)]\s*(.+?)\s+S[ốo]\s*lo[aạ]i/i); if (m) kq.nhanhieu = m[1].replace(/[^A-Za-zÀ-ỹ0-9\s-]/g, "").trim().toUpperCase();
+      const n = dong[i].match(/model\s*code\)?\s*[:.]?\s*([A-Za-z0-9-]{4,})/i); if (n) kq.soloai = n[1].toUpperCase();
+    }
+    if (!kq.somay && /(SO MAY|ENGINE)/.test(k)) { const m = sauNhan(dong[i]).toUpperCase().replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/); if (m) kq.somay = m[0]; }
+    if (!kq.sokhung && /(SO KHUNG|CHASSIS)/.test(k)) { let m = sauNhan(dong[i]).toUpperCase().replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/); if (m) kq.sokhung = m[0].length === 17 ? m[0].replace(/[OQ]/g, "0").replace(/I/g, "1") : m[0]; }
+    if (!kq.mausac && /(MAU SON|COLOR)/.test(k)) {
+      const m = dong[i].match(/[:)]\s*(.+)$/); if (m) { const tu = []; for (const w of m[1].replace(/[^A-Za-zÀ-ỹ\s]/g, " ").split(/\s+/).filter(Boolean)) { if (w.length < 2 || /^S[ốoôo]$/i.test(w) || /[a-zà-ỹ][A-ZÀ-Ỹ]/.test(w) || /^[A-ZÀ-Ỹ]{4,}$/.test(w)) break; tu.push(w); } kq.mausac = tu.join(" "); }
+      const c = dong[i].match(/(\d{1,3})\s*$/); if (c) kq.sochongoi = c[1];
+    }
+    if (!kq.dkxhan && /(DATE OF EXPIRY|GIA TRI DEN)/.test(k)) kq.dkxhan = ngay(dong[i].replace(/^.*?(expiry\)?|ngày)\s*[:.]?/i, "")) || ngay(tiep);
+  }
+  for (const l of dong) { const nc = l.match(/(\d{1,2})\D{1,14}(\d{1,2})\D{0,10}n[aăâ]m\s*(\d{4})/i); if (nc && +nc[1] >= 1 && +nc[1] <= 31 && +nc[2] >= 1 && +nc[2] <= 12) { kq.dkxcap = `${nc[1].padStart(2, "0")}/${nc[2].padStart(2, "0")}/${nc[3]}`; break; } }
+  if (!kq.dkxhan) { const m = txt.match(/(\d{2})\/(\d{2})\/(\d{4})(?![\s\S]*\d{2}\/\d{2}\/\d{4})/); if (m && +m[3] > 2024) kq.dkxhan = m[0]; }
+  return kq;
+}
+const phieu = ds => { const d = ds.filter(Boolean), dem = {}; d.forEach(x => { const k = x.toUpperCase().replace(/\s+/g, ""); dem[k] = (dem[k] || 0) + 1; }); let tot = "", n = 0; d.forEach(x => { const c = dem[x.toUpperCase().replace(/\s+/g, "")]; if (c > n) { n = c; tot = x; } }); return tot; };
+/* Chữ trên giấy: đọc vài lần với cách xử lý ảnh khác nhau, mỗi trường chọn giá trị nhiều lần nhất */
+async function docDkxChu(img, bao) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, the = timThe(img);
+  const vung = the ? { x: Math.max(0, the.x - 0.03 * the.w), y: Math.max(0, the.y - 0.03 * the.h), w: Math.min(W, the.w * 1.06), h: the.h * 1.18 } : null;
+  if (vung) { vung.w = Math.min(vung.w, W - vung.x); vung.h = Math.min(vung.h, H - vung.y); }
+  const tho = [], ung = {};
+  const sat = the ? { x: Math.max(0, the.x), y: Math.max(0, the.y), w: Math.min(W - the.x, the.w), h: Math.min(H - the.y, the.h) } : null;
+  /* vùng sát thẻ đọc số máy, số khung tốt hơn; vùng mở rộng thêm phần đáy để thấy ngày giá trị đến */
+  for (const [psm, kieu, vg] of [[6, 1, sat], [4, 1, sat], [3, 1, sat], [6, 2, vung]]) {
+    const t = await docChu(img, bao, psm, kieu, vg); tho.push(t);
+    const k = tachDkxChu(t); for (const x in k) (ung[x] = ung[x] || []).push(k[x]);
+  }
+  const kq = {}; for (const x in ung) kq[x] = phieu(ung[x]);
+  return { kq, tho: tho.join("\n") };
+}
+function ghiNguonDkx() {
+  const t = DKX_TRUONG.filter(([k]) => $("f_" + k).value.trim()).map(([k, ten]) => `${ten}: ${dkxNguon[k] || "Tay"}`).join("; ");
+  $("dkxNguonTxt").textContent = t ? "Nguồn: " + t : ""; return t;
+}
+function apDungDkx(kq, nguon) {
+  const dat = [];
+  for (const [k, ten] of DKX_TRUONG) {
+    const v = kq[k]; if (!v) continue; const e = $("f_" + k);
+    if (nguon === "QR" || !e.value.trim() || dkxNguon[k] === "Chữ") { e.value = k === "bienso" ? bsChuan(v) : v; dkxNguon[k] = nguon; dat.push(ten.toLowerCase()); }
+  }
+  ghiNguonDkx(); return dat;
 }
 function nhanDkx(t, n) {
   if (tachCccd(t)) return false; /* tránh nhầm QR CCCD */
   const kq = tachDkx(t); if (!kq.bienso && !kq.sokhung) return false;
-  $("chuDkx").textContent = t; $("khoiChuDkx").classList.remove("an");
-  const tim = dienDkx(kq, "QR");
-  hienBao("bienBao", `Đã lấy ${tim.join(", ")} từ ${n === "camera" ? "QR" : "ảnh QR"} đăng ký xe. Đối chiếu với giấy trước khi lưu.`, "ok");
+  $("chuDkx").textContent = t.replace(/[0-9]/g, m => m); $("khoiChuDkx").classList.remove("an");
+  const tim = apDungDkx(kq, "QR");
+  hienBao("bienBao", `Đã lấy ${tim.join(", ")} từ ${n === "camera" ? "QR" : "ảnh QR"}. ${n === "camera" ? "Đang đọc chữ để bổ sung các trường còn lại..." : ""}`, "ok");
+  if (n === "camera" && anhKhungCam) { const f = anhKhungCam; anhKhungCam = null; anhBien = nenAnh(f); $("anhBien").src = anhBien; $("anhBien").classList.remove("an"); setTimeout(() => boSungDkxChu(f, tim), 300); }
   return true;
+}
+async function boSungDkxChu(img, daQr) {
+  huyDoc = false;
+  try {
+    const { kq, tho } = await docDkxChu(img, "bienBao");
+    $("chuDkx").textContent = tho.trim() || "(không đọc được chữ nào)"; $("khoiChuDkx").classList.remove("an");
+    const tim = apDungDkx(kq, "Chữ");
+    if (tim.length) { ocrDung = true; capNhatXacNhan(); }
+    hienBao("bienBao", (daQr && daQr.length ? `Từ QR: ${daQr.join(", ")}. ` : "") + (tim.length ? `Từ chữ: ${tim.join(", ")}. Đối chiếu từng ô với giấy, sửa nếu sai (số máy, số khung, số loại dễ sai 1 ký tự).` : "Không đọc được chữ trên ảnh. Chụp thẳng, sát giấy, không lóa, hoặc nhập tay."), tim.length || (daQr && daQr.length) ? "ok" : "loi");
+  } catch (x) { if (x.message !== "HUY") hienBao("bienBao", "Lỗi đọc chữ: " + x.message + ". Nhập tay.", "loi"); }
 }
 const CD_DKX = { bao: "bienBao", huongDan: "Đưa mã QR trên chứng nhận đăng ký xe vào khung", sai: "Đọc được mã QR nhưng không lấy được biển số.", nhan: nhanDkx };
 $("nutQuetDkx").onclick = () => moCam(CD_DKX);
@@ -896,24 +987,13 @@ $("fileDkx").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const img = await taiAnh(f);
   anhBien = nenAnh(img); $("anhBien").src = anhBien; $("anhBien").classList.remove("an");
-  hienBao("bienBao", "Đang tìm mã QR trong ảnh...", "");
+  hienBao("bienBao", "Đang quét mã QR trên ảnh...", "");
   const txt = await docQrTuAnh(img);
-  if (txt && nhanDkx(txt, "anh")) return;
-  huyDoc = false; /* mẫu cũ hoặc QR không đọc được: đọc chữ trên giấy */
-  try {
-    let kq = {}, tho = "";
-    for (const [psm, kieu] of [[3, 1], [6, 2], [11, 2]]) {
-      const t = await docChu(img, "bienBao", psm, kieu); tho += t + "\n";
-      const k = tachDkx(t); for (const x in k) if (!kq[x] && k[x]) kq[x] = k[x];
-      if (kq.bienso && (kq.somay || kq.sokhung)) break;
-    }
-    $("chuDkx").textContent = tho.trim() || "(không đọc được chữ nào)"; $("khoiChuDkx").classList.remove("an");
-    const tim = dienDkx(kq, "Đọc ảnh");
-    if (tim.length) { ocrDung = true; capNhatXacNhan(); }
-    hienBao("bienBao", tim.length ? "Đọc được " + tim.join(", ") + " từ ảnh. Đối chiếu với giấy, sửa nếu sai." : "Không đọc được trên ảnh. Xem \"Nội dung đọc được\" để chép tay, hoặc chụp lại thẳng, sát, không lóa.", tim.length ? "ok" : "loi");
-  } catch (x) { if (x.message !== "HUY") hienBao("bienBao", "Lỗi đọc chữ: " + x.message + ". Nhập tay.", "loi"); }
+  const daQr = txt && nhanDkx(txt, "anh") ? DKX_TRUONG.filter(([k]) => dkxNguon[k] === "QR").map(x => x[1].toLowerCase()) : [];
+  await boSungDkxChu(img, daQr); /* luôn đọc chữ để bổ sung trường QR không có */
   $("f_bienso").focus();
 };
+DKX_TRUONG.forEach(([k]) => $("f_" + k).addEventListener("input", () => { dkxNguon[k] = "Tay"; ghiNguonDkx(); }));
 $("nutGps").onclick = () => {
   if (!navigator.geolocation) return alert("Máy không hỗ trợ lấy tọa độ.");
   $("f_toado").value = "Đang lấy...";
@@ -923,7 +1003,7 @@ $("nutGps").onclick = () => {
 $("f_ketqua").onchange = () => $("khoiVp").classList.toggle("an", $("f_ketqua").value !== "Có vi phạm");
 
 /* ===================== 6. LƯU LƯỢT ===================== */
-const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "gplx", "hang", "tracuu", "bienso", "chuxe", "nhanhieu", "somay", "sokhung", "loaipt", "diadiem", "toado", "ketqua", "noidung", "sobb"];
+const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "gplx", "hang", "tracuu", "bienso", "chuxe", "diachichuxe", "nhanhieu", "soloai", "somay", "sokhung", "mausac", "sochongoi", "dkxcap", "dkxhan", "loaipt", "diadiem", "toado", "ketqua", "noidung", "sobb"];
 let dangSua = null;
 const bsChuan = s => s.toUpperCase().replace(/\s+/g, "");
 function hai(n) { return String(n).padStart(2, "0"); }
@@ -940,7 +1020,7 @@ $("nutLuu").onclick = async () => {
   if (thieu.length) return hienBao("luuBao", "Chưa lưu. Thiếu hoặc sai: " + thieu.join("; ") + ".", "loi");
   const ds = await tatCaLuot();
   l.gplxcach = l.gplx ? (gplxCach || "Nhập tay") : "";
-  l.dkxcach = l.bienso ? (dkxCach || "Nhập tay") : "";
+  l.dkxnguon = ghiNguonDkx(); l.dkxcach = l.bienso ? ([...new Set(DKX_TRUONG.filter(([k]) => $("f_" + k).value.trim()).map(([k]) => dkxNguon[k] || "Tay"))].join(" + ") || "Nhập tay") : "";
   l.docanh = ocrDung ? "Có" : "";
   if (l.tracuu === "Đang bị tạm giữ" && l.ketqua !== "Có vi phạm") { if (!confirm("GPLX đang bị tạm giữ nhưng kết quả kiểm soát là \"Không vi phạm\". Vẫn lưu?")) return; }
   l.tracuulc = l.tracuu !== "Chưa tra cứu" ? (traCuuLuc || gioNay(new Date())) : "";
@@ -958,7 +1038,7 @@ $("nutLuu").onclick = async () => {
 function lamMoi() {
   TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
   $("khoiChuDoc").classList.add("an"); $("chuDocDuoc").textContent = "";
-  anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; dkxCach = ""; $("khoiChuDkx").classList.add("an"); ocrDung = false; $("f_xacnhan").checked = false; capNhatXacNhan(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
+  anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; dkxNguon = {}; anhKhungCam = null; $("dkxNguonTxt").textContent = ""; $("khoiChuDkx").classList.add("an"); ocrDung = false; $("f_xacnhan").checked = false; capNhatXacNhan(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
 }
 $("nutXoaForm").onclick = () => { lamMoi(); $("luuBao").classList.add("an"); };
 
@@ -985,7 +1065,7 @@ async function veDs() {
 function suaLuot(l) {
   lamMoi(); TRUONG.forEach(k => $("f_" + k).value = l[k] || ""); $("khoiVp").classList.toggle("an", l.ketqua !== "Có vi phạm");
   if (l.anh) { $("anhBien").src = l.anh; $("anhBien").classList.remove("an"); }
-  gplxCach = l.gplxcach || ""; dkxCach = l.dkxcach || ""; traCuuLuc = l.tracuulc || ""; if (!l.tracuu) $("f_tracuu").value = "Chưa tra cứu";
+  gplxCach = l.gplxcach || ""; dkxNguon = {}; (l.dkxnguon || "").split("; ").forEach(x => { const m = x.split(": "); const f = DKX_TRUONG.find(y => y[1] === m[0]); if (f && m[1]) dkxNguon[f[0]] = m[1]; }); ghiNguonDkx(); traCuuLuc = l.tracuulc || ""; if (!l.tracuu) $("f_tracuu").value = "Chưa tra cứu";
   dangSua = l.id; $("nutLuu").textContent = "Lưu thay đổi lượt " + l.stt;
   document.querySelector('nav button[data-tab="tabMoi"]').click();
 }
@@ -1062,7 +1142,7 @@ const COT = [
   ["STT", l => l.stt], ["Mã lượt kiểm soát", l => l.id], ["Thời gian vi phạm", l => l.thoigian], ["Địa điểm vi phạm", l => l.diadiem], ["Tọa độ", l => l.toado],
   ["Cán bộ lập", (l, c) => c.canbo || ""], ["Tên người vi phạm", l => l.ten], ["CCCD/CMND", l => l.cccd], ["Số CMND cũ", l => l.cmnd], ["Ngày sinh", l => l.ngaysinh],
   ["Giới tính", l => l.gioitinh], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang],
-  ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Tên chủ xe", l => l.chuxe], ["Nhãn hiệu, số loại", l => l.nhanhieu], ["Số máy", l => l.somay], ["Số khung", l => l.sokhung], ["Cách lấy đăng ký xe", l => l.dkxcach || (l.bienso ? "Nhập tay" : "")], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
+  ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Tên chủ xe", l => l.chuxe], ["Địa chỉ chủ xe", l => l.diachichuxe], ["Nhãn hiệu", l => l.nhanhieu], ["Số loại", l => l.soloai], ["Số máy", l => l.somay], ["Số khung", l => l.sokhung], ["Màu sơn", l => l.mausac], ["Số chỗ ngồi", l => l.sochongoi], ["Ngày cấp đăng ký", l => l.dkxcap], ["Giá trị đến", l => l.dkxhan], ["Cách lấy đăng ký xe", l => l.dkxcach || (l.bienso ? "Nhập tay" : "")], ["Nguồn từng trường đăng ký xe", l => l.dkxnguon || ""], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
   ["Nội dung vi phạm", l => l.noidung], ["Số biên bản", l => l.sobb], ["Ảnh đăng ký xe", l => l.anh ? `anh/${l.id}_dangkyxe.jpg` : ""], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Có dùng đọc ảnh", l => l.docanh || "Không"], ["Đã xác nhận", () => "Có"]
 ];
 function taoExcel(ds, c, tenMay, ngay) {
