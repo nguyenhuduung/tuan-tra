@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tuần tra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f1ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Tuần tra</title>
+<style>
+/* Giao diện theo phần mềm hỗ trợ XLVPHC: nền kem ấm, đỏ đô, vàng đồng, thẻ kính mờ */
+:root{--red:#7a1a1f;--red2:#9e2a2b;--gold:#b8893a;--gold2:#e2c27a;--ink:#1a1a1a;--mu:#6b6670;--line:rgba(28,27,31,.09);
+--glass:rgba(255,255,255,.78);--glass2:rgba(255,255,255,.62);--sel:rgba(122,26,31,.07);--ok:#15803d;--er:#dc2626;--wa:#b45309;
+--sh1:0 1px 2px rgba(20,10,10,.06),0 8px 24px -12px rgba(40,10,10,.18);--sh2:0 2px 6px rgba(20,10,10,.08),0 24px 60px -28px rgba(60,10,10,.38);
+--font:"Be Vietnam Pro","Segoe UI Variable Text","Segoe UI",-apple-system,system-ui,sans-serif;--serif:Georgia,"Times New Roman","Noto Serif",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15px/1.55 var(--font);letter-spacing:-.005em}
+body{background:#f3f1ef radial-gradient(1200px 700px at 8% -10%,rgba(184,137,58,.16),transparent 60%) fixed,radial-gradient(900px 600px at 100% 0%,rgba(122,26,31,.12),transparent 60%) fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:url(/*LOGO*/) center 55%/62vw no-repeat;opacity:.06;filter:sepia(1) saturate(.6);pointer-events:none;z-index:0}
+header{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;
+ background:rgba(243,241,239,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--red2),var(--red))}
+header img{height:38px;width:auto}
+header .tde{flex:1;min-width:0}
+header .t2{font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t1{font-size:16px;font-weight:700;letter-spacing:.01em;line-height:1.2;text-transform:uppercase}
+header small{font-size:12px;font-weight:600;color:var(--red);background:var(--sel);padding:3px 9px;border-radius:20px;white-space:nowrap}
+main{position:relative;z-index:1;padding:12px 12px calc(env(safe-area-inset-bottom) + 92px);max-width:720px;margin:0 auto}
+.the{background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--sh2);padding:14px;margin-bottom:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.the h2{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--red);margin:0 0 10px;padding-bottom:7px;position:relative}
+.the h2::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px var(--font);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.9);color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background:rgba(255,255,255,.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6670' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,137,58,.18)}
+input[readonly]{background:rgba(240,238,236,.8)}
+.hang{display:flex;gap:8px}.hang>*{flex:1;min-width:0}
+button{font:600 15px var(--font);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);cursor:pointer}
+button:active{transform:scale(.98)}
+button.chinh{background:linear-gradient(180deg,var(--red2),var(--red));border-color:var(--red);color:#fff;letter-spacing:.03em;box-shadow:0 6px 16px -8px rgba(122,26,31,.6)}
+button.nguy{border-color:rgba(220,38,38,.35);color:var(--er);background:rgba(255,255,255,.7)}
+button:disabled{opacity:.45}
+.nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nut>button{flex:1 1 auto}
+.goi-y{font-size:13px;color:var(--mu);margin:8px 0 0}
+.canh{background:#fff8e6;border:1px solid rgba(184,137,58,.45);border-radius:12px;padding:9px 12px;font-size:14px;margin-top:10px}
+.loi{background:#fdf0ef;border-color:rgba(220,38,38,.35);color:#8a1c1c}
+.ok{background:#eef8f0;border-color:rgba(21,128,61,.35);color:#14532d}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;padding:0 6px env(safe-area-inset-bottom);background:rgba(250,248,246,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;border-top:2px solid transparent;border-radius:0;background:none;color:var(--mu);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;padding:14px 2px}
+nav button.chon{color:var(--red);border-top-color:var(--red)}
+.an{display:none!important}
+#camera{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#camera video{flex:1;width:100%;object-fit:cover}
+#camera .khung{position:absolute;left:50%;top:42%;width:70vw;max-width:340px;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold2);border-radius:16px;box-shadow:0 0 0 9999px rgba(18,9,10,.55)}
+#camera .duoi{padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:#120909;display:flex;gap:8px}
+#camera .duoi button{flex:1}
+#camera p{color:#f3e9e0;text-align:center;margin:8px;background:#120909}
+.luot{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:flex-start}
+.luot:first-child{border-top:0}
+.luot img{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#e9e5e1}
+.luot .tt{flex:1;font-size:13.5px;min-width:0}
+.luot b{font-size:15px}
+.luot button{padding:7px 12px;font-size:13px}
+.nhan{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:rgba(21,128,61,.1);color:var(--ok);margin-left:6px}
+.nhan.vp{background:var(--sel);color:var(--red)}
+#anhBien{max-width:100%;border-radius:12px;margin-top:10px}
+.chu-nho{font-size:12px;color:var(--mu)}
+.ban-quyen{text-align:center;font-size:12px;color:var(--mu);margin:6px 0 0}
+.ban-quyen b{background:linear-gradient(90deg,var(--gold),#d4a64a);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Màn hình khóa: giống màn hình đăng nhập của phần mềm */
+#khoa{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 30%,#3a1216,#12090a 70%);color:#f3e9e0;overflow:auto}
+#khoa .the{width:100%;max-width:400px;background:#1b1112;border:1px solid rgba(184,137,58,.35);border-top:3px solid var(--gold);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:22px 22px 18px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#khoa .logo{display:block;height:96px;margin:0 auto 10px}
+#khoa h2{color:#e8c47a;font-size:20px;letter-spacing:.01em}
+#khoa h2::after{background:var(--red2);width:64px}
+#khoa .goi-y{color:#cdbfb4}
+#khoa label{color:#cdbfb4}
+#khoa input{background:#120b0c;border:1px solid #6a4a3a;border-radius:9px;color:#fff;letter-spacing:.2em}
+#khoa input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(226,194,122,.18)}
+#khoa button.chinh{background:#8f1d22;border-color:#8f1d22;box-shadow:none}
+#khoa button.nguy{background:transparent;border-color:rgba(248,113,113,.35);color:#fca5a5;font-weight:500;font-size:13px}
+#khoa .loi{background:rgba(220,38,38,.12);border-color:rgba(248,113,113,.4);color:#fca5a5}
+</style>
+</head>
+<body>
+
+<!-- Màn hình khóa: nhập mã PIN -->
+<div id="khoa">
+  <div class="the">
+    <img class="logo" src="/*LOGO*/" alt="">
+    <h2>Tuần tra – kiểm soát</h2>
+    <p class="goi-y" id="khoaGoiY">Nhập mã PIN (4–8 số). Mã PIN dùng để mã hóa dữ liệu trong máy.</p>
+    <label for="pin">Mã PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+    <div id="pin2Hang"><label for="pin2">Nhập lại mã PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+    <div class="nut"><button class="chinh" id="nutMo">Mở</button></div>
+    <div id="khoaLoi" class="canh loi an"></div>
+    <div class="nut"><button class="nguy" id="nutQuenPin">Quên mã PIN: xóa toàn bộ dữ liệu</button></div>
+  </div>
+</div>
+
+<header><img src="/*LOGO*/" alt=""><div class="tde"><div class="t2" id="kicker">Phòng Cảnh sát giao thông</div><div class="t1">Tuần tra – kiểm soát</div></div><small id="demLuot">0 lượt</small></header>
+
+<main>
+  <!-- TAB: LƯỢT MỚI -->
+  <section id="tabMoi">
+    <div class="the">
+      <h2>1. Căn cước công dân</h2>
+      <div class="nut">
+        <button class="chinh" id="nutQuetCccd">Quét QR CCCD</button>
+        <button id="nutAnhCccd">Chọn ảnh CCCD</button>
+        <button id="nutGia">Điền dữ liệu giả</button>
+      </div>
+      <input type="file" id="fileCccd" accept="image/*" class="an">
+      <div id="cccdBao" class="canh an"></div>
+      <label for="f_cccd">CCCD/CMND</label><input id="f_cccd" inputmode="numeric">
+      <label for="f_cmnd">Số CMND cũ</label><input id="f_cmnd" inputmode="numeric">
+      <label for="f_ten">Tên người vi phạm</label><input id="f_ten">
+      <div class="hang">
+        <div><label for="f_ngaysinh">Ngày sinh</label><input id="f_ngaysinh" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_gioitinh">Giới tính</label><select id="f_gioitinh"><option></option><option>Nam</option><option>Nữ</option></select></div>
+      </div>
+      <label for="f_diachi">Địa chỉ thường trú</label><textarea id="f_diachi" rows="2"></textarea>
+      <label for="f_ngaycap">Ngày cấp</label><input id="f_ngaycap" placeholder="dd/mm/yyyy">
+    </div>
+
+    <div class="the">
+      <h2>2. Giấy phép lái xe</h2>
+      <div class="nut">
+        <button class="chinh" id="nutQuetGplx">Quét QR GPLX</button>
+        <button id="nutAnhGplx">Chọn ảnh GPLX</button>
+      </div>
+      <input type="file" id="fileGplx" accept="image/*" class="an">
+      <div id="gplxBao" class="canh an"></div>
+      <div class="nut"><button id="nutTraCuu">Tra cứu tạm giữ GPLX</button></div>
+      <p class="goi-y" id="traCuuGoiY">Mở trang tra cứu của Cục CSGT trên Safari, số GPLX được chép sẵn để dán.</p>
+      <label for="f_tracuu">Kết quả tra cứu tạm giữ</label>
+      <select id="f_tracuu"><option>Chưa tra cứu</option><option>Không bị tạm giữ</option><option>Đang bị tạm giữ</option><option>Không tra cứu được</option></select>
+      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: chọn ảnh để lưu kèm, nhập tay số và hạng (đọc chữ tự động làm ở giai đoạn 2).</p>
+      <div class="hang">
+        <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" inputmode="numeric"></div>
+        <div><label for="f_hang">Hạng</label><select id="f_hang"><option></option><option>A1</option><option>A</option><option>B1</option><option>B</option><option>C1</option><option>C</option><option>D1</option><option>D2</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>D2E</option><option>DE</option><option>A2</option><option>A3</option><option>A4</option><option>B2</option><option>E</option><option>FB2</option><option>FC</option><option>FD</option><option>FE</option></select></div>
+      </div>
+    </div>
+
+    <div class="the">
+      <h2>3. Phương tiện</h2>
+      <div class="nut"><button class="chinh" id="nutChupBien">Chụp biển số</button></div>
+      <input type="file" id="fileBien" accept="image/*" capture="environment" class="an">
+      <img id="anhBien" class="an" alt="Ảnh biển số">
+      <label for="f_bienso">Biển số/Số đăng ký</label><input id="f_bienso" autocapitalize="characters" placeholder="Ví dụ: 77A-123.45">
+      <label for="f_loaipt">Loại phương tiện</label>
+      <select id="f_loaipt"><option></option><option>Xe mô tô</option><option>Xe gắn máy</option><option>Xe ô tô con</option><option>Xe ô tô tải</option><option>Xe ô tô khách</option><option>Xe đầu kéo, sơ mi rơ moóc</option><option>Xe máy chuyên dùng</option><option>Xe thô sơ</option><option>Khác</option></select>
+    </div>
+
+    <div class="the">
+      <h2>4. Kết quả kiểm soát</h2>
+      <label for="f_diadiem">Địa điểm vi phạm</label><input id="f_diadiem" placeholder="Tuyến, km, xã/phường">
+      <div class="nut"><button id="nutGps">Lấy tọa độ</button></div>
+      <input id="f_toado" readonly placeholder="Tọa độ (không bắt buộc)">
+      <label for="f_ketqua">Kết quả kiểm soát</label>
+      <select id="f_ketqua"><option>Không vi phạm</option><option>Có vi phạm</option></select>
+      <div id="khoiVp" class="an">
+        <label for="f_noidung">Nội dung vi phạm</label><textarea id="f_noidung" rows="2" placeholder="Ghi đúng hành vi theo Nghị định 168/2024/NĐ-CP"></textarea>
+        <label for="f_sobb">Số biên bản</label><input id="f_sobb">
+      </div>
+    </div>
+
+    <div class="nut">
+      <button class="chinh" id="nutLuu">Lưu lượt kiểm soát</button>
+      <button id="nutXoaForm">Làm mới</button>
+    </div>
+    <div id="luuBao" class="canh an"></div>
+  </section>
+
+  <!-- TAB: DANH SÁCH -->
+  <section id="tabDs" class="an">
+    <div class="the"><h2>Các lượt trong ca</h2><div id="dsLuot"><p class="goi-y">Chưa có lượt nào.</p></div></div>
+  </section>
+
+  <!-- TAB: CA & XUẤT -->
+  <section id="tabCa" class="an">
+    <div class="the">
+      <h2>Thông tin ca</h2>
+      <label for="c_donvi">Đơn vị</label><input id="c_donvi">
+      <label for="c_to">Tổ tuần tra</label><input id="c_to">
+      <label for="c_canbo">Cán bộ</label><input id="c_canbo">
+      <div class="hang">
+        <div><label for="c_tu">Ca từ</label><input id="c_tu" type="time"></div>
+        <div><label for="c_den">đến</label><input id="c_den" type="time"></div>
+      </div>
+      <label for="c_tuyen">Tuyến/địa bàn</label><input id="c_tuyen">
+      <label for="c_may">Mã máy</label><input id="c_may" placeholder="Ví dụ: IP01">
+      <div class="nut"><button class="chinh" id="nutLuuCa">Lưu thông tin ca</button></div>
+    </div>
+    <div class="the">
+      <h2>Tra cứu tạm giữ GPLX</h2>
+      <p class="goi-y">Đầu ca: bấm "Đăng nhập trang tra cứu", đăng nhập trên Safari. Safari giữ phiên đăng nhập; các lần tra cứu sau trong ca không phải đăng nhập lại, trừ khi trang tự hết phiên. App không lưu tài khoản, mật khẩu.</p>
+      <label for="c_link">Đường link tra cứu</label><input id="c_link" inputmode="url">
+      <div class="nut"><button class="chinh" id="nutDangNhap">Đăng nhập trang tra cứu</button></div>
+      <p class="goi-y" id="dangNhapLuc"></p>
+    </div>
+    <div class="the">
+      <h2>Xuất dữ liệu cuối ca</h2>
+      <p class="goi-y">Xuất gói .zip gồm file Excel và thư mục ảnh. Lưu vào app Tệp hoặc gửi AirDrop sang MacBook.</p>
+      <div class="nut"><button class="chinh" id="nutXuat">Xuất gói dữ liệu</button></div>
+      <div id="xuatBao" class="canh an"></div>
+      <div class="nut"><button class="nguy" id="nutXoaCa">Xóa dữ liệu ca (sau khi đã chép xong)</button></div>
+      <p class="chu-nho">Bản mẫu GĐ1 – chỉ chạy thử bằng dữ liệu giả.</p>
+    </div>
+    <p class="ban-quyen"><b>Copyright by Nguyễn Hữu Dũng - Trạm CSGT Tuy Phước, Gia Lai</b></p>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="tabMoi" class="chon">Lượt mới</button>
+  <button data-tab="tabDs">Danh sách</button>
+  <button data-tab="tabCa">Ca &amp; xuất</button>
+</nav>
+
+<div id="camera" class="an">
+  <video id="video" playsinline muted></video>
+  <div class="khung"></div>
+  <p id="camBao">Đưa mã QR vào khung</p>
+  <div class="duoi"><button id="nutDongCam">Đóng</button></div>
+</div>
+<canvas id="canvas" class="an"></canvas>
+
+<script>/*LIB_JSQR*/</script>
+<script>/*LIB_XLSX*/</script>
+<script>/*LIB_JSZIP*/</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PHIEN_BAN = "0.2 (GĐ1 mẫu)";
+
+/* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
+const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
+let db = null, khoaMa = null;
+function moDb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(DB_TEN, 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore(KHO, { keyPath: "id" }); d.createObjectStore(KHO_CFG); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+function giaoDich(kho, che, fn) {
+  return new Promise((ok, no) => { const t = db.transaction(kho, che); const s = t.objectStore(kho); const kq = fn(s); t.oncomplete = () => ok(kq && kq.result); t.onerror = () => no(t.error); });
+}
+const layCfg = k => giaoDich(KHO_CFG, "readonly", s => s.get(k));
+const ghiCfg = (k, v) => giaoDich(KHO_CFG, "readwrite", s => s.put(v, k));
+const te = new TextEncoder(), td = new TextDecoder();
+async function taoKhoa(pin, muoi) {
+  const k = await crypto.subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: muoi, iterations: 200000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function maHoa(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaMa, te.encode(JSON.stringify(obj)));
+  return { iv, c };
+}
+async function giaiMa(b) { return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.iv }, khoaMa, b.c))); }
+async function ghiLuot(l) { const b = await maHoa(l); await giaoDich(KHO, "readwrite", s => s.put({ id: l.id, iv: b.iv, c: b.c })); }
+async function xoaLuot(id) { await giaoDich(KHO, "readwrite", s => s.delete(id)); }
+async function tatCaLuot() {
+  const ds = await giaoDich(KHO, "readonly", s => s.getAll());
+  const kq = []; for (const b of ds) kq.push(await giaiMa(b));
+  return kq.sort((a, b) => a.stt - b.stt);
+}
+
+/* ===================== 2. MỞ KHÓA ===================== */
+let daCoPin = false;
+async function khoiDong() {
+  db = await moDb();
+  daCoPin = !!(await layCfg("kiemtra"));
+  $("pin2Hang").classList.toggle("an", daCoPin);
+  $("khoaGoiY").textContent = daCoPin ? "Nhập mã PIN để mở dữ liệu." : "Lần đầu dùng: đặt mã PIN (4–8 số). Mã PIN dùng để mã hóa dữ liệu trong máy. Quên mã PIN thì không mở lại được dữ liệu.";
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+function baoKhoa(t) { const e = $("khoaLoi"); e.textContent = t; e.classList.remove("an"); }
+$("nutMo").onclick = async () => {
+  const pin = $("pin").value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return baoKhoa("Mã PIN gồm 4 đến 8 chữ số.");
+  try {
+    if (!daCoPin) {
+      if (pin !== $("pin2").value.trim()) return baoKhoa("Hai lần nhập mã PIN không giống nhau.");
+      const muoi = crypto.getRandomValues(new Uint8Array(16));
+      khoaMa = await taoKhoa(pin, muoi);
+      await ghiCfg("muoi", muoi);
+      await ghiCfg("kiemtra", await maHoa({ ok: "tuantra" }));
+    } else {
+      khoaMa = await taoKhoa(pin, await layCfg("muoi"));
+      try { await giaiMa(await layCfg("kiemtra")); } catch (e) { khoaMa = null; return baoKhoa("Sai mã PIN."); }
+    }
+    $("pin").value = $("pin2").value = "";
+    $("khoa").classList.add("an");
+    await napCa(); await veDs();
+  } catch (e) { baoKhoa("Lỗi mở dữ liệu: " + e.message); }
+};
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMo").click(); });
+$("nutQuenPin").onclick = async () => {
+  if (!confirm("Xóa toàn bộ dữ liệu và thông tin ca trong app? Không khôi phục được.")) return;
+  db.close(); await new Promise(r => { const q = indexedDB.deleteDatabase(DB_TEN); q.onsuccess = q.onerror = q.onblocked = r; });
+  location.reload();
+};
+/* tự khóa khi app bị ẩn quá 5 phút */
+let anLuc = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) anLuc = Date.now();
+  else if (khoaMa && anLuc && Date.now() - anLuc > 5 * 60 * 1000) { khoaMa = null; dongCam(); khoiDong(); $("khoa").classList.remove("an"); $("khoaLoi").classList.add("an"); }
+});
+
+/* ===================== 3. CHUYỂN TAB ===================== */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("chon", x === b));
+  ["tabMoi", "tabDs", "tabCa"].forEach(t => $(t).classList.toggle("an", t !== b.dataset.tab));
+  if (b.dataset.tab === "tabDs") veDs();
+  scrollTo(0, 0);
+});
+
+/* ===================== 4. ĐỌC QR CCCD ===================== */
+/* Nội dung QR CCCD gắn chip: Số CCCD|Số CMND cũ|Họ tên|Ngày sinh ddmmyyyy|Giới tính|Nơi thường trú|Ngày cấp ddmmyyyy (một số thẻ có thêm trường sau) */
+const ngay8 = s => /^\d{8}$/.test(s || "") ? `${s.slice(0, 2)}/${s.slice(2, 4)}/${s.slice(4)}` : (s || "");
+function tachCccd(txt) {
+  const p = String(txt || "").trim().split("|");
+  if (p.length < 7 || !/^\d{12}$/.test(p[0])) return null;
+  return { cccd: p[0], cmnd: p[1] || "", ten: p[2] || "", ngaysinh: ngay8(p[3]), gioitinh: p[4] || "", diachi: p[5] || "", ngaycap: ngay8(p[6]) };
+}
+function dienCccd(d, nguon) {
+  $("f_cccd").value = d.cccd; $("f_cmnd").value = d.cmnd; $("f_ten").value = d.ten; $("f_ngaysinh").value = d.ngaysinh;
+  $("f_gioitinh").value = /^n[uữ]/i.test(d.gioitinh) ? "Nữ" : /nam/i.test(d.gioitinh) ? "Nam" : "";
+  $("f_diachi").value = d.diachi; $("f_ngaycap").value = d.ngaycap;
+  hienBao("cccdBao", "Đã lấy thông tin từ " + nguon + ". Kiểm tra lại trước khi lưu.", "ok");
+}
+function hienBao(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); }
+function docQrTuAnh(img) {
+  const cv = $("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+  for (const max of [1600, 1000, 700]) {
+    const tl = Math.min(1, max / Math.max(img.width, img.height));
+    cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const d = ctx.getImageData(0, 0, cv.width, cv.height);
+    const r = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" });
+    if (r && r.data) return r.data;
+  }
+  return null;
+}
+let luong = null, dangQuet = false, cheDo = null;
+/* cheDo: { bao, loi, nhan(txt) => true nếu đúng loại mã } */
+async function moCam(cd) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hienBao(cd.bao, "Máy không mở được camera trong trang này. Dùng nút chọn ảnh.", "loi"); return; }
+  try {
+    luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { hienBao(cd.bao, "Không mở được camera: " + e.message + ". Kiểm tra quyền camera của Safari.", "loi"); return; }
+  cheDo = cd;
+  const v = $("video"); v.srcObject = luong; await v.play();
+  $("camera").classList.remove("an"); $("camBao").textContent = cd.huongDan; dangQuet = true; quetKhung();
+}
+function quetKhung() {
+  if (!dangQuet) return;
+  const v = $("video");
+  if (v.readyState >= 2) {
+    const cv = $("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+    const s = Math.min(v.videoWidth, v.videoHeight) * 0.8, x = (v.videoWidth - s) / 2, y = (v.videoHeight - s) / 2;
+    cv.width = cv.height = 640; ctx.drawImage(v, x, y, s, s, 0, 0, 640, 640);
+    const d = ctx.getImageData(0, 0, 640, 640), r = jsQR(d.data, 640, 640, { inversionAttempts: "dontInvert" });
+    if (r && r.data) {
+      const cd = cheDo;
+      if (cd.nhan(r.data, "camera")) { dongCam(); if (navigator.vibrate) navigator.vibrate(80); return; }
+      $("camBao").textContent = cd.sai;
+    }
+  }
+  setTimeout(() => requestAnimationFrame(quetKhung), 120);
+}
+function dongCam() { dangQuet = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
+const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
+$("nutQuetCccd").onclick = () => moCam(CD_CCCD);
+$("nutDongCam").onclick = dongCam;
+$("nutAnhCccd").onclick = () => $("fileCccd").click();
+$("fileCccd").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const img = await taiAnh(f), txt = docQrTuAnh(img);
+  if (!(txt && CD_CCCD.nhan(txt, "anh"))) hienBao("cccdBao", txt ? "Mã QR trong ảnh không phải QR CCCD." : "Không đọc được mã QR trong ảnh. Chụp gần, rõ, đủ sáng.", "loi");
+};
+
+/* ---- GPLX ----
+   GPLX mới có mã QR. Cấu trúc nội dung QR GPLX chưa được đối chiếu trên thẻ thật:
+   bản mẫu lấy dãy 12 chữ số đầu tiên làm Số GPLX và tìm hạng trong nội dung, cán bộ phải kiểm tra lại. */
+const HANG_GPLX = ["C1E", "D1E", "D2E", "BE", "CE", "DE", "FB2", "FC", "FD", "FE", "A1", "A2", "A3", "A4", "B1", "B2", "C1", "D1", "D2", "A", "B", "C", "D", "E"];
+let gplxCach = "", anhGplx = null;
+function tachGplx(txt) {
+  const t = String(txt || ""), so = (t.match(/(?<!\d)\d{12}(?!\d)/) || [])[0];
+  if (!so) return null;
+  const tu = t.toUpperCase().split(/[^A-Z0-9]+/), hang = HANG_GPLX.find(h => tu.includes(h)) || "";
+  return { so, hang };
+}
+function nhanGplx(t, n) {
+  const k = tachGplx(t); if (!k) return false;
+  if (tachCccd(t)) return false; /* tránh nhầm QR CCCD */
+  $("f_gplx").value = k.so; if (k.hang) $("f_hang").value = k.hang;
+  gplxCach = "QR";
+  hienBao("gplxBao", `Đã lấy Số GPLX từ ${n === "camera" ? "QR" : "ảnh QR"}${k.hang ? ", hạng " + k.hang : ""}. Đối chiếu với thẻ trước khi lưu.`, "ok");
+  return true;
+}
+const CD_GPLX = { bao: "gplxBao", huongDan: "Đưa mã QR trên GPLX vào khung", sai: "Đọc được mã QR nhưng không lấy được Số GPLX.", nhan: nhanGplx };
+$("nutQuetGplx").onclick = () => moCam(CD_GPLX);
+$("nutAnhGplx").onclick = () => $("fileGplx").click();
+$("fileGplx").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const img = await taiAnh(f);
+  anhGplx = nenAnh(img);
+  const txt = docQrTuAnh(img);
+  if (!(txt && nhanGplx(txt, "anh"))) { gplxCach = "Nhập tay"; hienBao("gplxBao", "Đã lưu ảnh GPLX. Không thấy mã QR (GPLX mẫu cũ): nhập tay Số GPLX và hạng theo ảnh.", ""); $("f_gplx").focus(); }
+};
+$("f_gplx").addEventListener("input", () => { if (gplxCach === "QR") gplxCach = "QR, đã sửa tay"; });
+function nenAnh(img) {
+  const cv = document.createElement("canvas"), tl = Math.min(1, 1280 / Math.max(img.width, img.height));
+  cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.8);
+}
+function taiAnh(f) { return new Promise((ok, no) => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = no; i.src = u; }); }
+
+/* Dữ liệu giả để chạy thử (không phải người thật) */
+const GIA_HO = ["NGUYỄN VĂN", "TRẦN THỊ", "LÊ VĂN", "PHẠM THỊ", "HOÀNG VĂN"], GIA_TEN = ["AN", "BÌNH", "CƯỜNG", "DUNG", "HẠNH"];
+const ngauNhien = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+$("nutGia").onclick = () => {
+  const so = "0990" + String(ngauNhien(0, 99999999)).padStart(8, "0");
+  dienCccd({ cccd: so, cmnd: "", ten: GIA_HO[ngauNhien(0, 4)] + " " + GIA_TEN[ngauNhien(0, 4)] + " (GIẢ)", ngaysinh: `${String(ngauNhien(1, 28)).padStart(2, "0")}/0${ngauNhien(1, 9)}/19${ngauNhien(70, 99)}`, gioitinh: Math.random() < .5 ? "Nam" : "Nữ", diachi: "Thôn Mẫu, Xã Thử Nghiệm, Tỉnh Giả Định", ngaycap: "01/01/2022" }, "dữ liệu giả");
+  if (!$("f_gplx").value) { $("f_gplx").value = "99" + String(ngauNhien(0, 9999999999)).padStart(10, "0"); $("f_hang").value = "A1"; }
+  if (!$("f_bienso").value) { $("f_bienso").value = `99X-${ngauNhien(100, 999)}.${ngauNhien(10, 99)}`; $("f_loaipt").value = "Xe mô tô"; }
+};
+
+/* ===================== 5. ẢNH BIỂN SỐ, TỌA ĐỘ ===================== */
+let anhBien = null;
+$("nutChupBien").onclick = () => $("fileBien").click();
+$("fileBien").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  anhBien = nenAnh(await taiAnh(f));
+  $("anhBien").src = anhBien; $("anhBien").classList.remove("an");
+  $("f_bienso").focus();
+};
+$("nutGps").onclick = () => {
+  if (!navigator.geolocation) return alert("Máy không hỗ trợ lấy tọa độ.");
+  $("f_toado").value = "Đang lấy...";
+  navigator.geolocation.getCurrentPosition(p => { $("f_toado").value = p.coords.latitude.toFixed(6) + ", " + p.coords.longitude.toFixed(6); },
+    e => { $("f_toado").value = ""; alert("Không lấy được tọa độ: " + e.message); }, { enableHighAccuracy: true, timeout: 15000 });
+};
+$("f_ketqua").onchange = () => $("khoiVp").classList.toggle("an", $("f_ketqua").value !== "Có vi phạm");
+
+/* ===================== 6. LƯU LƯỢT ===================== */
+const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "gplx", "hang", "tracuu", "bienso", "loaipt", "diadiem", "toado", "ketqua", "noidung", "sobb"];
+let dangSua = null;
+const bsChuan = s => s.toUpperCase().replace(/\s+/g, "");
+function hai(n) { return String(n).padStart(2, "0"); }
+function gioNay(d) { return `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`; }
+$("nutLuu").onclick = async () => {
+  const l = {}; TRUONG.forEach(k => l[k] = $("f_" + k).value.trim());
+  l.bienso = bsChuan(l.bienso);
+  const thieu = [];
+  if (!l.cccd && !l.ten) thieu.push("CCCD hoặc họ tên");
+  if (!l.bienso) thieu.push("biển số");
+  if (l.cccd && !/^\d{12}$/.test(l.cccd)) thieu.push("số CCCD phải đủ 12 chữ số");
+  if (l.ketqua === "Có vi phạm" && !l.noidung) thieu.push("nội dung vi phạm");
+  if (thieu.length) return hienBao("luuBao", "Chưa lưu. Thiếu hoặc sai: " + thieu.join("; ") + ".", "loi");
+  const ds = await tatCaLuot();
+  l.gplxcach = l.gplx ? (gplxCach || "Nhập tay") : "";
+  if (l.tracuu === "Đang bị tạm giữ" && l.ketqua !== "Có vi phạm") { if (!confirm("GPLX đang bị tạm giữ nhưng kết quả kiểm soát là \"Không vi phạm\". Vẫn lưu?")) return; }
+  l.tracuulc = l.tracuu !== "Chưa tra cứu" ? (traCuuLuc || gioNay(new Date())) : "";
+  if (dangSua) { const cu = ds.find(x => x.id === dangSua); Object.assign(cu, l); if (anhBien) cu.anh = anhBien; if (anhGplx) cu.anhgplx = anhGplx; await ghiLuot(cu); dangSua = null; }
+  else {
+    const may = (await layCfgCa()).may || "MAY", now = new Date();
+    const stt = ds.reduce((m, x) => Math.max(m, x.stt), 0) + 1;
+    const ma = `${may}-${now.getFullYear()}${hai(now.getMonth() + 1)}${hai(now.getDate())}-${hai(now.getHours())}${hai(now.getMinutes())}-${String(stt).padStart(3, "0")}`;
+    const trung = l.cccd && ds.find(x => x.cccd === l.cccd);
+    await ghiLuot({ id: ma, stt, thoigian: gioNay(now), ...l, anh: anhBien || "", anhgplx: anhGplx || "" });
+    if (trung) alert("Lưu ý: CCCD này đã có trong ca (lượt " + trung.stt + ").");
+  }
+  lamMoi(); hienBao("luuBao", "Đã lưu lượt kiểm soát.", "ok"); await capNhatDem(); scrollTo(0, 0);
+};
+function lamMoi() {
+  TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
+  anhBien = null; anhGplx = null; gplxCach = ""; $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
+}
+$("nutXoaForm").onclick = () => { lamMoi(); $("luuBao").classList.add("an"); };
+
+/* ===================== 7. DANH SÁCH ===================== */
+async function capNhatDem() { const n = (await giaoDich(KHO, "readonly", s => s.count())) || 0; $("demLuot").textContent = n + " lượt"; return n; }
+async function veDs() {
+  const ds = await tatCaLuot(), k = $("dsLuot"); await capNhatDem();
+  k.textContent = "";
+  if (!ds.length) { k.innerHTML = '<p class="goi-y">Chưa có lượt nào.</p>'; return; }
+  for (const l of ds.slice().reverse()) {
+    const d = document.createElement("div"); d.className = "luot";
+    const img = document.createElement("img"); if (l.anh) img.src = l.anh; img.alt = "";
+    const tt = document.createElement("div"); tt.className = "tt";
+    const b = document.createElement("b"); b.textContent = `${l.stt}. ${l.ten || "(chưa có tên)"}`;
+    const nh = document.createElement("span"); nh.className = "nhan" + (l.ketqua === "Có vi phạm" ? " vp" : ""); nh.textContent = l.ketqua;
+    const p = document.createElement("div"); p.textContent = `${l.bienso} · CCCD ${l.cccd || "-"} · ${l.thoigian}`;
+    tt.append(b, nh, p);
+    const nut = document.createElement("div"); nut.style.display = "flex"; nut.style.flexDirection = "column"; nut.style.gap = "6px";
+    const s = document.createElement("button"); s.textContent = "Sửa"; s.onclick = () => suaLuot(l);
+    const x = document.createElement("button"); x.textContent = "Xóa"; x.className = "nguy"; x.onclick = async () => { if (confirm("Xóa lượt " + l.stt + "?")) { await xoaLuot(l.id); veDs(); } };
+    nut.append(s, x); d.append(img, tt, nut); k.append(d);
+  }
+}
+function suaLuot(l) {
+  lamMoi(); TRUONG.forEach(k => $("f_" + k).value = l[k] || ""); $("khoiVp").classList.toggle("an", l.ketqua !== "Có vi phạm");
+  if (l.anh) { $("anhBien").src = l.anh; $("anhBien").classList.remove("an"); }
+  gplxCach = l.gplxcach || ""; traCuuLuc = l.tracuulc || ""; if (!l.tracuu) $("f_tracuu").value = "Chưa tra cứu";
+  dangSua = l.id; $("nutLuu").textContent = "Lưu thay đổi lượt " + l.stt;
+  document.querySelector('nav button[data-tab="tabMoi"]').click();
+}
+
+/* ===================== 8. THÔNG TIN CA ===================== */
+const CA = ["donvi", "to", "canbo", "tu", "den", "tuyen", "may", "link"];
+const LINK_TRA_CUU = "https://tracuu.csgt.bocongan.gov.vn/vi/login";
+let traCuuLuc = "";
+async function linkTraCuu() { const c = await layCfgCa(); return /^https:\/\//.test(c.link || "") ? c.link : LINK_TRA_CUU; }
+function moTrang(u) { const w = window.open(u, "_blank"); if (w) { try { w.opener = null; } catch (e) {} } else alert("Safari chặn mở trang mới. Cho phép cửa sổ bật lên rồi bấm lại."); }
+$("nutTraCuu").onclick = async () => {
+  const so = $("f_gplx").value.trim();
+  if (so && navigator.clipboard) { try { await navigator.clipboard.writeText(so); } catch (e) {} }
+  traCuuLuc = gioNay(new Date());
+  $("traCuuGoiY").textContent = so ? `Đã chép số GPLX ${so}. Dán vào ô tra cứu, xem kết quả, quay lại app và chọn kết quả bên dưới.` : "Chưa có số GPLX. Quét hoặc nhập số GPLX trước.";
+  if (so) moTrang(await linkTraCuu());
+};
+$("nutDangNhap").onclick = async () => {
+  const c = await layCfgCa(); c.link = $("c_link").value.trim() || LINK_TRA_CUU; c.dangnhap = gioNay(new Date());
+  await ghiCfg("ca", await maHoa(c)); $("dangNhapLuc").textContent = "Đã mở trang đăng nhập lúc " + c.dangnhap + ".";
+  moTrang(c.link);
+};
+async function layCfgCa() { const b = await layCfg("ca"); return b ? giaiMa(b) : {}; }
+async function napCa() { const c = await layCfgCa(); $("kicker").textContent = c.donvi ? "Phòng Cảnh sát giao thông · " + c.donvi : "Phòng Cảnh sát giao thông"; CA.forEach(k => $("c_" + k).value = c[k] || ""); if (!c.link) $("c_link").value = LINK_TRA_CUU; $("dangNhapLuc").textContent = c.dangnhap ? "Lần mở trang đăng nhập gần nhất: " + c.dangnhap + "." : ""; }
+$("nutLuuCa").onclick = async () => {
+  const c = Object.assign(await layCfgCa(), {}); CA.forEach(k => c[k] = $("c_" + k).value.trim());
+  if (c.link && !/^https:\/\//.test(c.link)) return alert("Đường link tra cứu phải bắt đầu bằng https://");
+  c.may = (c.may || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  $("c_may").value = c.may;
+  await ghiCfg("ca", await maHoa(c)); await napCa(); alert("Đã lưu thông tin ca.");
+};
+
+/* ===================== 9. XUẤT GÓI DỮ LIỆU ===================== */
+/* Khuôn file: dòng 1-6 thông tin ca, dòng 7 tiêu đề cột, dòng 8 để trống (giống file XLVP), dữ liệu từ dòng 9 */
+const COT = [
+  ["STT", l => l.stt], ["Mã lượt kiểm soát", l => l.id], ["Thời gian vi phạm", l => l.thoigian], ["Địa điểm vi phạm", l => l.diadiem], ["Tọa độ", l => l.toado],
+  ["Cán bộ lập", (l, c) => c.canbo || ""], ["Tên người vi phạm", l => l.ten], ["CCCD/CMND", l => l.cccd], ["Số CMND cũ", l => l.cmnd], ["Ngày sinh", l => l.ngaysinh],
+  ["Giới tính", l => l.gioitinh], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang],
+  ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
+  ["Nội dung vi phạm", l => l.noidung], ["Số biên bản", l => l.sobb], ["Ảnh biển số", l => l.anh ? `anh/${l.id}_bienso.jpg` : ""], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Đã xác nhận", () => "Có"]
+];
+function taoExcel(ds, c, tenMay, ngay) {
+  const aoa = [
+    ["Đơn vị: " + (c.donvi || "")], ["Tổ tuần tra: " + (c.to || "")], ["Cán bộ: " + (c.canbo || "")],
+    [`Ca: ${c.tu || ""} - ${c.den || ""}, ngày ${ngay}`], ["Tuyến/địa bàn: " + (c.tuyen || "")], ["Mã máy: " + tenMay + "    Số lượt: " + ds.length],
+    COT.map(x => x[0]), []
+  ];
+  ds.forEach(l => aoa.push(COT.map(x => { const v = x[1](l, c); return v == null ? "" : String(v); })));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = COT.map(x => ({ wch: Math.max(10, Math.min(40, x[0].length + 4)) }));
+  /* cột số giữ dạng chữ để không mất số 0 đầu */
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "TuanTra");
+  return XLSX.write(wb, { bookType: "xlsx", type: "array" });
+}
+$("nutXuat").onclick = async () => {
+  const ds = await tatCaLuot(); if (!ds.length) return hienBao("xuatBao", "Chưa có lượt nào để xuất.", "loi");
+  const c = await layCfgCa(), may = c.may || "MAY", d = new Date(), ngay = `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const ten = `TuanTra_${may}_${d.getFullYear()}${hai(d.getMonth() + 1)}${hai(d.getDate())}_${hai(d.getHours())}${hai(d.getMinutes())}`;
+  const zip = new JSZip();
+  zip.file(ten + ".xlsx", taoExcel(ds, c, may, ngay));
+  let soAnh = 0;
+  for (const l of ds) {
+    if (l.anh) { zip.file(`anh/${l.id}_bienso.jpg`, l.anh.split(",")[1], { base64: true }); soAnh++; }
+    if (l.anhgplx) { zip.file(`anh/${l.id}_gplx.jpg`, l.anhgplx.split(",")[1], { base64: true }); soAnh++; }
+  }
+  const vp = ds.filter(l => l.ketqua === "Có vi phạm").length;
+  zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));
+  const blob = await zip.generateAsync({ type: "blob" }), file = new File([blob], ten + ".zip", { type: "application/zip" });
+  window.__goiCuoi = blob; /* dùng khi chạy thử */
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: ten });
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    hienBao("xuatBao", `Đã xuất ${file.name}: ${ds.length} lượt (${vp} có vi phạm), ${soAnh} ảnh. Kiểm tra file đã chép sang máy rồi mới xóa dữ liệu ca.`, "ok");
+  } catch (e) { if (e.name !== "AbortError") hienBao("xuatBao", "Lỗi xuất: " + e.message, "loi"); }
+};
+$("nutXoaCa").onclick = async () => {
+  const n = await capNhatDem(); if (!n) return alert("Không có dữ liệu ca.");
+  if (!confirm(`Xóa ${n} lượt khỏi điện thoại? Chỉ xóa khi file đã chép sang máy và kiểm tra đủ.`)) return;
+  await giaoDich(KHO, "readwrite", s => s.clear()); lamMoi(); await veDs(); hienBao("xuatBao", "Đã xóa dữ liệu ca khỏi điện thoại.", "ok");
+};
+
+/* ===================== 10. CHẠY KHÔNG CẦN MẠNG ===================== */
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+khoiDong().catch(e => baoKhoa("Không mở được bộ nhớ của app: " + e.message));
+</script>
+</body>
+</html>
