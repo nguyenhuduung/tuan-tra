@@ -121,11 +121,13 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <h2>1. Căn cước công dân</h2>
       <div class="nut">
         <button class="chinh" id="nutQuetCccd">Quét QR CCCD</button>
-        <button id="nutAnhCccd">Chọn ảnh CCCD</button>
+        <button id="nutAnhCccd">Chụp/chọn ảnh CCCD</button>
         <button id="nutGia">Điền dữ liệu giả</button>
       </div>
       <input type="file" id="fileCccd" accept="image/*" class="an">
       <div id="cccdBao" class="canh an"></div>
+      <details id="khoiChuCccd" class="an" style="margin-top:8px"><summary class="goi-y" style="cursor:pointer">Chữ đọc được từ ảnh CCCD (để đối chiếu, chép tay)</summary><pre id="chuCccd" style="white-space:pre-wrap;font-size:12.5px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:220px;overflow:auto"></pre></details>
+      <p class="goi-y">Ưu tiên quét QR. Nếu QR không đọc được, chụp ảnh mặt trước thẻ (thẳng, sát, không lóa): app đọc chữ để điền số CCCD, họ tên, ngày sinh, giới tính, nơi thường trú.</p>
       <label for="f_cccd">CCCD/CMND</label><input id="f_cccd" inputmode="numeric">
       <label for="f_cmnd">Số CMND cũ</label><input id="f_cmnd" inputmode="numeric">
       <label for="f_ten">Tên người vi phạm</label><input id="f_ten">
@@ -10411,7 +10413,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.7.0";
+const PHIEN_BAN = "0.7.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10552,6 +10554,31 @@ async function docQrTuAnh(img) {
     const t = await giaiMaQr(ctx.getImageData(0, 0, cv.width, cv.height), true);
     if (t) return t;
   }
+  return await docQrTheoO(img);
+}
+/* QR nhỏ, mờ trong ảnh (ví dụ QR CCCD chỉ rộng ~130 px): cắt từng vùng, phóng to 3-6 lần, giãn tương phản (kênh xanh lá) rồi quét lại. Ưu tiên góc trên phải (vị trí QR mặt trước CCCD). */
+async function docQrTheoO(img, nhan) {
+  await napZx();
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, cv = document.createElement("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+  const vung = [];
+  const them = (fx, fy, fw, fh) => vung.push([fx * W, fy * H, fw * W, fh * H]);
+  them(0.62, 0, 0.38, 0.5); them(0.55, 0, 0.45, 0.6); them(0.3, 0, 0.7, 0.7);
+  for (const g of [2, 3]) for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { const w = 1 / g * 1.4, h = 1 / g * 1.4; them(Math.min(1 - w, i / g - 0.2 / g), Math.min(1 - h, j / g - 0.2 / g), w, h); }
+  for (const [x, y, w, h] of vung) {
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), w0 = Math.min(W - x0, w), h0 = Math.min(H - y0, h);
+    for (const muc of [900, 1500]) {
+      const sc = Math.min(8, Math.max(1.5, muc / Math.max(w0, h0)));
+      cv.width = Math.round(w0 * sc); cv.height = Math.round(h0 * sc);
+      ctx.imageSmoothingQuality = "high"; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, x0, y0, w0, h0, 0, 0, cv.width, cv.height);
+      const d = ctx.getImageData(0, 0, cv.width, cv.height), p = d.data, n = cv.width * cv.height; let mn = 255, mx = 0;
+      for (let k = 0; k < n; k++) { const v = p[k * 4 + 1]; if (v < mn) mn = v; if (v > mx) mx = v; }
+      const f = mx > mn ? 255 / (mx - mn) : 1;
+      for (let k = 0; k < n; k++) { const v = ((p[k * 4 + 1] - mn) * f) | 0; p[k * 4] = p[k * 4 + 1] = p[k * 4 + 2] = v; }
+      ctx.putImageData(d, 0, 0);
+      const t = await giaiMaQr(d, true);
+      if (t && (!nhan || nhan(t))) return t;
+    }
+  }
   return null;
 }
 let luong = null, dangQuet = false, cheDo = null, dangGiai = false, soKhung = 0;
@@ -10588,7 +10615,7 @@ async function quetKhung() {
         const tl = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); cv.width = Math.round(v.videoWidth * tl); cv.height = Math.round(v.videoHeight * tl);
         ctx.drawImage(v, 0, 0, cv.width, cv.height);
       } else {
-        const g = vungKhung(v), n = Math.round(Math.min(g.c, 1000)); cv.width = cv.height = n;
+        const g = vungKhung(v), n = Math.round(g.c < 700 ? g.c * 2 : Math.min(g.c, 1000)); cv.width = cv.height = n; /* vùng nhỏ thì phóng to để mã nhỏ vẫn đọc được */
         ctx.drawImage(v, g.x, g.y, g.c, g.c, 0, 0, n, n);
       }
       d = ctx.getImageData(0, 0, cv.width, cv.height);
@@ -10615,6 +10642,62 @@ $("nutDen").onclick = async () => {
 function dongCam() { dangQuet = false; denBat = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
 $("nutQuetCccd").onclick = () => moCam(CD_CCCD);
+/* Mặt trước CCCD không đọc được QR: đọc chữ. Nhãn: Số/No, Họ và tên/Full name, Ngày sinh/Date of birth, Giới tính/Sex, Nơi thường trú/Place of residence */
+function tachCccdChu(txt) {
+  const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
+  const kq = { cccd: "", ten: "", ngaysinh: "", gioitinh: "", diachi: "" };
+  const tatCa = txt.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/(\d)[ .](?=\d)/g, "$1");
+  kq.cccd = ((tatCa.match(/(?<!\d)\d{12}(?!\d)/) || [])[0]) || "";
+  const ngay = t => { const m = t.match(/(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})/); return m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}/${m[3]}` : ""; };
+  for (let i = 0; i < kd.length; i++) {
+    const k = kd[i];
+    if (!kq.ten && /(HO VA TEN|HO TEN|FULL NAME)/.test(k)) {
+      let t = dong[i].replace(/^.*?(full\s*name|họ\s*(và\s*)?tên)\s*[:\/.]*\s*/i, "").replace(/^.*full\s*name\s*[:.]?\s*/i, "");
+      t = t.replace(/[^A-Za-zÀ-ỹ\s]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length < 4 && dong[i + 1]) t = dong[i + 1].replace(/[^A-Za-zÀ-ỹ\s]/g, "").replace(/\s+/g, " ").trim();
+      kq.ten = t.toUpperCase();
+    }
+    if (!kq.ngaysinh && /(NGAY SINH|DATE OF BIRTH)/.test(k)) { /* ngày hay bị tách chữ số: "20/1 0/1 987" → gom chữ số rồi cắt 2-2-4 */
+      const sau = dong[i].replace(/^.*(birth|sinh)\s*[:.|\/]*/i, ""), so = sau.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/\D/g, "");
+      if (so.length >= 8 && +so.slice(0, 2) >= 1 && +so.slice(0, 2) <= 31 && +so.slice(2, 4) >= 1 && +so.slice(2, 4) <= 12) kq.ngaysinh = `${so.slice(0, 2)}/${so.slice(2, 4)}/${so.slice(4, 8)}`;
+      else kq.ngaysinh = ngay(dong[i]) || ngay(dong[i + 1] || "");
+    }
+    if (!kq.gioitinh && /(GIOI TINH|SEX)/.test(k)) { const sau = kd[i].replace(/^.*?(GIOI TINH|SEX)\W*/, ""); kq.gioitinh = /^NU|\bNU\b/.test(sau) ? "Nữ" : /NAM\b/.test(sau.replace(/QUOC.*/, "")) ? "Nam" : ""; }
+    if (!kq.diachi && /(NOI THUONG TRU|PLACE OF RESIDENCE|THUONG TRU)/.test(k)) {
+      const cung = dong[i].replace(/^.*(place\s*of\s*residence|thường\s*trú)\s*[:|\/.]*\s*/i, "").trim();
+      const chu = x => { const sach = x.replace(/[^A-Za-zÀ-ỹ0-9\s,./-]/g, "").replace(/\s+/g, " ").trim(); return sach.length > 2 && (sach.match(/[A-Za-zÀ-ỹ\s,]/g) || []).length >= sach.length * 0.8 ? sach.replace(/[.,\s]+$/, "") : ""; };
+      const phan = [chu(cung)]; for (let j = i + 1; j < dong.length && phan.length < 3; j++) { if (/(CO GIA TRI|DATE OF EXPIRY|VALID|NGAY, THANG)/.test(kd[j])) break; const c = chu(dong[j]); if (c.length >= 8) phan.push(c); else break; }
+      kq.diachi = phan.filter(Boolean).join(", ");
+    }
+  }
+  if (!kq.ngaysinh) kq.ngaysinh = ngay(txt);
+  return kq;
+}
+function dienCccdChu(k) {
+  const tim = [];
+  if (k.cccd) { $("f_cccd").value = k.cccd; tim.push("số CCCD"); }
+  if (k.ten) { $("f_ten").value = k.ten; tim.push("họ tên"); }
+  if (k.ngaysinh) { $("f_ngaysinh").value = k.ngaysinh; tim.push("ngày sinh"); }
+  if (k.gioitinh) { $("f_gioitinh").value = k.gioitinh; tim.push("giới tính"); }
+  if (k.diachi) { $("f_diachi").value = k.diachi; tim.push("nơi thường trú"); }
+  return tim;
+}
+async function docCccdTuAnh(img) {
+  huyDoc = false;
+  try {
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, vp = { x: W * 0.3, y: H * 0.25, w: W * 0.7, h: H * 0.72 }; /* vùng chữ bên phải ảnh thẻ, bỏ ảnh chân dung */
+    let tho = "", k = { cccd: "", ten: "", ngaysinh: "", gioitinh: "", diachi: "" };
+    for (const [psm, kieu, vung] of [[6, 2, vp], [6, 1, vp], [3, 1, null], [6, 1, null]]) {
+      const t = await docChu(img, "cccdBao", psm, kieu, vung); tho += t + "\n";
+      const k2 = tachCccdChu(t); for (const x in k2) if (!k[x] && k2[x]) k[x] = k2[x];
+      if (k.cccd && k.ten && k.ngaysinh && k.diachi && k.gioitinh) break;
+    }
+    $("chuCccd").textContent = tho.trim() || "(không đọc được chữ nào)"; $("khoiChuCccd").classList.remove("an");
+    const tim = dienCccdChu(k);
+    if (tim.length) { ocrDung = true; capNhatXacNhan(); }
+    hienBao("cccdBao", tim.length ? "Không có QR đọc được, đã đọc chữ: " + tim.join(", ") + ". Đối chiếu từng ô với thẻ, sửa nếu sai. Họ tên và nơi thường trú có thể thiếu dấu hoặc sai chữ." : "Không đọc được ảnh. Chụp thẳng, sát thẻ, không lóa, hoặc nhập tay.", tim.length ? "ok" : "loi");
+  } catch (e) { if (e.message !== "HUY") hienBao("cccdBao", "Lỗi đọc chữ: " + e.message + ". Nhập tay.", "loi"); }
+}
 const quayLaiCam = () => { const cd = cheDo; dongCam(); if (cd) hienBao(cd.bao, "Đã thoát quét QR. Nhập tay các ô bên dưới, hoặc bấm quét lại.", ""); };
 $("nutDongCam").onclick = quayLaiCam; $("nutQuayLaiCam").onclick = quayLaiCam;
 $("nutAnhCccd").onclick = () => $("fileCccd").click();
@@ -10622,7 +10705,10 @@ $("fileCccd").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   hienBao("cccdBao", "Đang tìm mã QR trong ảnh...", "");
   const img = await taiAnh(f), txt = await docQrTuAnh(img);
-  if (!(txt && CD_CCCD.nhan(txt, "anh"))) hienBao("cccdBao", txt ? "Mã QR trong ảnh không phải QR CCCD." : "Không đọc được mã QR trong ảnh. Chụp gần, rõ, đủ sáng.", "loi");
+  if (txt && CD_CCCD.nhan(txt, "anh")) return;
+  const t2 = await docQrTheoO(img, x => !!tachCccd(x)); /* QR chứa dữ liệu khác: thử lại từng vùng, chỉ nhận QR CCCD */
+  if (t2 && CD_CCCD.nhan(t2, "anh")) return;
+  await docCccdTuAnh(img);
 };
 
 /* ---- GPLX ----
