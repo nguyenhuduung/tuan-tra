@@ -297,7 +297,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 
 <div id="camera" class="an">
   <button class="quayLai" id="nutQuayLaiCam">‹ Quay lại</button>
-  <div class="camTren"><button id="nutDen">Bật đèn</button><button id="nutSang">Tăng sáng</button></div>
+  <div class="camTren"><button id="nutDen">Đèn: Tự động</button><button id="nutSang">Tăng sáng</button></div>
   <div class="camBan" id="camBan"></div>
   <video id="video" playsinline muted></video>
   <div class="khung"></div>
@@ -312,7 +312,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.8.1";
+const PHIEN_BAN = "0.8.2";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -489,7 +489,7 @@ async function moCam(cd) {
     luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
   } catch (e) { hienBao(cd.bao, "Không mở được camera: " + e.message + ". Kiểm tra quyền camera của Safari.", "loi"); return; }
   try { const tr = luong.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes("continuous")) await tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
-  denBat = false; $("nutDen").classList.remove("bat"); $("nutDen").textContent = "Bật đèn"; tangSang = false; $("nutSang").classList.remove("bat"); $("nutSang").textContent = "Tăng sáng"; $("video").style.filter = ""; $("camBan").textContent = "Phiên bản " + PHIEN_BAN;
+  denBat = false; denChe = "tudong"; denLuc = 0; toiTu = sangTu = 0; tuBatSang = false; veNutDen(); tangSang = false; $("nutSang").classList.remove("bat"); $("nutSang").textContent = "Tăng sáng"; $("video").style.filter = ""; $("camBan").textContent = "Phiên bản " + PHIEN_BAN;
   cheDo = cd; soKhung = 0;
   const v = $("video"); v.srcObject = luong; await v.play();
   $("camera").classList.remove("an"); $("camBao").textContent = cd.huongDan + ". Giữ cách 10–20 cm, đủ sáng."; dangQuet = true; quetKhung();
@@ -517,7 +517,7 @@ async function quetKhung() {
         const g = vungKhung(v), n = Math.round(g.c < 700 ? g.c * 2 : Math.min(g.c, 1000)); cv.width = cv.height = n; /* vùng nhỏ thì phóng to để mã nhỏ vẫn đọc được */
         ctx.drawImage(v, g.x, g.y, g.c, g.c, 0, 0, n, n);
       }
-      d = ctx.getImageData(0, 0, cv.width, cv.height); if (tangSang) tuongPhan(d);
+      d = ctx.getImageData(0, 0, cv.width, cv.height); dieuChinhDen(d); if (tangSang) tuongPhan(d);
       const t = await giaiMaQr(d, caKhung);
       if (t && dangQuet) {
         const cd = cheDo;
@@ -535,13 +535,43 @@ let denBat = false, tangSang = false;
 const HD_DEN_PIN = "Máy hoặc trình duyệt này không cho trang web bật đèn (cần iOS 18 trở lên). Cách khác: vuốt từ góc trên bên phải màn hình xuống, chạm biểu tượng đèn pin rồi quay lại app. Đã bật \"Tăng sáng\" để quét tốt hơn.";
 function datTangSang(b) { tangSang = b; $("nutSang").classList.toggle("bat", b); $("nutSang").textContent = b ? "Tắt tăng sáng" : "Tăng sáng"; $("video").style.filter = b ? "brightness(1.45) contrast(1.3)" : ""; }
 $("nutSang").onclick = () => datTangSang(!tangSang);
+/* Nút đèn có 3 chế độ, bấm để đổi vòng: Tự động (mặc định) → Bật → Tắt. Tự động: tối thì bật đèn, quá sáng thì tắt; máy không bật được đèn thì tự bật Tăng sáng. */
+let denChe = "tudong", denLuc = 0, toiTu = 0, sangTu = 0, tuBatSang = false;
+const TEN_DEN = { tudong: "Đèn: Tự động", bat: "Đèn: Bật", tat: "Đèn: Tắt" };
+function veNutDen() { $("nutDen").textContent = TEN_DEN[denChe]; $("nutDen").classList.toggle("bat", denChe !== "tat" && (denChe === "bat" || denBat || tuBatSang)); }
+function coDen() { const tr = luong && luong.getVideoTracks()[0]; return !!(tr && tr.getCapabilities && tr.getCapabilities().torch); }
+async function datDen(bat) {
+  const tr = luong && luong.getVideoTracks()[0]; if (!tr) return false;
+  try { await tr.applyConstraints({ advanced: [{ torch: bat }] }); denBat = bat; veNutDen(); return true; } catch (e) { return false; }
+}
+async function ap(che) {
+  if (che === "bat") {
+    if (coDen() && await datDen(true)) return;
+    $("camBao").textContent = HD_DEN_PIN; datTangSang(true); return;
+  }
+  if (che === "tat") { if (denBat) await datDen(false); if (tuBatSang) { tuBatSang = false; datTangSang(false); } }
+}
 $("nutDen").onclick = async () => {
-  const tr = luong && luong.getVideoTracks()[0]; if (!tr) return;
-  const cap = tr.getCapabilities ? tr.getCapabilities() : {};
-  if (!cap.torch) { $("camBao").textContent = HD_DEN_PIN; datTangSang(true); return; }
-  try { await tr.applyConstraints({ advanced: [{ torch: !denBat }] }); denBat = !denBat; $("nutDen").classList.toggle("bat", denBat); $("nutDen").textContent = denBat ? "Tắt đèn" : "Bật đèn"; }
-  catch (e) { $("camBao").textContent = "Không bật được đèn (" + e.message + "). " + HD_DEN_PIN; datTangSang(true); }
+  denChe = denChe === "tudong" ? "bat" : denChe === "bat" ? "tat" : "tudong"; veNutDen();
+  if (denChe === "tudong") { toiTu = sangTu = 0; $("camBao").textContent = "Đèn tự động: tối thì tự bật đèn, quá sáng thì tự tắt." + (coDen() ? "" : " Máy này không bật được đèn của trang web, sẽ tự tăng sáng hình quét khi tối."); }
+  else await ap(denChe);
 };
+/* gọi mỗi lần quét một khung hình: đo độ sáng trung bình, chờ 1,2 giây liên tục mới đổi để không nhấp nháy */
+function dieuChinhDen(d) {
+  if (denChe !== "tudong") return;
+  const p = d.data; let tong = 0, n = 0; for (let i = 1; i < p.length; i += 64) { tong += p[i]; n++; }
+  const tb = n ? tong / n : 128, now = performance.now();
+  if (tb < 75) { sangTu = 0; if (!toiTu) toiTu = now; } else if (tb > 190) { toiTu = 0; if (!sangTu) sangTu = now; } else { toiTu = 0; sangTu = 0; }
+  if (now - denLuc < 3000) return;
+  if (toiTu && now - toiTu > 1200) {
+    denLuc = now; toiTu = 0;
+    if (coDen()) { if (!denBat) datDen(true).then(ok => { if (!ok) { tuBatSang = true; datTangSang(true); veNutDen(); } }); }
+    else if (!tangSang) { tuBatSang = true; datTangSang(true); veNutDen(); }
+  } else if (sangTu && now - sangTu > 1200) {
+    denLuc = now; sangTu = 0;
+    if (denBat) datDen(false); if (tuBatSang) { tuBatSang = false; datTangSang(false); veNutDen(); }
+  }
+}
 /* Tăng sáng: kéo giãn tương phản (cắt 2% đầu và cuối) trước khi giải mã; cũng làm sáng hình xem trước */
 function tuongPhan(d) {
   const p = d.data, n = p.length / 4, h = new Uint32Array(256);
@@ -551,7 +581,7 @@ function tuongPhan(d) {
   for (let i = 0; i < n; i++) { const g = Math.max(0, Math.min(255, ((p[i * 4 + 1] - lo) * k) | 0)); p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = g; }
   return d;
 }
-function dongCam() { dangQuet = false; denBat = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
+function dongCam() { dangQuet = false; denBat = false; tuBatSang = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
 $("nutQuetCccd").onclick = () => moCam(CD_CCCD);
 /* Mặt trước CCCD không đọc được QR: đọc chữ. Nhãn: Số/No, Họ và tên/Full name, Ngày sinh/Date of birth, Giới tính/Sex, Nơi thường trú/Place of residence */
