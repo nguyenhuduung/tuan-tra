@@ -312,7 +312,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.8.2";
+const PHIEN_BAN = "0.8.3";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -954,7 +954,7 @@ function tachDkxChu(txt) {
     if (!kq.somay && /(SO MAY|ENGINE)/.test(k)) { const m = sauNhan(dong[i]).toUpperCase().replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/); if (m) kq.somay = m[0]; }
     if (!kq.sokhung && /(SO KHUNG|CHASSIS)/.test(k)) { let m = sauNhan(dong[i]).toUpperCase().replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/); if (m) kq.sokhung = m[0].length === 17 ? m[0].replace(/[OQ]/g, "0").replace(/I/g, "1") : m[0]; }
     if (!kq.mausac && /(MAU SON|COLOR)/.test(k)) {
-      const m = dong[i].match(/[:)]\s*(.+)$/); if (m) { const tu = []; for (const w of m[1].replace(/[^A-Za-zÀ-ỹ\s]/g, " ").split(/\s+/).filter(Boolean)) { if (w.length < 2 || /^S[ốoôo]$/i.test(w) || /[a-zà-ỹ][A-ZÀ-Ỹ]/.test(w) || /^[A-ZÀ-Ỹ]{4,}$/.test(w)) break; tu.push(w); } kq.mausac = tu.join(" "); }
+      const m = dong[i].match(/[:)]\s*(.+)$/); if (m) { const tu = []; for (const w of m[1].replace(/[^A-Za-zÀ-ỹ\s]/g, " ").split(/\s+/).filter(Boolean)) { if (w.length < 2 || /^S[ốoôo]$/i.test(w) || /[a-z][A-Z]/.test(w) || /^[A-Z]{4,}$/.test(w)) break; tu.push(w); } kq.mausac = tu.join(" "); }
       const c = dong[i].match(/(\d{1,3})\s*$/); if (c) kq.sochongoi = c[1];
     }
     if (!kq.dkxhan && /(DATE OF EXPIRY|GIA TRI DEN)/.test(k)) kq.dkxhan = ngay(dong[i].replace(/^.*?(expiry\)?|ngày)\s*[:.]?/i, "")) || ngay(tiep);
