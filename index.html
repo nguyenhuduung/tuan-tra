@@ -155,12 +155,15 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
       <label for="f_cmnd">Số CMND cũ</label><input id="f_cmnd" inputmode="numeric">
       <label for="f_ten">Tên người vi phạm</label><input id="f_ten">
       <div class="hang">
-        <div><label for="f_ngaysinh">Ngày sinh</label><input id="f_ngaysinh" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_ngaysinh">Ngày sinh</label><input id="f_ngaysinh" placeholder="dd/mm/yyyy hoặc năm sinh"></div>
         <div><label for="f_gioitinh">Giới tính</label><select id="f_gioitinh"><option></option><option>Nam</option><option>Nữ</option></select></div>
       </div>
       <label for="f_quequan">Quê quán</label><input id="f_quequan">
       <label for="f_diachi">Địa chỉ thường trú</label><textarea id="f_diachi" rows="2"></textarea>
-      <label for="f_ngaycap">Ngày cấp</label><input id="f_ngaycap" placeholder="dd/mm/yyyy">
+      <div class="hang">
+        <div><label for="f_ngaycap">Ngày cấp</label><input id="f_ngaycap" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_cccdhan">Có giá trị đến</label><input id="f_cccdhan" placeholder="dd/mm/yyyy"></div>
+      </div>
     </div>
 
     <div class="the">
@@ -176,14 +179,14 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
       <p class="goi-y" id="traCuuGoiY">Mở trang tra cứu của Cục CSGT trên Safari, số GPLX được chép sẵn để dán.</p>
       <label for="f_tracuu">Kết quả tra cứu tạm giữ</label>
       <select id="f_tracuu"><option>Chưa tra cứu</option><option>Không bị tạm giữ</option><option>Đang bị tạm giữ</option><option>Không tra cứu được</option></select>
-      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: chụp thẳng, sát thẻ (thẻ chiếm gần hết ảnh), không lóa đèn; app tự đọc số GPLX, hạng, họ tên; cán bộ đối chiếu với thẻ.</p>
+      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX thẻ PET không có QR: app đọc số GPLX, hạng, họ tên. GPLX giấy (bìa ép, số dạng 2 chữ cái + 6 chữ số): app đọc số, họ tên, năm sinh, nơi cư trú, ngày cấp, nơi cấp, giá trị đến; hạng mặc định A1 nếu giấy không ghi. Chụp thẳng, sát giấy (chiếm gần hết ảnh), đủ sáng, không lóa đèn; cán bộ đối chiếu từng ô với giấy tờ.</p>
       <div class="hang">
-        <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" inputmode="numeric"></div>
+        <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" autocapitalize="characters" autocomplete="off" placeholder="12 chữ số, GPLX giấy: AB123456"></div>
         <div><label for="f_hang">Hạng</label><select id="f_hang"><option></option><option>A1</option><option>A</option><option>B1</option><option>B</option><option>C1</option><option>C</option><option>D1</option><option>D2</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>D2E</option><option>DE</option><option>A2</option><option>A3</option><option>A4</option><option>B2</option><option>E</option><option>FB2</option><option>FC</option><option>FD</option><option>FE</option></select></div>
       </div>
       <div class="hang">
         <div><label for="f_gplxcap">Ngày cấp GPLX</label><input id="f_gplxcap" placeholder="dd/mm/yyyy"></div>
-        <div><label for="f_gplxhan">Có giá trị đến</label><input id="f_gplxhan" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_gplxhan">Có giá trị đến</label><input id="f_gplxhan" placeholder="dd/mm/yyyy hoặc Không thời hạn"></div>
       </div>
       <div class="hang">
         <div style="flex:2"><label for="f_gplxnoicap">Nơi cấp</label><input id="f_gplxnoicap"></div>
@@ -234,6 +237,12 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 
     <div class="the">
       <h2>4. Kết quả kiểm soát</h2>
+      <label for="f_tgcach">Thời gian kiểm tra vi phạm</label>
+      <div class="hang">
+        <div><select id="f_tgcach"><option value="tudong">Tự động (giờ lúc quét)</option><option value="tay">Nhập tay</option></select></div>
+        <div><input id="f_tgtay" type="datetime-local" disabled></div>
+      </div>
+      <p class="goi-y" id="tgGoiY"></p>
       <label for="f_diadiem">Địa điểm vi phạm</label><input id="f_diadiem" placeholder="Tuyến, km, xã/phường">
       <div class="nut"><button id="nutGps">Lấy tọa độ</button></div>
       <input id="f_toado" readonly placeholder="Tọa độ (không bắt buộc)">
@@ -10468,7 +10477,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.9.9";
+const PHIEN_BAN = "0.10.0";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10583,7 +10592,7 @@ function dienCccd(d, nguon) {
   hienBao("cccdBao", "Đã lấy thông tin từ " + nguon + ". Kiểm tra lại trước khi lưu.", "ok");
 }
 var appSanSang = false;
-function hienBao(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); if (appSanSang) { kiemTraDl(); guiNhap(); } }
+function hienBao(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); if (appSanSang) { if (id !== "luuBao") datGioQuet(); kiemTraDl(); guiNhap(); } }
 /* Giải mã QR: ưu tiên ZXing (WebAssembly, nhanh, đọc tốt mã dày như QR CCCD); dự phòng jsQR */
 let zx = null, zxLoi = false;
 function napZx() {
@@ -10756,6 +10765,17 @@ function dongCam() { dangQuet = false; denBat = false; tuBatSang = false; if (lu
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
 $("nutQuetCccd").onclick = () => moCam(CD_CCCD);
 /* Mặt trước CCCD không đọc được QR: đọc chữ. Nhãn: Số/No, Họ và tên/Full name, Ngày sinh/Date of birth, Giới tính/Sex, Nơi thường trú/Place of residence */
+/* "Có giá trị đến / Date of expiry": ngày cùng dòng hoặc dòng dưới; "Không thời hạn" */
+function hanGiayTo(txt) {
+  const dong = String(txt || "").split(/\n+/), kd = dong.map(x => boDau(x).toUpperCase());
+  for (let i = 0; i < kd.length; i++) if (/GIA TRI DEN|DATE OF EXPIRY|EXPIRY/.test(kd[i])) {
+    for (const t of [kd[i].replace(/^.*?(GIA TRI DEN|DATE OF EXPIRY|EXPIRY)/, ""), kd[i + 1] || ""]) {
+      if (/KHONG THOI HAN/.test(t)) return "Không thời hạn";
+      const m = /(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*((?:19|20)\d{2})/.exec(t); if (m) return m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3];
+    }
+  }
+  return "";
+}
 function tachCccdChu(txt) {
   const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
   const kq = { cccd: "", ten: "", ngaysinh: "", gioitinh: "", diachi: "" };
@@ -10784,6 +10804,7 @@ function tachCccdChu(txt) {
     }
   }
   if (!kq.ngaysinh) kq.ngaysinh = ngay(txt);
+  kq.han = hanGiayTo(txt); if (kq.han && kq.han === kq.ngaysinh) kq.han = "";
   return kq;
 }
 /* Căn cước điện tử (VNeID) trên màn hình điện thoại: nhận theo nhãn, địa chỉ có thể xuống nhiều dòng */
@@ -10816,6 +10837,7 @@ function tachCccdDienTu(txt) {
   const iCap = kd.findIndex(x => /NGAY CAP CAN CUOC|GAN NHAT/.test(x));
   if (iCap >= 0) kq.ngaycap = ng(dong[iCap].replace(/^[^:]*:/, "")) || "";
   if (kq.ngaysinh && kq.ngaycap === kq.ngaysinh) kq.ngaysinh = ""; /* không để ngày cấp lọt vào ô ngày sinh */
+  kq.han = hanGiayTo(txt); if (kq.han && (kq.han === kq.ngaycap || kq.han === kq.ngaysinh)) kq.han = "";
   return kq;
 }
 /* Đọc lại riêng dòng họ tên trên màn hình Căn cước điện tử: cắt đúng dòng, phóng to, đọc 1 dòng (giảm sai dấu) */
@@ -10842,6 +10864,7 @@ function dienCccdChu(k) {
   if (k.diachi) { $("f_diachi").value = k.diachi; tim.push("nơi thường trú"); }
   if (k.quequan) { $("f_quequan").value = k.quequan; tim.push("quê quán"); }
   if (k.ngaycap) { $("f_ngaycap").value = k.ngaycap; tim.push("ngày cấp"); }
+  if (k.han) { $("f_cccdhan").value = k.han; tim.push("có giá trị đến"); }
   return tim;
 }
 async function docCccdTuAnh(img) {
@@ -10859,6 +10882,13 @@ async function docCccdTuAnh(img) {
       const man2 = tachCccdDienTu(t); if (man2) { const tim = dienCccdChu(man2); dauNhom("cccd"); hienBao("cccdBao", "Nhận ra màn hình Căn cước điện tử. Đọc được: " + tim.join(", ") + ". Đối chiếu từng ô với màn hình, sửa nếu sai.", tim.length ? "ok" : "loi"); return; }
       const k2 = tachCccdChu(t); for (const x in k2) if (!k[x] && k2[x]) k[x] = k2[x];
       if (k.cccd && k.ten && k.ngaysinh && k.diachi && k.gioitinh) break;
+    }
+    if (!k.han) { /* "Có giá trị đến" in ở góc dưới bên trái mặt trước thẻ, ngoài vùng chữ đã đọc */
+      for (const [kieu, vung, rong] of [[2, { x: 0, y: H * 0.82, w: W * 0.36, h: H * 0.16 }, 1000], [1, { x: 0, y: H * 0.72, w: W * 0.6, h: H * 0.28 }, 1400]]) {
+        const t = await docChu(img, "cccdBao", 6, kieu, vung, rong); tho += t + "\n";
+        let h = hanGiayTo(t); if (!h) { const m = /(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(20\d{2})/.exec(t); if (m && +m[1] <= 31 && +m[2] <= 12) h = m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3]; } /* góc dưới trái mặt trước chỉ có ngày hết hạn */
+        if (h && h !== k.ngaysinh) { k.han = h; break; }
+      }
     }
     const tim = dienCccdChu(k);
     if (tim.length) dauNhom("cccd");
@@ -11051,7 +11081,29 @@ function tachGplxDienTu(txt) {
   for (let i = 0; i < dong.length; i++) { if (/CAP NHAT|\d{1,2}\s*[:.]\s*\d{2}\s+\d{1,2}\s*-/.test(kd[i])) continue; const re = /\d{1,2}\s*[-\/]\s*\d{1,2}\s*[-\/]\s*\d{4}/g; let m; while ((m = re.exec(dong[i]))) ngays.push({ i, d: ng(m[0]), sau: dong[i].slice(m.index + m[0].length) }); }
   const gt = d => +d.slice(6) * 372 + +d.slice(3, 5) * 31 + +d.slice(0, 2);
   if (ngays.length >= 2) { const s2 = ngays.slice().sort((a, b) => gt(a.d) - gt(b.d)); kq.cap = s2[0].d; kq.han = s2[s2.length - 1].d; const c = s2[0]; let np = c.sau.replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); if (np.length < 3) { const j = kd.findIndex(x => /NOI CAP/.test(x)); if (j >= 0) np = (dong.slice(j + 1, j + 3).find(x => /[A-Za-zÀ-ỹ]{3}/.test(x) && !/XEM CHI TIET/.test(boDau(x).toUpperCase())) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); } kq.noicap = np; }
-  else if (ngays.length === 1) kq.han = ngays[0].d;
+  else if (ngays.length === 1) kq.cap = ngays[0].d; /* chỉ một ngày (GPLX không thời hạn): đó là ngày cấp */
+  /* ưu tiên đọc theo nhãn: ngày nằm cùng dòng sau nhãn, hoặc ở dòng ngay dưới nhãn (màn hình chia 2 cột: thứ tự ngày theo thứ tự nhãn) */
+  const theoNhan = { cap: "", han: "" };
+  for (let i = 0; i < kd.length; i++) {
+    const nh = [];
+    const iC = kd[i].search(/NGAY CAP(?! NHAT)/), iH = kd[i].search(/GIA TRI DEN/);
+    if (iC >= 0 && !/CAP NHAT/.test(kd[i].slice(iC, iC + 14))) nh.push(["cap", iC]);
+    if (iH >= 0) nh.push(["han", iH]);
+    if (!nh.length) continue;
+    nh.sort((a, b) => a[1] - b[1]);
+    const cung = [], re = /\d{1,2}\s*[-\/]\s*\d{1,2}\s*[-\/]\s*\d{4}/g; let m;
+    while ((m = re.exec(dong[i]))) cung.push(ng(m[0]));
+    let ds = cung;
+    if (!ds.length && i + 1 < dong.length && !/CAP NHAT/.test(kd[i + 1])) { const d2 = []; while ((m = re.exec(dong[i + 1]))) d2.push(ng(m[0])); ds = d2; }
+    if (ds.length >= nh.length) nh.forEach(([k], j) => { if (!theoNhan[k]) theoNhan[k] = ds[j]; });
+    else if (ds.length === 1 && nh.length === 2) { /* 2 nhãn, 1 ngày: ngày thuộc nhãn còn lại không phải "không thời hạn" */
+      const k = /KHONG THOI HAN/.test(kd[i + 1] || "") ? "cap" : nh[0][0]; if (!theoNhan[k]) theoNhan[k] = ds[0]; }
+  }
+  if (kd.some(x => /KHONG (CO )?THOI HAN/.test(x))) { kq.han = "Không thời hạn"; if (!theoNhan.cap && kq.cap === "" && ngays.length) kq.cap = ngays.slice().sort((a, b) => gt(a.d) - gt(b.d))[0].d; }
+  if (theoNhan.cap) kq.cap = theoNhan.cap;
+  if (theoNhan.han && kq.han !== "Không thời hạn") kq.han = theoNhan.han;
+  if (!kq.noicap) { const j = kd.findIndex(x => /NOI CAP/.test(x)); if (j >= 0) { const sau = dong[j].replace(/^.*?n[oơ]i\s*c[aấ]p\s*:?/i, ""); for (const t of [sau, dong[j + 1] || ""]) { const x = t.replace(/\d{1,2}\s*[-\/]\s*\d{1,2}\s*[-\/]\s*\d{4}/g, " ").replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); if (x.length >= 3 && !/XEM CHI TIET|NGAY CAP|THOI HAN/.test(boDau(x).toUpperCase())) { kq.noicap = suaTinh(x) || x; break; } } } }
+  if (kq.han === kq.cap && kq.han) kq.han = ""; /* cùng một ngày lọt vào 2 ô: để trống ô giá trị đến cho cán bộ nhập */
   return kq;
 }
 function tachGplxChu(txt) {
@@ -11083,6 +11135,218 @@ function tachGplxChu(txt) {
   }
   return { so, hang, ten };
 }
+/* ===== GPLX giấy cũ (bìa ép, Bộ GTVT cấp, số dạng 2 chữ cái + 6 chữ số) ===== */
+/* GPLX giấy cũ: nền vàng có hoa văn mảnh. Lấy kênh xanh lá, ngưỡng cục bộ, rồi "mở" hình (co rồi giãn) để xóa nét hoa văn mảnh, giữ nét chữ đậm */
+function lamSachGiay(img, rong, cach) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, tl = rong / W0;
+  const w = Math.round(W0 * tl), h = Math.round(H0 * tl), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h);
+  const d = c.getImageData(0, 0, w, h), p = d.data, n = w * h, g = new Float64Array(n);
+  for (let i = 0; i < n; i++) g[i] = p[i * 4 + 1];
+  const I = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + s; } }
+  const r = Math.round(rong / 60), C = cach.c, m = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+    const tb = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+    m[y * w + x] = g[y * w + x] < tb - C && g[y * w + x] < cach.tran ? 1 : 0;
+  }
+  const loc = (a, k, coLai) => { const b = new Uint8Array(n), r2 = k >> 1; /* co (coLai=true): giữ điểm khi cả ô k×k đều là nét */
+    const t = new Uint8Array(n);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = coLai ? 1 : 0; for (let j = -r2; j <= r2; j++) { const xx = x + j; const q = xx < 0 || xx >= w ? (coLai ? 0 : 0) : a[y * w + xx]; if (coLai ? !q : q) { v = coLai ? 0 : 1; break; } } t[y * w + x] = v; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = coLai ? 1 : 0; for (let j = -r2; j <= r2; j++) { const yy = y + j; const q = yy < 0 || yy >= h ? 0 : t[yy * w + x]; if (coLai ? !q : q) { v = coLai ? 0 : 1; break; } } b[y * w + x] = v; }
+    return b; };
+  let k = m; if (cach.mo) k = loc(loc(m, cach.mo, true), cach.mo, false);
+  for (let i = 0; i < n; i++) { const v = k[i] ? 0 : 255; p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = v; p[i * 4 + 3] = 255; }
+  c.putImageData(d, 0, 0); return cv;
+}
+const TINH = ["An Giang","Bà Rịa - Vũng Tàu","Bắc Giang","Bắc Kạn","Bạc Liêu","Bắc Ninh","Bến Tre","Bình Định","Bình Dương","Bình Phước","Bình Thuận","Cà Mau","Cần Thơ","Cao Bằng","Đà Nẵng","Đắk Lắk","Đắk Nông","Điện Biên","Đồng Nai","Đồng Tháp","Gia Lai","Hà Giang","Hà Nam","Hà Nội","Hà Tĩnh","Hải Dương","Hải Phòng","Hậu Giang","Hòa Bình","Hưng Yên","Khánh Hòa","Kiên Giang","Kon Tum","Lai Châu","Lâm Đồng","Lạng Sơn","Lào Cai","Long An","Nam Định","Nghệ An","Ninh Bình","Ninh Thuận","Phú Thọ","Phú Yên","Quảng Bình","Quảng Nam","Quảng Ngãi","Quảng Ninh","Quảng Trị","Sóc Trăng","Sơn La","Tây Ninh","Thái Bình","Thái Nguyên","Thanh Hóa","Thừa Thiên Huế","Huế","Tiền Giang","TP Hồ Chí Minh","Hồ Chí Minh","Trà Vinh","Tuyên Quang","Vĩnh Long","Vĩnh Phúc","Yên Bái"];
+function khoangCach(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+/* sửa tên tỉnh đọc sai 1-2 ký tự ("tia Lal" → "Gia Lai") */
+function suaTinh(t) {
+  const k = boDau(t).toUpperCase().replace(/[^A-Z]/g, ""); if (k.length < 3) return "";
+  let tot = null; for (const x of TINH) { const kx = boDau(x).toUpperCase().replace(/[^A-Z]/g, ""), d = khoangCach(k, kx); if (d <= Math.max(1, Math.floor(kx.length / 3)) && (!tot || d < tot.d)) tot = { x, d }; }
+  return tot ? tot.x : "";
+}
+/* Nhận ra GPLX giấy cũ (bìa ép, Bộ GTVT cấp): có "Năm sinh", "Họ và tên", "Bộ GTVT", "Không thời hạn", số dạng 2 chữ cái + 6 chữ số; không có nhãn tiếng Anh như thẻ PET */
+function laGplxGiay(txt) {
+  const k = boDau(txt || "").toUpperCase().replace(/[ \t]+/g, " ");
+  const anh = ["FULL NAME", "DATE OF BIRTH", "NATIONALITY", "CLASS", "EXPIRES", "ADDRESS", "BENEFICIARY"].filter(x => k.includes(x)).length;
+  if (anh >= 2 || /SO GIAY PHEP|DIEM CON LAI/.test(k)) return false;
+  let d = 0;
+  if (/NAM ?SINH/.test(k)) d += 2;
+  if (/HO ?VA ?TEN/.test(k)) d++;
+  if (/B[OQ0] ?G ?T ?V ?T/.test(k)) d++;
+  if (/KH[OÔ]NG ?TH[O0]I ?H[AE]N/.test(k)) d++;
+  if (/N[O0]I ?CU ?TR/.test(k)) d++;
+  if (/(^|[^A-Z])[A-Z]{2} ?\d{6}(?!\d)/.test(k)) d++;
+  return d >= 2;
+}
+/* đọc một vùng nhỏ (tọa độ ảnh gốc): kênh xanh lá, ngưỡng Otsu (kieu 2) hoặc chỉ giãn tương phản (kieu 1), phóng chữ cao ~cao px */
+async function docVungNho(img, v, psm, chuCho, kieu, cao, yGan, r0) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height;
+  const x = Math.max(0, v.x), y = Math.max(0, v.y), vv = { x, y, w: Math.min(W0 - x, v.w), h: Math.min(H0 - y, v.h) };
+  if (vv.w < 8 || vv.h < 8) return "";
+  const w = await layOcr(null);
+  await w.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: "1", tessedit_char_whitelist: chuCho || "" });
+  try {
+    const cv = kieu === 9 ? phangNen(img, vv, cao || 70, 0.45, 0.8, r0, 0, true) : kieu === 10 ? phangNen(img, vv, cao || 70, 0.35, 0.75, r0, 0, true) : kieu === 6 ? phangNen(img, vv, cao || 70, 0, 1, r0, 0) : kieu === 7 ? phangNen(img, vv, cao || 70, 0.35, 0.8, r0, 0) : kieu === 8 ? phangNen(img, vv, cao || 70, 0.5, 0.9, r0, 0) : kieu >= 3 ? phangNen(img, vv, cao || 70, kieu === 3 ? 0.35 : 0.45, kieu === 3 ? 0.75 : 0.85, kieu === 5 ? (r0 || 0) * 0.55 : r0) : xuLyAnh(img, vv.w * Math.min(3, (cao || 90) / vv.h), false, vv);
+    if (yGan == null) return (await w.recognize(cv)).data.text || "";
+    /* đọc cả dải nhiều dòng, lấy dòng có tâm gần vị trí mong đợi nhất (không phụ thuộc cắt sát dòng) */
+    const r = await w.recognize(cv, {}, { text: true, blocks: true }), k = cv.height / vv.h, yM = (yGan - vv.y) * k; let tot = null;
+    for (const b of r.data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) {
+      if ((ln.text || "").replace(/[^A-Za-zÀ-ỹ0-9]/g, "").length < 3) continue;
+      const d = Math.abs((ln.bbox.y0 + ln.bbox.y1) / 2 - yM); if (!tot || d < tot.d) tot = { d, t: ln.text };
+    }
+    return tot ? tot.t : "";
+  }
+  finally { if (chuCho) await w.setParameters({ tessedit_char_whitelist: "" }); }
+}
+/* số GPLX giấy in màu đỏ: lấy độ "đỏ" (R trừ trung bình G, B) làm ảnh xám, bỏ được chữ đen và hoa văn */
+async function docSoDo(img, v, cao) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height;
+  const x = Math.max(0, v.x), y = Math.max(0, v.y), ww = Math.min(W0 - x, v.w), hh = Math.min(H0 - y, v.h);
+  if (ww < 8 || hh < 8) return "";
+  const tl = (cao || 60) / hh, cv = document.createElement("canvas"); cv.width = Math.round(ww * tl); cv.height = Math.round(hh * tl);
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.imageSmoothingQuality = "high"; c.drawImage(img, x, y, ww, hh, 0, 0, cv.width, cv.height);
+  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const r = p[i] - (p[i + 1] + p[i + 2]) / 2, g = 255 - Math.max(0, Math.min(255, (r - 10) * 4)); p[i] = p[i + 1] = p[i + 2] = g; }
+  c.putImageData(d, 0, 0);
+  const w = await layOcr(null);
+  await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "ABCDEFGHIKLMNOPQRSTUVXYZ0123456789 " });
+  try { const r = await w.recognize(cv); return r.data.text || ""; } finally { await w.setParameters({ tessedit_char_whitelist: "" }); }
+}
+function soGiay(t) {
+  const k = String(t || "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ");
+  let m = /([A-Z]{2}) ?(\d{6})(?!\d)/.exec(k); if (m) return m[1] + m[2];
+  m = /([A-Z]{2})[A-Z]? ?(\d{6})(?!\d)/.exec(k); if (m) return m[1] + m[2];
+  return "";
+}
+/* các cách đọc thử cho từng trường: [kiểu xử lý ảnh, cỡ chữ px] */
+const BIEN_GIAY = { ten: [[1, 40], [10, 30], [9, 40], [6, 40], [10, 40]], ns: [[1, 40], [3, 40], [3, 60], [1, 60]], dc: [[6, 60], [4, 60], [10, 60], [1, 40], [9, 60]], cap: [[10, 30], [1, 30], [7, 40], [9, 30], [3, 40]] };
+async function docGplxGiay(img, bao, txtDau, kiemTra) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, R = 2000, tl = R / W0;
+  const w = await layOcr(null);
+  const kq = { so: "", ten: "", namsinh: "", diachi: "", cap: "", noicap: "", han: "", hang: "" };
+  let tho = txtDau || "", mo = {};
+  for (const cach of [{ c: 35, tran: 140, mo: 3 }, { c: 25, tran: 150, mo: 3 }]) { /* tìm vị trí các nhãn */
+    if (huyDoc) throw new Error("HUY");
+    if (bao) hienDangDoc(bao, "Đang đọc GPLX giấy...");
+    await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", tessedit_char_whitelist: "" });
+    const r = await w.recognize(lamSachGiay(img, R, cach), {}, { text: true, blocks: true }); tho += "\n" + (r.data.text || "");
+    for (const b of r.data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) {
+      const ws = ln.words || [];
+      for (let i = 0; i < ws.length; i++) {
+        const t = boDau(ws[i].text || "").toUpperCase().replace(/[^A-Z]/g, ""), tr = i ? boDau(ws[i - 1].text || "").toUpperCase().replace(/[^A-Z]/g, "") : "";
+        const bb = { x0: ws[i].bbox.x0 / tl, y0: ws[i].bbox.y0 / tl, x1: ws[i].bbox.x1 / tl, y1: ws[i].bbox.y1 / tl };
+        const dat = k => { if (!mo[k]) mo[k] = bb; };
+        if (/^(NAM)?SINH$/.test(t) && (t === "NAMSINH" || /NAM|AM$/.test(tr) || !mo.sinh)) dat("sinh");
+        else if (/^(NOI)?CU?TRU?$/.test(t) && t.length >= 3 || /CUTRU$/.test(t)) dat("tru");
+        else if (/^(HOVA)?TEN$/.test(t) && (/VA$|HOVA/.test(tr) || t.length > 3)) dat("ten");
+        else if (/TEN$/.test(t) && /^HOVA/.test(t)) dat("ten");
+        else if (/^PHEP$/.test(t) && /GIAY|IAY|AY$/.test(tr)) dat("phep");
+        else if (/^PHEP$/.test(t)) dat("phep2");
+      }
+    }
+    if (kiemTra && !laGplxGiay(tho)) return null; /* không phải GPLX giấy: dừng sớm */
+    kiemTra = false;
+    if (mo.sinh && mo.tru && mo.ten) break;
+  }
+  if (!mo.phep && mo.phep2) mo.phep = mo.phep2;
+  /* chiều cao dòng chữ nhãn */
+  const hs = ["sinh", "tru", "ten"].filter(k => mo[k]).map(k => mo[k].y1 - mo[k].y0); const h = hs.length ? hs.sort((a, b) => a - b)[hs.length >> 1] : H0 / 25;
+  /* ước lượng vị trí nhãn còn thiếu theo khoảng cách dòng của mẫu giấy (Họ và tên → Năm sinh → Nơi cư trú cách nhau ~1,7 dòng) */
+  const buoc = mo.sinh && mo.tru ? mo.tru.y0 - mo.sinh.y0 : h * 1.7, xNhan = (mo.sinh || mo.tru || mo.ten || { x1: W0 * 0.36 }).x1;
+  const yS = mo.sinh ? mo.sinh.y0 : mo.tru ? mo.tru.y0 - buoc : mo.ten ? mo.ten.y0 + buoc : null;
+  if (yS != null) {
+    const yT = mo.ten ? mo.ten.y0 : yS - buoc, yC = mo.tru ? mo.tru.y0 : yS + buoc;
+    const xV = Math.min(...["ten", "sinh", "tru"].filter(k => mo[k]).map(k => mo[k].x1), xNhan) - 0.3 * h, xT = xV - 0.3 * h, xS = xV, xC = xV; /* cột giá trị: sau nhãn ngắn nhất (nhãn đọc dính dấu chấm dài sẽ bị bỏ qua) */
+    if (bao) hienDangDoc(bao, "Đang đọc họ tên, năm sinh, nơi cư trú...");
+    const doc = async (v, kieu, cao, chuCho, yGan) => { if (huyDoc) throw new Error("HUY"); return docVungNho(img, v, yGan == null ? 7 : 6, chuCho || "", kieu, cao, yGan, h * 1.1); };
+    /* họ tên in đậm, nằm cao hơn dòng nhãn "Họ và tên" khoảng nửa dòng */
+    const vT = { x: xT + h * 0.3, y: yT - 2.0 * h, w: W0 * 0.72 - xT, h: 3.0 * h }, tenTho = [];
+    for (const [kieu, cc] of BIEN_GIAY.ten) {
+      const m = (await doc(vT, kieu, cc * 3, "", yT - 0.4 * h)).replace(/[^A-Za-zÀ-ỹ\s]/g, " ").split(/\s+/).filter(x => x.length >= 2 && x === x.toUpperCase());
+      if (m.length && m.join("").length >= 4) tenTho.push(m.join(" "));
+      if (du2(tenTho)) break;
+    }
+    kq.ten = chonTot(tenTho);
+    const vS = { x: xS, y: yS - 0.6 * h, w: Math.min(W0 * 0.6, xS + h * 6) - xS, h: 1.4 * h }, nsTho = [];
+    for (const [kieu, cao] of BIEN_GIAY.ns) { const m = /(19[2-9]\d|20[0-2]\d)/.exec((await doc(vS, kieu, cao, "0123456789")).replace(/\s/g, "")); if (m) nsTho.push(m[1]); if (du2(nsTho)) break; }
+    kq.namsinh = boPhieu(nsTho);
+    const vC = { x: xC, y: yC - 2.0 * h, w: W0 * 0.93 - xC, h: 3.2 * h }, dcTho = [];
+    for (const [kieu, cc] of BIEN_GIAY.dc) { const s = lamDiaChi(await doc(vC, kieu, cc * 3.2, "", yC - 0.2 * h)); if (s) dcTho.push(s); if (du2(dcTho.filter(x => x.tinh).map(x => x.s))) break; }
+    const dcTinh = dcTho.filter(x => x.tinh); kq.diachi = chonTot((dcTinh.length ? dcTinh : dcTho).map(x => x.s));
+    /* dòng ngày cấp: "Gia Lai  06  05  2013", dưới dòng Nơi cư trú khoảng 3 dòng chữ */
+    if (bao) hienDangDoc(bao, "Đang đọc ngày cấp, nơi cấp...");
+    const vN = { x: W0 * 0.25, y: yC + 1.6 * h, w: W0 * 0.7, h: 3.0 * h }, capTho = [], ncTho = [];
+    for (const [kieu, cc] of BIEN_GIAY.cap) {
+      const t = await doc(vN, kieu, cc * 3, "", yC + 3.0 * h);
+      const m = /([A-Za-zÀ-ỹ][A-Za-zÀ-ỹ .']{2,}?)?[^0-9A-Za-zÀ-ỹ]*(\d{1,2})[^0-9]{1,12}?(\d{2}|\d)[^0-9]{0,12}?((?:19|20)\d{2})(?!\d)/.exec(t);
+      if (m && +m[2] >= 1 && +m[2] <= 31 && +m[3] >= 1 && +m[3] <= 12) { capTho.push(m[2].padStart(2, "0") + "/" + m[3].padStart(2, "0") + "/" + m[4]); const tn = m[1] ? suaTinh(m[1].trim()) : ""; if (tn) ncTho.push(tn); }
+      if (du2(capTho)) break;
+    }
+    kq.cap = boPhieu(capTho); kq.noicap = boPhieu(ncTho);
+  }
+  /* số GPLX: dòng chữ đỏ giữa tiêu đề "GIẤY PHÉP LÁI XE" và dòng họ tên */
+  if (bao) hienDangDoc(bao, "Đang đọc số GPLX...");
+  const soTho = [];
+  const yTren = mo.phep ? mo.phep.y1 + (mo.phep.y1 - mo.phep.y0) * 0.1 : (yS != null ? yS - 4.6 * h : H0 * 0.27), yDuoi = yS != null ? (mo.ten ? mo.ten.y0 + 0.1 * h : yS - 1.7 * h) : yTren + 2.4 * h; /* chữ đen dòng họ tên lọt vào dải không sao: ảnh độ đỏ bỏ chữ đen */
+  for (const [x0, x1, c] of [[0.3, 0.86, 60], [0.33, 0.82, 50], [0.28, 0.9, 70]]) {
+    const t = await docSoDo(img, { x: W0 * x0, y: yTren, w: W0 * (x1 - x0), h: Math.max(h, yDuoi - yTren) }, c);
+    const s = soGiay(t); if (s) soTho.push(s); if (du2(soTho)) break;
+  }
+  kq.so = boPhieu(soTho) || soGiay(tho.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, " "));
+  /* các trường còn thiếu: lấy từ chữ đọc cả thẻ */
+  const kd = tho.split(/\n+/).map(x => boDau(x).toUpperCase());
+  if (kd.some(x => /KH[O0]NG ?TH[O0]I ?H[AE]N/.test(x))) kq.han = "Không thời hạn";
+  else { const i = kd.findIndex(x => /GIA ?TRI ?DEN/.test(x)); if (i >= 0) { const m = /(\d{1,2})\D{1,3}(\d{1,2})\D{1,3}((?:19|20)\d{2})/.exec(kd.slice(i, i + 2).join(" ")); if (m) kq.han = m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3]; } }
+  for (const x of kd) { const m = /HANG\W{0,3}([A-F][0-9E]?)\b/.exec(x); if (m && HANG_GPLX.includes(m[1])) { kq.hang = m[1]; break; } }
+  if (!kq.noicap) { const i = kd.findIndex(x => /GIAO ?TH[O0]NG ?VAN/.test(x)); if (i >= 0) { const s = tho.split(/\n+/)[i].replace(/^.*v[aậ]n\s*t[aả]i/i, ""); kq.noicap = suaTinh(s.replace(/[^A-Za-zÀ-ỹ ]/g, " ").trim()); } }
+  if (!kq.namsinh) { const i = kd.findIndex(x => /NAM ?SINH/.test(x)); if (i >= 0) { const m = /(19[2-9]\d|20[0-2]\d)/.exec(kd[i] + " " + (kd[i - 1] || "")); if (m) kq.namsinh = m[1]; } }
+  return kq;
+}
+/* chọn kết quả xuất hiện nhiều nhất (hòa: lấy kết quả đầu) */
+function boPhieu(ds) { const d = {}; let tot = ""; for (const x of ds) { d[x] = (d[x] || 0) + 1; if (!tot || d[x] > d[tot]) tot = x; } return tot; }
+function lamDiaChi(t) {
+  let s = String(t || "").replace(/[^A-Za-zÀ-ỹ0-9,\/\- ]/g, " ").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim().replace(/^[,\s.-]+|[,\s.-]+$/g, "");
+  if (s.length < 4) return null;
+  /* tìm tên tỉnh trong 1-3 từ liền nhau (từ phần thứ hai trở đi), bỏ chữ rác phía sau tên tỉnh */
+  const tu = s.split(" "); let tot = null;
+  for (let i = 1; i < tu.length; i++) for (let n = 1; n <= 3 && i + n <= tu.length; n++) {
+    const tn = suaTinh(tu.slice(i, i + n).join(" ")); if (!tn) continue;
+    const d = khoangCach(boDau(tu.slice(i, i + n).join("")).toUpperCase(), boDau(tn).toUpperCase().replace(/[^A-Z]/g, ""));
+    if (!tot || d < tot.d || (d === tot.d && n > tot.n)) tot = { i, n, tn, d };
+  }
+  if (tot) { const dau = tu.slice(0, tot.i).join(" ").replace(/[,\s]+$/, ""); return { s: dau + ", " + tot.tn, tinh: true }; }
+  return { s, tinh: false };
+}
+/* làm phẳng nền: chia kênh xanh lá cho độ sáng nền cục bộ (giá trị lớn nhất lân cận), rồi giãn mềm: hoa văn nhạt thành trắng, chữ đậm thành đen */
+function phangNen(img, v, cao, a, b, r0, ch, boDo) {
+  ch = ch == null ? 1 : ch;
+  const tl = Math.min(4, cao / v.h), w = Math.max(1, Math.round(v.w * tl)), h = Math.max(1, Math.round(v.h * tl));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.imageSmoothingQuality = "high"; c.drawImage(img, v.x, v.y, v.w, v.h, 0, 0, w, h);
+  const d = c.getImageData(0, 0, w, h), p = d.data, n = w * h;
+  /* nền tính trên lưới thô (4×4 điểm ảnh) cho nhanh */
+  const q = 4, gw = Math.ceil(w / q), gh = Math.ceil(h / q), G = new Float32Array(gw * gh), T = new Float32Array(gw * gh), M = new Float32Array(gw * gh), r = Math.max(1, Math.round((r0 || v.h * 0.35) * tl / q));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ((y / q) | 0) * gw + ((x / q) | 0), g = p[(y * w + x) * 4 + ch]; if (g > G[k]) G[k] = g; }
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let mx = 0; for (let j = Math.max(0, x - r); j <= Math.min(gw - 1, x + r); j++) if (G[y * gw + j] > mx) mx = G[y * gw + j]; T[y * gw + x] = mx; }
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let mx = 0; for (let j = Math.max(0, y - r); j <= Math.min(gh - 1, y + r); j++) if (T[j * gw + x] > mx) mx = T[j * gw + x]; M[y * gw + x] = mx; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, m = M[((y / q) | 0) * gw + ((x / q) | 0)], v2 = Math.max(0, Math.min(255, (p[i * 4 + ch] / Math.max(40, m) - a) / (b - a) * 255)); p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = boDo && p[i * 4] - (p[i * 4 + 1] + p[i * 4 + 2]) / 2 > 30 ? 255 : v2; p[i * 4 + 3] = 255; }
+  c.putImageData(d, 0, 0); return cv;
+}
+
+/* chọn kết quả: nhóm theo chữ không dấu, không khoảng trắng; lấy nhóm đông nhất, trong nhóm lấy bản có nhiều khoảng trắng (tách từ đúng) nhất */
+function chonTot(ds) {
+  const k = x => boDau(x).toUpperCase().replace(/[^A-Z0-9]/g, ""), d = {};
+  for (const x of ds) (d[k(x)] = d[k(x)] || []).push(x);
+  let tot = null; for (const g of Object.values(d)) if (!tot || g.length > tot.length) tot = g;
+  return tot ? tot.slice().sort((a, b) => (b.split(" ").length - a.split(" ").length))[0] : "";
+}
+
+/* đã có 2 lần đọc giống nhau (so chữ không dấu) thì dừng, đỡ thời gian */
+function du2(ds) { const d = {}; for (const x of ds) { const k = boDau(x).toUpperCase().replace(/[^A-Z0-9]/g, ""); if ((d[k] = (d[k] || 0) + 1) >= 2) return true; } return false; }
 /* Biển số: thử từng dòng, ghép 2 dòng (biển xe máy), rồi cả ảnh; mẫu: 2 số tỉnh + seri + 4-5 số */
 function tachBienSo(txt) {
   const sua = t => t.replace(/^(..)/, m => m.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/B/g, "8").replace(/S/g, "5"));
@@ -11143,6 +11407,16 @@ async function docHangManHinh(img) {
   }
   return "";
 }
+function apDungGplxGiay(g) {
+  const tim = [], dat = (id, v, ten, giu) => { if (!v) return; if (giu && $("f_" + id).value.trim()) { if (boDau($("f_" + id).value).toUpperCase().replace(/[^A-Z0-9]/g, "") !== boDau(v).toUpperCase().replace(/[^A-Z0-9]/g, "")) tim.push(ten + " trên GPLX: " + v + " (khác ô đã có, giữ nguyên)"); return; } $("f_" + id).value = v; tim.push(ten); };
+  dat("gplx", g.so, "số " + g.so); dat("gplxcap", g.cap, "ngày cấp " + g.cap); dat("gplxhan", g.han, "giá trị đến " + g.han); dat("gplxnoicap", g.noicap, "nơi cấp " + g.noicap);
+  dat("ten", g.ten, "họ tên", true); dat("ngaysinh", g.namsinh, "năm sinh " + g.namsinh, true); dat("diachi", g.diachi, "nơi cư trú", true);
+  $("f_hang").value = g.hang || "A1";
+  gplxCach = "Đọc ảnh GPLX giấy"; dauNhom("gplx");
+  const thieu = [["số GPLX", g.so], ["họ tên", g.ten], ["năm sinh", g.namsinh], ["nơi cư trú", g.diachi], ["ngày cấp", g.cap], ["giá trị đến", g.han]].filter(x => !x[1]).map(x => x[0]);
+  hienBao("gplxBao", "Nhận ra GPLX giấy (mẫu cũ). Đọc được: " + (tim.join(", ") || "không có trường nào") + ". Hạng: " + (g.hang ? g.hang : "A1 (mặc định với GPLX giấy, sửa nếu giấy ghi hạng khác)") + "." + (thieu.length ? " Chưa đọc được: " + thieu.join(", ") + ", nhập tay." : "") + " Đối chiếu từng ô với giấy phép, nhất là từng chữ số của số GPLX và dấu của họ tên.", g.so ? "ok" : "loi");
+  $("hangDocGplx").classList.remove("an");
+}
 function apDungGplxDienTu(m) {
   const tim = [], dat = (id, v, ten) => { if (v) { $("f_" + id).value = v; tim.push(ten); } };
   dat("gplx", m.so, "số " + (m.so || "")); dat("hang", m.hang, "hạng " + (m.hang || "")); dat("gplxcap", m.cap, "ngày cấp"); dat("gplxhan", m.han, "có giá trị đến"); dat("gplxnoicap", m.noicap, "nơi cấp"); dat("gplxdiem", m.diem, "điểm còn lại"); dat("gplxtt", m.tt, "trạng thái");
@@ -11172,6 +11446,9 @@ async function docGplxTuAnh() {
     }
     if (man && !man.hang) { try { man.hang = await docHangManHinh(anhGplxGoc); } catch (e) { if (e.message === "HUY") throw e; } }
     if (man) return apDungGplxDienTu(man);
+    /* GPLX giấy cũ: nhận ra theo chữ đã đọc; nếu chưa chắc mà chưa có số 12 chữ số của thẻ PET thì đọc thử theo cách GPLX giấy */
+    const giay = laGplxGiay(tho);
+    if (giay || !/^\d{12}$/.test(kq.so)) { const g = await docGplxGiay(anhGplxGoc, "gplxBao", tho, !giay); if (g) return apDungGplxGiay(g); }
     const cach = the ? [[3, 1, the], [6, 1, the], [6, 2, the], [3, 1, null], [11, 2, null]] : [[3, 1, null], [6, 2, null], [11, 2, null], [4, 1, null]];
     for (const [psm, kieu, vung] of (kq.so && kq.hang ? [] : cach)) { /* cắt vùng thẻ trước, thử nhiều cách, dừng khi đã có số và hạng */
       const t = await docChu(anhGplxGoc, "gplxBao", psm, kieu, vung); tho += t + "\n";
@@ -11355,28 +11632,47 @@ $("f_ketqua").onchange = () => $("khoiVp").classList.toggle("an", $("f_ketqua").
 const NGAY_OK = t => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1]; };
 function kiemTraDuLieu() {
   const v = id => $("f_" + id).value.trim(), loi = [], nghi = [], dd = {};
-  const sai = (id, m) => { loi.push(m); dd[id] = "sai"; }, ngh = (id, m) => { nghi.push(m); if (!dd[id]) dd[id] = "nghi"; };
+  const sai = (id, m) => { loi.push(m); dd[id] = "sai"; }, ngh = (id, m) => { nghi.push(m); if (!dd[id]) dd[id] = "nghi"; }, hetHan = [], het = (id, m) => { hetHan.push(m); dd[id] = "sai"; };
   const cccd = v("cccd");
   if (cccd && !/^\d{12}$/.test(cccd)) sai("cccd", "số CCCD phải đủ 12 chữ số");
-  for (const [id, ten] of [["ngaysinh", "ngày sinh"], ["ngaycap", "ngày cấp CCCD"], ["gplxcap", "ngày cấp GPLX"], ["gplxhan", "ngày GPLX có giá trị đến"], ["dkxcap", "ngày cấp đăng ký xe"], ["dkxhan", "giá trị đến của đăng ký xe"]]) if (v(id) && !NGAY_OK(v(id))) sai(id, ten + " phải đúng dạng dd/mm/yyyy và là ngày có thật");
+  const KTH = x => /^kh[oô]ng th[oờ]i h[aạ]n$/i.test(x); /* "Không thời hạn" */
+  const NAM_OK = x => /^\d{4}$/.test(x) && +x >= 1900 && +x <= new Date().getFullYear(); /* GPLX giấy cũ chỉ ghi năm sinh */
+  for (const [id, ten] of [["ngaysinh", "ngày sinh"], ["ngaycap", "ngày cấp CCCD"], ["cccdhan", "ngày CCCD có giá trị đến"], ["gplxcap", "ngày cấp GPLX"], ["gplxhan", "ngày GPLX có giá trị đến"], ["dkxcap", "ngày cấp đăng ký xe"], ["dkxhan", "giá trị đến của đăng ký xe"]]) if (v(id) && !NGAY_OK(v(id)) && !(id === "ngaysinh" && NAM_OK(v(id))) && !(/han$/.test(id) && KTH(v(id)))) sai(id, ten + " phải đúng dạng dd/mm/yyyy" + (id === "ngaysinh" ? " (hoặc chỉ năm sinh)" : /han$/.test(id) ? " hoặc \"Không thời hạn\"" : "") + " và là ngày có thật");
   if (/^\d{12}$/.test(cccd)) { /* cấu trúc CCCD: 3 số mã tỉnh, 1 số mã giới tính và thế kỷ, 2 số cuối năm sinh */
-    if (NGAY_OK(v("ngaysinh")) && cccd.slice(4, 6) !== v("ngaysinh").slice(8, 10)) ngh("cccd", "số CCCD không khớp năm sinh");
+    if ((NGAY_OK(v("ngaysinh")) || NAM_OK(v("ngaysinh"))) && cccd.slice(4, 6) !== v("ngaysinh").slice(-2)) ngh("cccd", "số CCCD không khớp năm sinh");
     const gt = v("gioitinh"); if (gt && ((+cccd[3] % 2 === 0) !== (gt === "Nam"))) ngh("cccd", "số CCCD không khớp giới tính");
   }
-  const g = v("gplx"); if (g && !/^\d{12}$/.test(g)) ngh("gplx", "số GPLX không đủ 12 chữ số (mẫu GPLX cũ có thể khác, xem lại thẻ)");
+  const g = v("gplx").toUpperCase(); if (g && !/^\d{12}$/.test(g) && !/^[A-Z]{2}\d{6}$/.test(g)) ngh("gplx", "số GPLX không đúng dạng 12 chữ số (thẻ PET, điện tử) hoặc 2 chữ cái + 6 chữ số (GPLX giấy)");
   if (v("gplxdiem") && (!/^\d{1,2}$/.test(v("gplxdiem")) || +v("gplxdiem") > 12)) sai("gplxdiem", "điểm còn lại của GPLX phải là số từ 0 đến 12");
-  if (NGAY_OK(v("gplxcap")) && NGAY_OK(v("gplxhan"))) { const t = x => +x.slice(6) * 372 + +x.slice(3, 5) * 31 + +x.slice(0, 2); if (t(v("gplxhan")) < t(v("gplxcap"))) sai("gplxhan", "GPLX có giá trị đến sớm hơn ngày cấp"); }
+  /* thời hạn giấy tờ: ngày cấp sau ngày giá trị đến (thường do đọc nhầm 2 ngày) là lỗi; đã hết hạn so với hôm nay thì báo đỏ để cán bộ kiểm tra, không chặn lưu */
+  const sn = x => +x.slice(6) * 372 + +x.slice(3, 5) * 31 + +x.slice(0, 2), hn = new Date(), homNay = hn.getFullYear() * 372 + (hn.getMonth() + 1) * 31 + hn.getDate();
+  for (const [cap, han, ten] of [["ngaycap", "cccdhan", "CCCD"], ["gplxcap", "gplxhan", "GPLX"], ["dkxcap", "dkxhan", "giấy đăng ký xe"]]) {
+    if (NGAY_OK(v(cap)) && sn(v(cap)) > homNay) sai(cap, "ngày cấp " + ten + " sau ngày hôm nay");
+    if (NGAY_OK(v(cap)) && NGAY_OK(v(han)) && sn(v(han)) <= sn(v(cap))) { sai(han, ten + ": ngày có giá trị đến (" + v(han) + ") không sau ngày cấp (" + v(cap) + "), có thể đọc nhầm 2 ngày, xem lại"); dd[cap] = "sai"; }
+    else if (NGAY_OK(v(han)) && sn(v(han)) < homNay) het(han, ten + " đã hết hạn từ " + v(han));
+  }
+  if (!v("cccdhan") && /^\d{12}$/.test(cccd) && NGAY_OK(v("ngaycap"))) { const d = hanCccdTinh(v("ngaysinh"), v("ngaycap")); if (d && d !== "Không thời hạn" && sn(d) < homNay) het("ngaycap", "CCCD có thể đã hết hạn từ " + d + " (tính theo mốc tuổi đổi thẻ 25, 40, 60; xem dòng Có giá trị đến trên thẻ)"); }
   const kh = v("sokhung"); if (kh && /[IOQ]/i.test(kh) && kh.length === 17) ngh("sokhung", "số khung 17 ký tự không có chữ I, O, Q");
   if (kh && kh.length < 6) ngh("sokhung", "số khung quá ngắn");
   const sm = v("somay"); if (sm && sm.length < 5) ngh("somay", "số máy quá ngắn");
   const bs = v("bienso").toUpperCase().replace(/\s+/g, ""); if (bs && !/^\d{2}[A-Z]{1,2}[A-Z0-9]?-[\d.]{4,7}$/.test(bs)) ngh("bienso", "biển số có dạng lạ, xem lại");
   const cn = v("sochongoi"); if (cn && !/^\d{1,3}$/.test(cn)) sai("sochongoi", "số chỗ ngồi phải là số");
-  return { loi, nghi, dd };
+  if (!$("f_tgcach") || $("f_tgcach").value === "tay") { const t = $("f_tgtay").value; if (!t) sai("tgtay", "chưa nhập thời gian kiểm tra vi phạm (đang chọn Nhập tay)"); else if (new Date(t) - Date.now() > 5 * 60000) sai("tgtay", "thời gian kiểm tra vi phạm sau thời điểm hiện tại"); }
+  return { loi, nghi, dd, hetHan };
+}
+/* Thời hạn thẻ căn cước/CCCD theo tuổi (Điều 21 Luật Căn cước 2023; Luật Căn cước công dân 2014 tương tự): đổi thẻ khi đủ 14, 25, 40, 60 tuổi; thẻ cấp trong 2 năm trước tuổi đổi thẻ thì có giá trị đến tuổi đổi thẻ tiếp theo; từ 58 tuổi trở đi không thời hạn. Chỉ dùng để cảnh báo. */
+function hanCccdTinh(ns, cap) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/, a = m.exec(ns || ""), b = m.exec(cap || ""); if (!a || !b) return "";
+  const nc = new Date(+b[3], +b[2] - 1, +b[1]);
+  const moc = [14, 25, 40, 60].map(t => ({ t, d: new Date(+a[3] + t, +a[2] - 1, +a[1]) })).filter(x => x.d > nc);
+  let i = 0; if (moc[0] && moc[0].d - nc <= 2 * 365.25 * 864e5) i = 1;
+  const x = moc[i]; if (!x) return "Không thời hạn";
+  return String(x.d.getDate()).padStart(2, "0") + "/" + String(x.d.getMonth() + 1).padStart(2, "0") + "/" + x.d.getFullYear();
 }
 /* Lưu nháp lượt đang nhập (mã hóa bằng PIN) để không mất dữ liệu khi iPhone tự tải lại app lúc chuyển sang Safari tra cứu */
 let hoanNhap = 0;
 const KHAC_MAC_DINH = k => k !== "ketqua" && k !== "tracuu";
-function tomTatNhap() { return { f: Object.fromEntries(TRUONG.map(k => [k, $("f_" + k).value])), nguon: dkxNguon, gplxCach, ocrNhom: Object.assign({}, ocrNhom), traCuuLuc, anhBien, anhGplx, ocrDung, anhPt }; }
+function tomTatNhap() { return { f: Object.fromEntries(TRUONG.map(k => [k, $("f_" + k).value])), nguon: dkxNguon, gplxCach, ocrNhom: Object.assign({}, ocrNhom), traCuuLuc, anhBien, anhGplx, ocrDung, anhPt, tg: { q: gioQuet ? gioQuet.getTime() : 0, c: $("f_tgcach").value, t: $("f_tgtay").value } }; }
 async function guiNhapNgay() {
   clearTimeout(hoanNhap); if (!khoaMa || dangSua) return;
   try {
@@ -11391,6 +11687,7 @@ async function khoiPhucNhap() {
     const b = await layCfg("nhap"); if (!b) return; const d = await giaiMa(b);
     TRUONG.forEach(k => { if (d.f[k] != null) $("f_" + k).value = d.f[k]; });
     dkxNguon = d.nguon || {}; gplxCach = d.gplxCach || ""; traCuuLuc = d.traCuuLuc || ""; anhBien = d.anhBien || null; anhGplx = d.anhGplx || null; ocrDung = !!d.ocrDung; anhPt = d.anhPt || []; vePt();
+    if (d.tg) { gioQuet = d.tg.q ? new Date(d.tg.q) : null; $("f_tgcach").value = d.tg.c || "tudong"; $("f_tgtay").value = d.tg.t || ""; veTg(); }
     Object.assign(ocrNhom, d.ocrNhom || {}); if (anhBien) { $("anhBien").src = anhBien; $("anhBien").classList.remove("an"); }
     $("khoiVp").classList.toggle("an", $("f_ketqua").value !== "Có vi phạm"); ghiNguonDkx(); capNhatXacNhan(); kiemTraDl();
     hienBao("luuBao", "Đã khôi phục lượt đang nhập dở. Kiểm tra lại rồi lưu, hoặc bấm Xóa để nhập lượt mới.", "ok");
@@ -11436,14 +11733,30 @@ function kiemTraDl() {
   clearTimeout(hoanKt);
   hoanKt = setTimeout(() => {
     const r = kiemTraDuLieu();
-    TRUONG.concat(["dkxcap", "dkxhan"]).forEach(id => { const e = $("f_" + id); if (e) { e.classList.toggle("sai", r.dd[id] === "sai"); e.classList.toggle("nghi", r.dd[id] === "nghi"); } });
-    const e = $("canhBaoDl"), m = r.loi.length ? ["loi", "Cần sửa: " + r.loi.join("; ") + "."] : r.nghi.length ? ["nghi", "Cần xem lại: " + r.nghi.join("; ") + "."] : null;
-    e.className = m ? m[0] : "an"; e.textContent = m ? m[1] : "";
-    $("theXacNhan").classList.toggle("an", !ocrDung && !m);
+    TRUONG.concat(["dkxcap", "dkxhan", "tgtay"]).forEach(id => { const e = $("f_" + id); if (e) { e.classList.toggle("sai", r.dd[id] === "sai"); e.classList.toggle("nghi", r.dd[id] === "nghi"); } });
+    const e = $("canhBaoDl"), ds = [];
+    if (r.loi.length) ds.push("Cần sửa: " + r.loi.join("; ") + ".");
+    if (r.hetHan.length) ds.push("HẾT HẠN, cán bộ kiểm tra giấy tờ: " + r.hetHan.join("; ") + ".");
+    if (r.nghi.length) ds.push("Cần xem lại: " + r.nghi.join("; ") + ".");
+    e.className = ds.length ? (r.loi.length || r.hetHan.length ? "loi" : "nghi") : "an"; e.textContent = ds.join(" ");
+    $("theXacNhan").classList.toggle("an", !ocrDung && !ds.length);
   }, 250);
 }
-const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "quequan", "gplx", "hang", "gplxcap", "gplxhan", "gplxnoicap", "gplxdiem", "gplxtt", "tracuu", "bienso", "chuxe", "diachichuxe", "nhanhieu", "soloai", "somay", "sokhung", "mausac", "sochongoi", "dkxcap", "dkxhan", "loaipt", "diadiem", "toado", "ketqua", "noidung", "dieukhoan", "mucphat", "sobb"];
-TRUONG.forEach(k => { const e = $("f_" + k); if (e) { e.addEventListener("input", () => { kiemTraDl(); guiNhap(); }); e.addEventListener("change", () => { kiemTraDl(); guiNhap(); }); } });
+const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "cccdhan", "quequan", "gplx", "hang", "gplxcap", "gplxhan", "gplxnoicap", "gplxdiem", "gplxtt", "tracuu", "bienso", "chuxe", "diachichuxe", "nhanhieu", "soloai", "somay", "sokhung", "mausac", "sochongoi", "dkxcap", "dkxhan", "loaipt", "diadiem", "toado", "ketqua", "noidung", "dieukhoan", "mucphat", "sobb"];
+TRUONG.forEach(k => { const e = $("f_" + k); if (e) { e.addEventListener("input", () => { if (KHAC_MAC_DINH(k)) datGioQuet(); kiemTraDl(); guiNhap(); }); e.addEventListener("change", () => { if (KHAC_MAC_DINH(k)) datGioQuet(); kiemTraDl(); guiNhap(); }); } });
+/* Thời gian kiểm tra vi phạm: Tự động = giờ trên điện thoại lúc bắt đầu quét/nhập giấy tờ của lượt (giờ thật, không sinh ngẫu nhiên); Nhập tay = cán bộ chọn ngày giờ */
+let gioQuet = null;
+const gioO = d => `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}T${hai(d.getHours())}:${hai(d.getMinutes())}`;
+function datGioQuet() { if (!gioQuet && !dangSua) { gioQuet = new Date(); veTg(); } }
+function veTg() {
+  const tay = $("f_tgcach").value === "tay"; $("f_tgtay").disabled = !tay;
+  if (!tay) { $("f_tgtay").value = gioQuet ? gioO(gioQuet) : ""; $("tgGoiY").textContent = gioQuet ? "Lấy giờ trên điện thoại lúc bắt đầu quét giấy tờ của lượt này: " + gioNay(gioQuet) + "." : "Sẽ lấy giờ trên điện thoại lúc bắt đầu quét hoặc nhập giấy tờ của lượt này."; }
+  else { if (!$("f_tgtay").value) $("f_tgtay").value = gioO(gioQuet || new Date()); $("tgGoiY").textContent = "Chọn ngày giờ kiểm tra thực tế. Không được sau thời điểm hiện tại."; }
+}
+function tgLuot(now) { const t = $("f_tgtay").value; return $("f_tgcach").value === "tay" && t ? gioNay(new Date(t)) : gioNay(gioQuet || now); }
+$("f_tgcach").onchange = () => { veTg(); kiemTraDl(); guiNhap(); };
+$("f_tgtay").addEventListener("input", () => { kiemTraDl(); guiNhap(); });
+veTg();
 let dangSua = null;
 const bsChuan = s => s.toUpperCase().replace(/\s+/g, "");
 function hai(n) { return String(n).padStart(2, "0"); }
@@ -11465,19 +11778,20 @@ $("nutLuu").onclick = async () => {
   l.docanh = ocrDung ? "Có" : "";
   if (l.tracuu === "Đang bị tạm giữ" && l.ketqua !== "Có vi phạm") { if (!confirm("GPLX đang bị tạm giữ nhưng kết quả kiểm soát là \"Không vi phạm\". Vẫn lưu?")) return; }
   l.tracuulc = l.tracuu !== "Chưa tra cứu" ? (traCuuLuc || gioNay(new Date())) : "";
+  l.thoigian = tgLuot(new Date());
   if (dangSua) { const cu = ds.find(x => x.id === dangSua); Object.assign(cu, l); if (anhBien) cu.anh = anhBien; if (anhGplx) cu.anhgplx = anhGplx; cu.anhpt = anhPt.slice(); await ghiLuot(cu); dangSua = null; }
   else {
     const may = (await layCfgCa()).may || "MAY", now = new Date();
     const stt = ds.reduce((m, x) => Math.max(m, x.stt), 0) + 1;
     const ma = `${may}-${now.getFullYear()}${hai(now.getMonth() + 1)}${hai(now.getDate())}-${hai(now.getHours())}${hai(now.getMinutes())}-${String(stt).padStart(3, "0")}`;
     const trung = l.cccd && ds.find(x => x.cccd === l.cccd);
-    await ghiLuot({ id: ma, stt, thoigian: gioNay(now), ...l, anh: anhBien || "", anhgplx: anhGplx || "", anhpt: anhPt.slice() });
+    await ghiLuot({ id: ma, stt, ...l, anh: anhBien || "", anhgplx: anhGplx || "", anhpt: anhPt.slice() });
     if (trung) alert("Lưu ý: CCCD này đã có trong ca (lượt " + trung.stt + ").");
   }
   lamMoi(); hienBao("luuBao", "Đã lưu lượt kiểm soát.", "ok"); await capNhatDem(); scrollTo(0, 0);
 };
 function lamMoi() {
-  xoaNhap();
+  xoaNhap(); gioQuet = null; $("f_tgtay").value = ""; veTg();
   TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
   anhPt = []; vePt(); hvChon = []; veHvChon(); $("hv_tim").value = ""; $("hv_kq").textContent = "";
   anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; dkxNguon = {}; anhKhungCam = null; $("dkxNguonTxt").textContent = ""; ocrDung = false; ocrNhom.cccd = ocrNhom.gplx = ocrNhom.dkx = false; capNhatXacNhan(); kiemTraDl(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
@@ -11523,6 +11837,7 @@ function suaLuot(l) {
   anhPt = (l.anhpt || []).slice(); vePt();
   gplxCach = l.gplxcach || ""; dkxNguon = {}; (l.dkxnguon || "").split("; ").forEach(x => { const m = x.split(": "); const f = DKX_TRUONG.find(y => y[1] === m[0]); if (f && m[1]) dkxNguon[f[0]] = m[1]; }); ghiNguonDkx(); traCuuLuc = l.tracuulc || ""; if (!l.tracuu) $("f_tracuu").value = "Chưa tra cứu";
   dangSua = l.id; $("nutLuu").textContent = "Lưu thay đổi lượt " + l.stt;
+  const tg = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(l.thoigian || ""); gioQuet = tg ? new Date(+tg[3], +tg[2] - 1, +tg[1], +tg[4], +tg[5]) : null; $("f_tgtay").value = gioQuet ? gioO(gioQuet) : ""; veTg(); kiemTraDl();
   document.querySelector('nav button[data-tab="tabMoi"]').click();
 }
 
@@ -11569,7 +11884,7 @@ $("nutLuuCa").onclick = async () => {
 const COT = [
   ["STT", l => l.stt], ["Mã lượt kiểm soát", l => l.id], ["Thời gian vi phạm", l => l.thoigian], ["Địa điểm vi phạm", l => l.diadiem], ["Tọa độ", l => l.toado],
   ["Cán bộ lập", (l, c) => c.canbo || ""], ["Tên người vi phạm", l => l.ten], ["CCCD/CMND", l => l.cccd], ["Số CMND cũ", l => l.cmnd], ["Ngày sinh", l => l.ngaysinh],
-  ["Giới tính", l => l.gioitinh], ["Quê quán", l => l.quequan], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang], ["Ngày cấp GPLX", l => l.gplxcap], ["GPLX có giá trị đến", l => l.gplxhan], ["Nơi cấp GPLX", l => l.gplxnoicap], ["Điểm còn lại của GPLX", l => l.gplxdiem], ["Trạng thái GPLX", l => l.gplxtt],
+  ["Giới tính", l => l.gioitinh], ["Quê quán", l => l.quequan], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["CCCD có giá trị đến", l => l.cccdhan || ""], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang], ["Ngày cấp GPLX", l => l.gplxcap], ["GPLX có giá trị đến", l => l.gplxhan], ["Nơi cấp GPLX", l => l.gplxnoicap], ["Điểm còn lại của GPLX", l => l.gplxdiem], ["Trạng thái GPLX", l => l.gplxtt],
   ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Tên chủ xe", l => l.chuxe], ["Địa chỉ chủ xe", l => l.diachichuxe], ["Nhãn hiệu", l => l.nhanhieu], ["Số loại", l => l.soloai], ["Số máy", l => l.somay], ["Số khung", l => l.sokhung], ["Màu sơn", l => l.mausac], ["Số chỗ ngồi", l => l.sochongoi], ["Ngày cấp đăng ký", l => l.dkxcap], ["Giá trị đến", l => l.dkxhan], ["Cách lấy đăng ký xe", l => l.dkxcach || (l.bienso ? "Nhập tay" : "")], ["Nguồn từng trường đăng ký xe", l => l.dkxnguon || ""], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
   ["Nội dung vi phạm", l => l.noidung], ["Điều khoản áp dụng", l => l.dieukhoan], ["Mức phạt theo danh mục", l => l.mucphat], ["Số biên bản", l => l.sobb], ["Ảnh đăng ký xe", l => l.anh ? `anh/${l.id}_dangkyxe.jpg` : ""], ["Ảnh phương tiện", l => (l.anhpt || []).map((x, i) => `anh/${l.id}_phuongtien_${i + 1}.jpg`).join("; ")], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Có dùng đọc ảnh", l => l.docanh || "Không"], ["Đã xác nhận", () => "Có"]
 ];
