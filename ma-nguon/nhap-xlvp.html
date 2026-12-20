@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hỗ trợ nhập XLVP từ dữ liệu tuần tra</title>
+<style>
+:root{--red:#7a1a1f;--red2:#9e2a2b;--gold:#b8893a;--gold2:#e2c27a;--ink:#1a1a1a;--mu:#6b6670;--line:rgba(28,27,31,.09);--glass:rgba(255,255,255,.82);--sel:rgba(122,26,31,.07);--ok:#15803d;--er:#dc2626;
+--sh2:0 2px 6px rgba(20,10,10,.08),0 24px 60px -28px rgba(60,10,10,.38);--font:"Be Vietnam Pro","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.5 var(--font);background:#f3f1ef radial-gradient(1200px 700px at 8% -10%,rgba(184,137,58,.16),transparent 60%) fixed,radial-gradient(900px 600px at 100% 0%,rgba(122,26,31,.12),transparent 60%) fixed;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(243,241,239,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--red2),var(--red))}
+header img{height:42px}
+.t2{font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.t1{font-size:17px;font-weight:700;text-transform:uppercase}
+header .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.the{background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--sh2);padding:16px;margin-bottom:14px}
+.the h2{font-family:var(--serif);color:var(--red);font-size:17px;margin:0 0 10px}
+button,label.b{font:600 14px var(--font);padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);cursor:pointer;display:inline-block}
+button.chinh,label.chinh{background:linear-gradient(180deg,var(--red2),var(--red));border-color:var(--red);color:#fff}
+button:hover{filter:brightness(.97)}
+select,input[type=search]{font:14px var(--font);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tk{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
+.tk b{color:var(--red)}
+.ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+.luot{position:relative}
+.luot.xong{opacity:.6}
+.luot .dau{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.luot .dau h3{margin:0;font-size:15px;flex:1}
+.nhan{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:rgba(21,128,61,.1);color:var(--ok)}
+.nhan.vp{background:var(--sel);color:var(--red)}
+.nhan.tg{background:#fdecea;color:var(--er)}
+table{width:100%;border-collapse:collapse}
+td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
+td.k{color:var(--mu);width:38%;font-size:12.5px}
+td.v{font-weight:600;word-break:break-word}
+td.n{width:60px;text-align:right}
+td.n button{padding:3px 10px;font-size:12px}
+.anh{display:flex;gap:8px;margin-top:8px}
+.anh img{height:90px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.chu-nho{font-size:12px;color:var(--mu)}
+.canh{background:#fff8e6;border:1px solid rgba(184,137,58,.45);border-radius:10px;padding:8px 12px;margin-top:10px}
+.loi{background:#fdf0ef;border-color:rgba(220,38,38,.35);color:#8a1c1c}
+#bao{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b1112;color:#f3e9e0;padding:8px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#bao.hien{opacity:1}
+#xemAnh{position:fixed;inset:0;background:rgba(18,9,10,.85);display:none;align-items:center;justify-content:center;z-index:20}
+#xemAnh img{max-width:92vw;max-height:92vh;border-radius:10px}
+.ban-quyen{text-align:center;font-size:12px;margin:20px 0}
+.ban-quyen b{background:linear-gradient(90deg,var(--gold),#d4a64a);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<header>
+  <img src="/*LOGO*/" alt="">
+  <div><div class="t2">Phòng Cảnh sát giao thông</div><div class="t1">Hỗ trợ nhập XLVP từ dữ liệu tuần tra</div></div>
+  <div class="r">
+    <label class="b chinh" for="tep">Chọn gói tuần tra (.zip)</label>
+    <input type="file" id="tep" accept=".zip,.xlsx" multiple hidden>
+  </div>
+</header>
+<main>
+  <div class="the" id="huongDan">
+    <h2>Cách dùng</h2>
+    <ol style="margin:0;padding-left:20px">
+      <li>Chép gói <code>TuanTra_*.zip</code> từ USB vào máy. Bấm "Chọn gói tuần tra", chọn một hoặc nhiều gói.</li>
+      <li>Mở trang XLVP (Thêm mới vụ việc) ở cửa sổ bên cạnh.</li>
+      <li>Ở từng lượt có vi phạm: bấm "Chép" cạnh mỗi ô, dán vào ô tương ứng trên trang XLVP. Đối chiếu ảnh biển số, ảnh GPLX.</li>
+      <li>Lưu vụ việc trên XLVP xong, bấm "Đã nhập XLVP" ở lượt đó.</li>
+      <li>Cuối buổi: bấm "Xuất bảng đối chiếu" để lưu danh sách đã nhập / chưa nhập.</li>
+    </ol>
+    <p class="chu-nho">Trang chạy trong máy, không cần mạng, không gửi dữ liệu đi đâu. Không tự điền, không tự lưu trên trang XLVP.</p>
+  </div>
+  <div class="the an" id="thanhLoc" hidden>
+    <div class="tk" id="thongKe"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+      <select id="loc"><option value="vp">Chỉ lượt có vi phạm</option><option value="chua">Có vi phạm, chưa nhập XLVP</option><option value="tat">Tất cả lượt</option></select>
+      <input type="search" id="tim" placeholder="Tìm: tên, CCCD, biển số, số biên bản">
+      <button id="nutXuat">Xuất bảng đối chiếu</button>
+    </div>
+    <div id="canhBao"></div>
+  </div>
+  <div class="ds" id="ds"></div>
+  <p class="ban-quyen"><b>Copyright by Nguyễn Hữu Dũng - Trạm CSGT Tuy Phước, Gia Lai</b></p>
+</main>
+<div id="bao"></div>
+<div id="xemAnh"><img alt=""></div>
+<script>/*LIB_XLSX*/</script>
+<script>/*LIB_JSZIP*/</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+/* Các ô cần nhập lên XLVP, theo thứ tự trên biểu mẫu (chốt lại khi có HTML trang Thêm mới vụ việc) */
+const O_NHAP = ["Tên người vi phạm", "CCCD/CMND", "Ngày sinh", "Giới tính", "Địa chỉ thường trú", "Ngày cấp", "Số GPLX", "Hạng", "Biển số/Số đăng ký", "Loại phương tiện", "Thời gian vi phạm", "Địa điểm vi phạm", "Nội dung vi phạm", "Số biên bản", "Cán bộ lập"];
+const KHOA_DA = "xlvp_da_nhap";
+let dsLuot = [], anh = new Map(), daNhap = JSON.parse(localStorage.getItem(KHOA_DA) || "{}");
+const luuDa = () => localStorage.setItem(KHOA_DA, JSON.stringify(daNhap));
+function bao(t) { const e = $("bao"); e.textContent = t; e.classList.add("hien"); clearTimeout(bao.h); bao.h = setTimeout(() => e.classList.remove("hien"), 1500); }
+async function chep(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  bao("Đã chép: " + (t.length > 40 ? t.slice(0, 40) + "…" : t));
+}
+/* đọc bảng từ file Excel tuần tra: tiêu đề dòng 7, dữ liệu từ dòng 9 */
+function docXlsx(buf) {
+  const wb = XLSX.read(buf, { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+  return { cot: aoa[6] || [], dong: aoa.slice(8).filter(r => r.some(v => String(v).trim())) };
+}
+async function napTep(f) {
+  const ten = f.name, buf = await f.arrayBuffer();
+  let bang = null;
+  const dau = new Uint8Array(buf.slice(0, 4)), laZip = dau[0] === 0x50 && dau[1] === 0x4b;
+  let laXlsx = false;
+  if (laZip) { const z0 = await JSZip.loadAsync(buf); laXlsx = !!z0.file("[Content_Types].xml") && !!z0.file("xl/workbook.xml"); }
+  if (laZip && !laXlsx) {
+    const z = await JSZip.loadAsync(buf);
+    const j = z.file("du_lieu.json");
+    if (j) bang = JSON.parse(await j.async("string"));
+    else { const x = Object.keys(z.files).find(n => /\.xlsx$/i.test(n)); if (!x) throw new Error("Gói không có dữ liệu"); bang = docXlsx(await z.file(x).async("arraybuffer")); }
+    for (const n of Object.keys(z.files)) if (/^anh\/.+\.jpg$/i.test(n)) anh.set(n, URL.createObjectURL(new Blob([await z.file(n).async("arraybuffer")], { type: "image/jpeg" })));
+  } else bang = docXlsx(buf);
+  const ci = Object.fromEntries(bang.cot.map((c, i) => [c, i]));
+  if (!("Mã lượt kiểm soát" in ci)) throw new Error("Không phải file dữ liệu tuần tra (thiếu cột Mã lượt kiểm soát)");
+  let moi = 0, trung = 0;
+  for (const d of bang.dong) {
+    const l = {}; for (const c of bang.cot) l[c] = String(d[ci[c]] ?? "").trim();
+    l._goi = ten;
+    if (dsLuot.some(x => x["Mã lượt kiểm soát"] === l["Mã lượt kiểm soát"])) { trung++; continue; }
+    dsLuot.push(l); moi++;
+  }
+  return { ten, moi, trung, tong: bang.dong.length };
+}
+$("tep").onchange = async e => {
+  const kq = [], loi = [];
+  for (const f of e.target.files) { try { kq.push(await napTep(f)); } catch (x) { loi.push(f.name + ": " + x.message); } }
+  e.target.value = "";
+  const cb = $("canhBao"); cb.innerHTML = "";
+  const them = (t, l) => { const d = document.createElement("div"); d.className = "canh" + (l ? " loi" : ""); d.textContent = t; cb.append(d); };
+  kq.forEach(k => them(`${k.ten}: ${k.tong} lượt trong file, nạp mới ${k.moi}${k.trung ? ", bỏ qua " + k.trung + " lượt đã nạp" : ""}.`));
+  loi.forEach(t => them(t, true));
+  $("thanhLoc").hidden = false; $("huongDan").hidden = dsLuot.length > 0; ve();
+};
+$("loc").onchange = ve; $("tim").oninput = ve;
+function ve() {
+  const loc = $("loc").value, q = $("tim").value.trim().toUpperCase();
+  const vp = dsLuot.filter(l => l["Kết quả kiểm soát"] === "Có vi phạm"), daN = vp.filter(l => daNhap[l["Mã lượt kiểm soát"]]).length;
+  const tg = dsLuot.filter(l => l["Tra cứu tạm giữ GPLX"] === "Đang bị tạm giữ").length;
+  $("thongKe").innerHTML = "";
+  [["Tổng số lượt", dsLuot.length], ["Có vi phạm", vp.length], ["Đã nhập XLVP", daN], ["Chưa nhập XLVP", vp.length - daN], ["GPLX đang bị tạm giữ", tg]].forEach(([k, v]) => { const s = document.createElement("span"); s.append(k + ": "); const b = document.createElement("b"); b.textContent = v; s.append(b); $("thongKe").append(s); });
+  let ds = loc === "tat" ? dsLuot : vp; if (loc === "chua") ds = ds.filter(l => !daNhap[l["Mã lượt kiểm soát"]]);
+  if (q) ds = ds.filter(l => ["Tên người vi phạm", "CCCD/CMND", "Biển số/Số đăng ký", "Số biên bản", "Số GPLX"].some(c => (l[c] || "").toUpperCase().includes(q)));
+  const k = $("ds"); k.textContent = "";
+  for (const l of ds) k.append(theLuot(l));
+}
+function theLuot(l) {
+  const ma = l["Mã lượt kiểm soát"], xong = !!daNhap[ma];
+  const the = document.createElement("div"); the.className = "the luot" + (xong ? " xong" : "");
+  const dau = document.createElement("div"); dau.className = "dau";
+  const h = document.createElement("h3"); h.textContent = `${l["STT"]}. ${l["Tên người vi phạm"] || "(chưa có tên)"}`;
+  const n = document.createElement("span"); n.className = "nhan" + (l["Kết quả kiểm soát"] === "Có vi phạm" ? " vp" : ""); n.textContent = l["Kết quả kiểm soát"];
+  dau.append(h, n);
+  if (l["Tra cứu tạm giữ GPLX"] === "Đang bị tạm giữ") { const t = document.createElement("span"); t.className = "nhan tg"; t.textContent = "GPLX đang bị tạm giữ"; dau.append(t); }
+  const nut = document.createElement("button"); nut.className = xong ? "" : "chinh"; nut.textContent = xong ? "Đã nhập XLVP ✓ (bấm để bỏ)" : "Đã nhập XLVP";
+  nut.onclick = () => { if (daNhap[ma]) delete daNhap[ma]; else daNhap[ma] = new Date().toLocaleString("vi-VN"); luuDa(); ve(); };
+  dau.append(nut); the.append(dau);
+  const tb = document.createElement("table");
+  for (const c of O_NHAP) {
+    const v = l[c] || ""; const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.className = "k"; a.textContent = c;
+    const b = document.createElement("td"); b.className = "v"; b.textContent = v || "—";
+    const d = document.createElement("td"); d.className = "n";
+    if (v) { const bt = document.createElement("button"); bt.textContent = "Chép"; bt.onclick = () => chep(v); d.append(bt); }
+    tr.append(a, b, d); tb.append(tr);
+  }
+  the.append(tb);
+  const p = document.createElement("p"); p.className = "chu-nho";
+  p.textContent = `Mã lượt: ${ma} · Cách lấy GPLX: ${l["Cách lấy GPLX"] || "—"} · Tra cứu tạm giữ: ${l["Tra cứu tạm giữ GPLX"] || "—"} ${l["Thời gian tra cứu"] || ""} · Gói: ${l._goi}${xong ? " · Đánh dấu nhập lúc " + daNhap[ma] : ""}`;
+  the.append(p);
+  const ha = document.createElement("div"); ha.className = "anh";
+  for (const c of ["Ảnh biển số", "Ảnh GPLX"]) { const u = anh.get(l[c]); if (u) { const i = document.createElement("img"); i.src = u; i.alt = c; i.title = c; i.onclick = () => { $("xemAnh").querySelector("img").src = u; $("xemAnh").style.display = "flex"; }; ha.append(i); } }
+  if (ha.children.length) the.append(ha);
+  return the;
+}
+$("xemAnh").onclick = () => $("xemAnh").style.display = "none";
+$("nutXuat").onclick = () => {
+  if (!dsLuot.length) return;
+  const cot = ["Mã lượt kiểm soát", "Thời gian vi phạm", "Tên người vi phạm", "CCCD/CMND", "Biển số/Số đăng ký", "Kết quả kiểm soát", "Nội dung vi phạm", "Số biên bản", "Tra cứu tạm giữ GPLX"];
+  const aoa = [["BẢNG ĐỐI CHIẾU NHẬP XLVP TỪ DỮ LIỆU TUẦN TRA"], ["Lập lúc: " + new Date().toLocaleString("vi-VN")], [], ["STT", ...cot, "Đã nhập XLVP", "Thời điểm đánh dấu", "Gói dữ liệu"]];
+  dsLuot.forEach((l, i) => aoa.push([String(i + 1), ...cot.map(c => l[c] || ""), l["Kết quả kiểm soát"] === "Có vi phạm" ? (daNhap[l["Mã lượt kiểm soát"]] ? "Đã nhập" : "CHƯA NHẬP") : "Không phải nhập", daNhap[l["Mã lượt kiểm soát"]] || "", l._goi]));
+  const vp = dsLuot.filter(l => l["Kết quả kiểm soát"] === "Có vi phạm"), da = vp.filter(l => daNhap[l["Mã lượt kiểm soát"]]).length;
+  aoa.push([], [`Tổng: ${dsLuot.length} lượt; có vi phạm: ${vp.length}; đã nhập XLVP: ${da}; chưa nhập: ${vp.length - da}`]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "DoiChieu");
+  const d = new Date(), p2 = n => String(n).padStart(2, "0");
+  XLSX.writeFile(wb, `DoiChieu_XLVP_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.xlsx`);
+};
+</script>
+</body>
+</html>

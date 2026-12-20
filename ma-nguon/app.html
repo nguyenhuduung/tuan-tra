@@ -136,11 +136,12 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       </div>
       <input type="file" id="fileGplx" accept="image/*" class="an">
       <div id="gplxBao" class="canh an"></div>
+      <div class="nut an" id="hangDocGplx"><button id="nutDocGplx">Đọc lại chữ trên ảnh GPLX</button></div>
       <div class="nut"><button id="nutTraCuu">Tra cứu tạm giữ GPLX</button></div>
       <p class="goi-y" id="traCuuGoiY">Mở trang tra cứu của Cục CSGT trên Safari, số GPLX được chép sẵn để dán.</p>
       <label for="f_tracuu">Kết quả tra cứu tạm giữ</label>
       <select id="f_tracuu"><option>Chưa tra cứu</option><option>Không bị tạm giữ</option><option>Đang bị tạm giữ</option><option>Không tra cứu được</option></select>
-      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: chọn ảnh để lưu kèm, nhập tay số và hạng (đọc chữ tự động làm ở giai đoạn 2).</p>
+      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: app tự đọc chữ trên ảnh (số GPLX, hạng, họ tên); cán bộ đối chiếu với thẻ.</p>
       <div class="hang">
         <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" inputmode="numeric"></div>
         <div><label for="f_hang">Hạng</label><select id="f_hang"><option></option><option>A1</option><option>A</option><option>B1</option><option>B</option><option>C1</option><option>C</option><option>D1</option><option>D2</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>D2E</option><option>DE</option><option>A2</option><option>A3</option><option>A4</option><option>B2</option><option>E</option><option>FB2</option><option>FC</option><option>FD</option><option>FE</option></select></div>
@@ -152,6 +153,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <div class="nut"><button class="chinh" id="nutChupBien">Chụp biển số</button></div>
       <input type="file" id="fileBien" accept="image/*" capture="environment" class="an">
       <img id="anhBien" class="an" alt="Ảnh biển số">
+      <div id="bienBao" class="canh an"></div>
       <label for="f_bienso">Biển số/Số đăng ký</label><input id="f_bienso" autocapitalize="characters" placeholder="Ví dụ: 77A-123.45">
       <label for="f_loaipt">Loại phương tiện</label>
       <select id="f_loaipt"><option></option><option>Xe mô tô</option><option>Xe gắn máy</option><option>Xe ô tô con</option><option>Xe ô tô tải</option><option>Xe ô tô khách</option><option>Xe đầu kéo, sơ mi rơ moóc</option><option>Xe máy chuyên dùng</option><option>Xe thô sơ</option><option>Khác</option></select>
@@ -170,6 +172,9 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       </div>
     </div>
 
+    <div class="the an" id="theXacNhan">
+      <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px;margin:0"><input type="checkbox" id="f_xacnhan" style="width:22px;height:22px;flex:none;margin-top:1px;-webkit-appearance:checkbox;appearance:auto"> Tôi đã đối chiếu kết quả đọc ảnh (số GPLX, hạng, biển số) với giấy tờ, phương tiện thực tế.</label>
+    </div>
     <div class="nut">
       <button class="chinh" id="nutLuu">Lưu lượt kiểm soát</button>
       <button id="nutXoaForm">Làm mới</button>
@@ -209,8 +214,10 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <p class="goi-y">Xuất gói .zip gồm file Excel và thư mục ảnh. Lưu vào app Tệp hoặc gửi AirDrop sang MacBook.</p>
       <div class="nut"><button class="chinh" id="nutXuat">Xuất gói dữ liệu</button></div>
       <div id="xuatBao" class="canh an"></div>
+      <div class="nut"><button id="nutTaiOcr">Tải bộ đọc chữ để dùng không cần mạng</button></div>
+      <p class="goi-y" id="ocrTrangThai"></p>
       <div class="nut"><button class="nguy" id="nutXoaCa">Xóa dữ liệu ca (sau khi đã chép xong)</button></div>
-      <p class="chu-nho">Bản mẫu GĐ1 – chỉ chạy thử bằng dữ liệu giả.</p>
+      <p class="chu-nho">Bản 0.3 – chạy thử bằng dữ liệu giả trước khi dùng thật.</p>
     </div>
     <p class="ban-quyen"><b>Copyright by Nguyễn Hữu Dũng - Trạm CSGT Tuy Phước, Gia Lai</b></p>
   </section>
@@ -236,7 +243,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.2 (GĐ1 mẫu)";
+const PHIEN_BAN = "0.3";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -414,9 +421,9 @@ $("fileGplx").onchange = async e => {
   const img = await taiAnh(f);
   anhGplx = nenAnh(img);
   const txt = docQrTuAnh(img);
-  if (!(txt && nhanGplx(txt, "anh"))) { gplxCach = "Nhập tay"; hienBao("gplxBao", "Đã lưu ảnh GPLX. Không thấy mã QR (GPLX mẫu cũ): nhập tay Số GPLX và hạng theo ảnh.", ""); $("f_gplx").focus(); }
+  if (!(txt && nhanGplx(txt, "anh"))) { anhGplxGoc = img; await docGplxTuAnh(); }
 };
-$("f_gplx").addEventListener("input", () => { if (gplxCach === "QR") gplxCach = "QR, đã sửa tay"; });
+$("f_gplx").addEventListener("input", () => { if (gplxCach === "QR") gplxCach = "QR, đã sửa tay"; else if (gplxCach === "Đọc ảnh") gplxCach = "Đọc ảnh, đã sửa tay"; });
 function nenAnh(img) {
   const cv = document.createElement("canvas"), tl = Math.min(1, 1280 / Math.max(img.width, img.height));
   cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
@@ -435,13 +442,107 @@ $("nutGia").onclick = () => {
   if (!$("f_bienso").value) { $("f_bienso").value = `99X-${ngauNhien(100, 999)}.${ngauNhien(10, 99)}`; $("f_loaipt").value = "Xe mô tô"; }
 };
 
+/* ===================== 4b. ĐỌC CHỮ TRÊN ẢNH (Tesseract.js, chạy trong máy) ===================== */
+let ocrWorker = null, ocrDung = false; /* ocrDung: lượt này có dùng kết quả đọc ảnh */
+const OCR_TEP = ["ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/tesseract-core-lstm.wasm.js", "ocr/lang/vie.traineddata.gz", "ocr/lang/eng.traineddata.gz"];
+function napScript(src) { return new Promise((ok, no) => { if (window.Tesseract) return ok(); const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => no(new Error("Không tải được " + src)); document.head.append(t); }); }
+async function layOcr(bao) {
+  if (ocrWorker) return ocrWorker;
+  if (bao) hienBao(bao, "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...", "");
+  await napScript("ocr/tesseract.min.js");
+  ocrWorker = await Tesseract.createWorker(["vie", "eng"], 1, {
+    workerPath: new URL("ocr/worker.min.js", location.href).href, corePath: new URL("ocr/", location.href).href,
+    langPath: new URL("ocr/lang", location.href).href, gzip: true, workerBlobURL: false, cacheMethod: "none"
+  });
+  return ocrWorker;
+}
+function anhXam(img, rong) {
+  const cv = document.createElement("canvas"), tl = Math.min(2.5, rong / img.width);
+  cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
+  const c = cv.getContext("2d"); c.filter = "grayscale(1) contrast(1.35)"; c.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv;
+}
+async function docChu(img, bao, psm) {
+  const w = await layOcr(bao);
+  if (bao) hienBao(bao, "Đang đọc chữ trên ảnh...", "");
+  await w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: "1" });
+  const r = await w.recognize(anhXam(img, 1600));
+  return r.data.text || "";
+}
+const boDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+/* GPLX mẫu cũ (thẻ PET): "Số/No: 12 chữ số", "Họ tên/Full name: ...", "Hạng/Class: A1" */
+function tachGplxChu(txt) {
+  const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
+  const tatCa = txt.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
+  const so = ((tatCa.match(/(?<!\d)\d{12}(?!\d)/) || [])[0]) || "";
+  let hang = "", ten = "";
+  for (let i = 0; i < kd.length; i++) {
+    if (!hang && /(HANG|CLASS)/.test(kd[i])) { const sau = kd[i].replace(/.*(HANG|CLASS)\W*/, ""); hang = HANG_GPLX.find(h => new RegExp("(^|[^A-Z0-9])" + h + "([^A-Z0-9]|$)").test(sau)) || ""; }
+    if (!ten && /(HO TEN|HO VA TEN|FULL NAME)/.test(kd[i])) {
+      let t = dong[i].replace(/^.*?(full\s*name|họ\s*(và\s*)?tên)\s*[:\/.]*\s*/i, "").replace(/^.*full\s*name\s*[:.]?\s*/i, "");
+      if (t.length < 4 && dong[i + 1]) t = dong[i + 1];
+      ten = t.replace(/[^A-Za-zÀ-ỹ\s]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    }
+  }
+  return { so, hang, ten };
+}
+/* Biển số: thử từng dòng, ghép 2 dòng (biển xe máy), rồi cả ảnh; mẫu: 2 số tỉnh + seri + 4-5 số */
+function tachBienSo(txt) {
+  const sua = t => t.replace(/^(..)/, m => m.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/B/g, "8").replace(/S/g, "5"));
+  const dong = txt.toUpperCase().split("\n").map(x => sua(x.replace(/[^A-Z0-9]/g, ""))).filter(x => x.length >= 3);
+  const thu = [...dong];
+  for (let i = 0; i + 1 < dong.length; i++) thu.push(dong[i] + dong[i + 1]);
+  thu.push(sua(dong.join("")));
+  for (let i = 0; i + 1 < dong.length; i++) {
+    const m1 = dong[i].match(/^(\d{2})([A-Z]{1,2}\d?)$/), m2 = dong[i + 1].replace(/O/g, "0").match(/^(\d{4,5})$/);
+    if (m1 && m2) { const n = m2[1]; return `${m1[1]}${m1[2]}-${n.length === 5 ? n.slice(0, 3) + "." + n.slice(3) : n}`; }
+  }
+  const MAU = [/^(\d{2})([A-Z]{1,2})(\d{5})$/, /^(\d{2})([A-Z]{1,2}\d)(\d{5})$/, /^(\d{2})([A-Z]{1,2}\d?)(\d{4})$/];
+  const viet = m => `${m[1]}${m[2]}-${m[3].length === 5 ? m[3].slice(0, 3) + "." + m[3].slice(3) : m[3]}`;
+  for (const re of MAU) for (const t of thu) { const m = t.match(re); if (m) return viet(m); }
+  for (const re of MAU) for (const t of thu) { const m = t.match(new RegExp(re.source.slice(1, -1))); if (m) return viet(m); }
+  return "";
+}
+async function docBienSo(img, bao) {
+  for (const psm of [6, 11, 7]) { const t = await docChu(img, bao, psm), bs = tachBienSo(t); if (bs) return bs; }
+  return "";
+}
+function capNhatXacNhan() { $("theXacNhan").classList.toggle("an", !ocrDung); }
+let anhGplxGoc = null;
+async function docGplxTuAnh() {
+  if (!anhGplxGoc) return;
+  try {
+    const kq = tachGplxChu(await docChu(anhGplxGoc, "gplxBao", 3));
+    const tim = [];
+    if (kq.so) { $("f_gplx").value = kq.so; tim.push("số " + kq.so); }
+    if (kq.hang) { $("f_hang").value = kq.hang; tim.push("hạng " + kq.hang); }
+    if (kq.ten && !$("f_ten").value) { $("f_ten").value = kq.ten; tim.push("họ tên"); }
+    gplxCach = "Đọc ảnh"; ocrDung = true; capNhatXacNhan();
+    hienBao("gplxBao", tim.length ? "Đọc được " + tim.join(", ") + " từ ảnh. Đối chiếu với thẻ, sửa nếu sai." : "Không đọc được chữ trên ảnh. Chụp thẳng, rõ, đủ sáng, hoặc nhập tay.", tim.length ? "ok" : "loi");
+  } catch (e) { hienBao("gplxBao", "Lỗi đọc chữ: " + e.message + ". Nhập tay số GPLX và hạng.", "loi"); }
+  $("hangDocGplx").classList.remove("an");
+}
+$("nutDocGplx").onclick = docGplxTuAnh;
+$("nutTaiOcr").onclick = async () => {
+  const e = $("ocrTrangThai"); let n = 0;
+  try { for (const f of OCR_TEP) { e.textContent = `Đang tải ${++n}/${OCR_TEP.length}: ${f.split("/").pop()}`; const r = await fetch(f, { cache: "reload" }); if (!r.ok) throw new Error(f); await r.arrayBuffer(); }
+    await layOcr(); e.textContent = "Đã tải xong bộ đọc chữ. Dùng được khi không có mạng."; }
+  catch (x) { e.textContent = "Tải chưa xong: " + x.message + ". Kiểm tra mạng rồi bấm lại."; }
+};
+
 /* ===================== 5. ẢNH BIỂN SỐ, TỌA ĐỘ ===================== */
 let anhBien = null;
 $("nutChupBien").onclick = () => $("fileBien").click();
 $("fileBien").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  anhBien = nenAnh(await taiAnh(f));
+  const img = await taiAnh(f);
+  anhBien = nenAnh(img);
   $("anhBien").src = anhBien; $("anhBien").classList.remove("an");
+  try {
+    const bs = await docBienSo(img, "bienBao");
+    if (bs) { $("f_bienso").value = bs; ocrDung = true; capNhatXacNhan(); hienBao("bienBao", "Đọc được biển số " + bs + ". Đối chiếu với biển thật, sửa nếu sai.", "ok"); }
+    else hienBao("bienBao", "Không đọc được biển số trên ảnh. Nhập tay.", "loi");
+  } catch (x) { hienBao("bienBao", "Lỗi đọc chữ: " + x.message + ". Nhập tay biển số.", "loi"); }
   $("f_bienso").focus();
 };
 $("nutGps").onclick = () => {
@@ -466,9 +567,11 @@ $("nutLuu").onclick = async () => {
   if (!l.bienso) thieu.push("biển số");
   if (l.cccd && !/^\d{12}$/.test(l.cccd)) thieu.push("số CCCD phải đủ 12 chữ số");
   if (l.ketqua === "Có vi phạm" && !l.noidung) thieu.push("nội dung vi phạm");
+  if (ocrDung && !$("f_xacnhan").checked) thieu.push("chưa đánh dấu đã đối chiếu kết quả đọc ảnh");
   if (thieu.length) return hienBao("luuBao", "Chưa lưu. Thiếu hoặc sai: " + thieu.join("; ") + ".", "loi");
   const ds = await tatCaLuot();
   l.gplxcach = l.gplx ? (gplxCach || "Nhập tay") : "";
+  l.docanh = ocrDung ? "Có" : "";
   if (l.tracuu === "Đang bị tạm giữ" && l.ketqua !== "Có vi phạm") { if (!confirm("GPLX đang bị tạm giữ nhưng kết quả kiểm soát là \"Không vi phạm\". Vẫn lưu?")) return; }
   l.tracuulc = l.tracuu !== "Chưa tra cứu" ? (traCuuLuc || gioNay(new Date())) : "";
   if (dangSua) { const cu = ds.find(x => x.id === dangSua); Object.assign(cu, l); if (anhBien) cu.anh = anhBien; if (anhGplx) cu.anhgplx = anhGplx; await ghiLuot(cu); dangSua = null; }
@@ -484,7 +587,7 @@ $("nutLuu").onclick = async () => {
 };
 function lamMoi() {
   TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
-  anhBien = null; anhGplx = null; gplxCach = ""; $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
+  anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; ocrDung = false; $("f_xacnhan").checked = false; capNhatXacNhan(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
 }
 $("nutXoaForm").onclick = () => { lamMoi(); $("luuBao").classList.add("an"); };
 
@@ -551,7 +654,7 @@ const COT = [
   ["Cán bộ lập", (l, c) => c.canbo || ""], ["Tên người vi phạm", l => l.ten], ["CCCD/CMND", l => l.cccd], ["Số CMND cũ", l => l.cmnd], ["Ngày sinh", l => l.ngaysinh],
   ["Giới tính", l => l.gioitinh], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang],
   ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
-  ["Nội dung vi phạm", l => l.noidung], ["Số biên bản", l => l.sobb], ["Ảnh biển số", l => l.anh ? `anh/${l.id}_bienso.jpg` : ""], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Đã xác nhận", () => "Có"]
+  ["Nội dung vi phạm", l => l.noidung], ["Số biên bản", l => l.sobb], ["Ảnh biển số", l => l.anh ? `anh/${l.id}_bienso.jpg` : ""], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Có dùng đọc ảnh", l => l.docanh || "Không"], ["Đã xác nhận", () => "Có"]
 ];
 function taoExcel(ds, c, tenMay, ngay) {
   const aoa = [
@@ -578,6 +681,7 @@ $("nutXuat").onclick = async () => {
     if (l.anhgplx) { zip.file(`anh/${l.id}_gplx.jpg`, l.anhgplx.split(",")[1], { base64: true }); soAnh++; }
   }
   const vp = ds.filter(l => l.ketqua === "Có vi phạm").length;
+  zip.file("du_lieu.json", JSON.stringify({ phienBan: PHIEN_BAN, ca: c, cot: COT.map(x => x[0]), dong: ds.map(l => COT.map(x => { const v = x[1](l, c); return v == null ? "" : String(v); })) }));
   zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));
   const blob = await zip.generateAsync({ type: "blob" }), file = new File([blob], ten + ".zip", { type: "application/zip" });
   window.__goiCuoi = blob; /* dùng khi chạy thử */

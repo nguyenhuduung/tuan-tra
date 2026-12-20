@@ -10,10 +10,27 @@ out='/tmp/app/dist/'
 open(out+'index.html','w').write(s)
 open(out+'manifest.json','w').write(json.dumps({"name":"Tuần tra","short_name":"Tuần tra","start_url":"./","display":"standalone","background_color":"#f3f5f9","theme_color":"#0b3d91","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]},ensure_ascii=False,indent=1))
 open(out+'sw.js','w').write('''/* Lưu mã app vào máy để chạy không cần mạng. Không lưu dữ liệu tuần tra ở đây. */
-const BAN = "tuantra-0.2";
+const BAN = "tuantra-0.3";
 const TEP = ["./", "index.html", "manifest.json", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", e => { if (e.request.method !== "GET") return; e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))); });
+/* các file cùng địa chỉ (gồm bộ đọc chữ trong ocr/): lấy từ bộ nhớ đệm, chưa có thì tải và lưu lại */
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
+    if (res.ok) { const c = res.clone(); caches.open(BAN).then(k => k.put(e.request, c)); }
+    return res;
+  })));
+});
 ''')
 print(len(s))
+
+import shutil
+o=out+'ocr/'; os.makedirs(o+'lang',exist_ok=True)
+shutil.copy(L+'tesseract.js-5.1.1/package/dist/tesseract.min.js',o); shutil.copy(L+'tesseract.js-5.1.1/package/dist/worker.min.js',o)
+for f in ('tesseract-core-simd-lstm.wasm.js','tesseract-core-lstm.wasm.js'): shutil.copy(L+'tesseract.js-core-5.1.1/package/'+f,o)
+for l in ('vie','eng'): shutil.copy(L+f'tesseract.js-data-{l}-1.0.0/package/4.0.0_best_int/{l}.traineddata.gz',o+'lang/')
+
+h=open('/tmp/app/src/nhap-xlvp.html').read().replace('/*LOGO*/', open('/tmp/xl/logo-sm.txt').read())
+for k in ('/*LIB_XLSX*/','/*LIB_JSZIP*/'): h=h.replace(k,open(libs[k]).read())
+open(out+'nhap-xlvp.html','w').write(h)
