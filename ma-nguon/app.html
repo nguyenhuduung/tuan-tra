@@ -158,6 +158,7 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
         <div><label for="f_ngaysinh">Ngày sinh</label><input id="f_ngaysinh" placeholder="dd/mm/yyyy"></div>
         <div><label for="f_gioitinh">Giới tính</label><select id="f_gioitinh"><option></option><option>Nam</option><option>Nữ</option></select></div>
       </div>
+      <label for="f_quequan">Quê quán</label><input id="f_quequan">
       <label for="f_diachi">Địa chỉ thường trú</label><textarea id="f_diachi" rows="2"></textarea>
       <label for="f_ngaycap">Ngày cấp</label><input id="f_ngaycap" placeholder="dd/mm/yyyy">
     </div>
@@ -180,6 +181,15 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
         <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" inputmode="numeric"></div>
         <div><label for="f_hang">Hạng</label><select id="f_hang"><option></option><option>A1</option><option>A</option><option>B1</option><option>B</option><option>C1</option><option>C</option><option>D1</option><option>D2</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>D2E</option><option>DE</option><option>A2</option><option>A3</option><option>A4</option><option>B2</option><option>E</option><option>FB2</option><option>FC</option><option>FD</option><option>FE</option></select></div>
       </div>
+      <div class="hang">
+        <div><label for="f_gplxcap">Ngày cấp GPLX</label><input id="f_gplxcap" placeholder="dd/mm/yyyy"></div>
+        <div><label for="f_gplxhan">Có giá trị đến</label><input id="f_gplxhan" placeholder="dd/mm/yyyy"></div>
+      </div>
+      <div class="hang">
+        <div style="flex:2"><label for="f_gplxnoicap">Nơi cấp</label><input id="f_gplxnoicap"></div>
+        <div><label for="f_gplxdiem">Điểm còn lại</label><input id="f_gplxdiem" inputmode="numeric"></div>
+      </div>
+      <label for="f_gplxtt">Trạng thái GPLX (theo màn hình ứng dụng)</label><input id="f_gplxtt" placeholder="Ví dụ: Đang hoạt động">
     </div>
 
     <div class="the">
@@ -336,7 +346,7 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.9.7";
+const PHIEN_BAN = "0.9.8";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -654,6 +664,48 @@ function tachCccdChu(txt) {
   if (!kq.ngaysinh) kq.ngaysinh = ngay(txt);
   return kq;
 }
+/* Căn cước điện tử (VNeID) trên màn hình điện thoại: nhận theo nhãn, địa chỉ có thể xuống nhiều dòng */
+function tachCccdDienTu(txt) {
+  const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
+  if (!kd.some(x => /CAN CUOC DIEN TU|SO DINH DANH/.test(x)) || !kd.some(x => /NOI THUONG TRU|QUE QUAN|NOI O HIEN TAI/.test(x))) return null;
+  const kq = { cccd: "", ten: "", ngaysinh: "", gioitinh: "", quequan: "", diachi: "", ngaycap: "" };
+  const sua = x => x.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
+  const ng = t => { const m = /(\d{1,2})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{4})/.exec(t); return m ? m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3] : ""; };
+  const iSo = kd.findIndex(x => /SO DINH DANH/.test(x));
+  if (iSo >= 0) { const m = sua(dong.slice(iSo, iSo + 3).join(" ")).replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)\d{12}(?!\d)/); if (m) kq.cccd = m[0]; }
+  const iTen = kd.findIndex(x => /HO,? CHU DEM VA TEN|FULL NAME/.test(x));
+  if (iTen >= 0) { const l = dong.slice(iTen + 1, iTen + 3).find(x => /[A-ZÀ-Ỹ]{2,}/.test(x.replace(/[^A-Za-zÀ-ỹ\s]/g, ""))); if (l) kq.ten = l.replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); }
+  const iSinh = kd.findIndex(x => /NGAY,? THANG,? NAM SINH|DATE OF BIRTH/.test(x)), iNoiSinh = kd.findIndex(x => /^NOI SINH/.test(x));
+  const dau = iSinh >= 0 ? iSinh : (iTen >= 0 ? iTen : 0), cuoi = iNoiSinh > dau ? iNoiSinh : Math.min(dong.length, dau + 8);
+  for (let i = dau; i < cuoi && !kq.ngaysinh; i++) { if (/\d{1,2}\s*[:.]\s*\d{2}\s+\d/.test(kd[i])) continue; kq.ngaysinh = ng(dong[i]); }
+  for (let i = dau; i < cuoi && !kq.gioitinh; i++) { const t = kd[i].replace(/VIET NAM/g, " "); if (/(^|\W)NU(\W|$)/.test(t)) kq.gioitinh = "Nữ"; else if (/(^|\W)NAM(\W|$)/.test(t)) kq.gioitinh = "Nam"; }
+  const iQue = kd.findIndex(x => /^QUE QUAN/.test(x));
+  if (iQue >= 0) kq.quequan = dong[iQue].replace(/^[^:]*:\s*/, "").trim();
+  const iTt = kd.findIndex(x => /^NOI THUONG TRU/.test(x));
+  if (iTt >= 0) {
+    const ph = [dong[iTt].replace(/^[^:]*:\s*/, "").trim()];
+    for (let i = iTt + 1; i < dong.length && !/^(NOI TAM TRU|NOI O HIEN TAI|DAC DIEM|NGAY CAP)/.test(kd[i]); i++) ph.push(dong[i]);
+    kq.diachi = ph.join(" ").replace(/\s+/g, " ").replace(/^[\s\-:.]+|[\s\-:]+$/g, "").trim();
+  }
+  const iCap = kd.findIndex(x => /NGAY CAP CAN CUOC|GAN NHAT/.test(x));
+  if (iCap >= 0) kq.ngaycap = ng(dong[iCap].replace(/^[^:]*:/, "")) || "";
+  return kq;
+}
+/* Đọc lại riêng dòng họ tên trên màn hình Căn cước điện tử: cắt đúng dòng, phóng to, đọc 1 dòng (giảm sai dấu) */
+async function docLaiHoTenManHinh(img) {
+  const w = await layOcr(null), cv = xuLyAnh(img, 1800, false, null);
+  await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
+  const r = await w.recognize(cv, {}, { blocks: true }), ds = [];
+  for (const b of r.data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) ds.push(ln);
+  const i = ds.findIndex(l => /HO,? CHU DEM VA TEN|FULL NAME/.test(boDau(l.text || "").toUpperCase()));
+  if (i < 0 || !ds[i + 1]) return "";
+  const l = ds[i + 1].bbox, cao = l.y1 - l.y0, le = Math.round(cao * 0.35), x0 = Math.max(0, l.x0 - le), y0 = Math.max(0, l.y0 - le);
+  const ww = Math.min(cv.width, l.x1 + le) - x0, hh = Math.min(cv.height, l.y1 + le) - y0, tl = Math.min(4, 140 / Math.max(1, hh));
+  const c2 = document.createElement("canvas"); c2.width = Math.round(ww * tl); c2.height = Math.round(hh * tl); c2.getContext("2d").drawImage(cv, x0, y0, ww, hh, 0, 0, c2.width, c2.height);
+  await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
+  const t = (await w.recognize(c2)).data.text || "";
+  return t.replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim();
+}
 function dienCccdChu(k) {
   const tim = [];
   if (k.cccd) { $("f_cccd").value = k.cccd; tim.push("số CCCD"); }
@@ -661,6 +713,8 @@ function dienCccdChu(k) {
   if (k.ngaysinh) { $("f_ngaysinh").value = k.ngaysinh; tim.push("ngày sinh"); }
   if (k.gioitinh) { $("f_gioitinh").value = k.gioitinh; tim.push("giới tính"); }
   if (k.diachi) { $("f_diachi").value = k.diachi; tim.push("nơi thường trú"); }
+  if (k.quequan) { $("f_quequan").value = k.quequan; tim.push("quê quán"); }
+  if (k.ngaycap) { $("f_ngaycap").value = k.ngaycap; tim.push("ngày cấp"); }
   return tim;
 }
 async function docCccdTuAnh(img) {
@@ -668,8 +722,14 @@ async function docCccdTuAnh(img) {
   try {
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, vp = { x: W * 0.3, y: H * 0.25, w: W * 0.7, h: H * 0.72 }; /* vùng chữ bên phải ảnh thẻ, bỏ ảnh chân dung */
     let tho = "", k = { cccd: "", ten: "", ngaysinh: "", gioitinh: "", diachi: "" };
-    for (const [psm, kieu, vung] of [[6, 2, vp], [6, 1, vp], [3, 1, null], [6, 1, null]]) {
+    if (H / W > 1.25) { /* ảnh dọc: có thể là chụp màn hình Căn cước điện tử (VNeID), đọc cả ảnh trước */
+      const t0 = await docChu(img, "cccdBao", 3, 1, null, 1800), man = tachCccdDienTu(t0);
+      if (man) { try { const t1 = await docLaiHoTenManHinh(img); if (t1 && t1.split(" ").length >= 2 && t1 === t1.toUpperCase()) man.ten = t1; } catch (e) {} const tim = dienCccdChu(man); dauNhom("cccd"); hienBao("cccdBao", "Nhận ra màn hình Căn cước điện tử. Đọc được: " + tim.join(", ") + ". Đối chiếu từng ô với màn hình, sửa nếu sai (họ tên có thể sai dấu).", tim.length ? "ok" : "loi"); return; }
+      tho += t0 + "\n"; const k0 = tachCccdChu(t0); for (const x in k0) if (!k[x] && k0[x]) k[x] = k0[x];
+    }
+    for (const [psm, kieu, vung] of (k.cccd && k.ten && k.ngaysinh && k.diachi && k.gioitinh ? [] : [[6, 2, vp], [6, 1, vp], [3, 1, null], [6, 1, null]])) {
       const t = await docChu(img, "cccdBao", psm, kieu, vung); tho += t + "\n";
+      const man2 = tachCccdDienTu(t); if (man2) { const tim = dienCccdChu(man2); dauNhom("cccd"); hienBao("cccdBao", "Nhận ra màn hình Căn cước điện tử. Đọc được: " + tim.join(", ") + ". Đối chiếu từng ô với màn hình, sửa nếu sai.", tim.length ? "ok" : "loi"); return; }
       const k2 = tachCccdChu(t); for (const x in k2) if (!k[x] && k2[x]) k[x] = k2[x];
       if (k.cccd && k.ten && k.ngaysinh && k.diachi && k.gioitinh) break;
     }
@@ -844,6 +904,29 @@ async function docSoTheoDong(img, vung, bao) {
 }
 const boDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
 /* GPLX mẫu cũ (thẻ PET): "Số/No: 12 chữ số", "Họ tên/Full name: ...", "Hạng/Class: A1" */
+/* GPLX điện tử trên màn hình điện thoại (ảnh chụp màn hình): nhận theo nhãn "Số giấy phép", "Có giá trị đến", "Ngày cấp", "Nơi cấp", "Điểm còn lại"; chữ hạng đứng riêng một dòng */
+function tachGplxDienTu(txt) {
+  const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
+  const nhan = kd.filter(x => /SO GIAY PHEP|CO GIA TRI DEN|NGAY CAP|NOI CAP|DIEM CON LAI/.test(x)).length;
+  if (nhan < 2 || !kd.some(x => /SO GIAY PHEP|DIEM CON LAI/.test(x))) return null;
+  const kq = { so: "", hang: "", cap: "", han: "", noicap: "", diem: "", tt: "" };
+  const ng = t => { const m = /(\d{1,2})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{4})/.exec(t); return m ? m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3] : ""; };
+  const sua = x => x.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
+  const so = (sua(txt).match(/(?<!\d)\d{12}(?!\d)/) || [])[0]; if (so) kq.so = so;
+  for (let i = 0; i < kd.length; i++) {
+    const k = kd[i];
+    if (!kq.diem && /DIEM CON LAI/.test(k)) { const m = /:\s*(\d{1,2})\s*$/.exec(sua(dong[i]).replace(/[^0-9:]+$/, "")) || /(\d{1,2})\D*$/.exec(sua(dong[i])); if (m) kq.diem = m[1]; }
+    if (!kq.tt && /(HOAT DONG|TAM GIU|THU HOI|HET HAN|TUOC|DINH CHI|BI KHOA|KHONG HOAT)/.test(k)) kq.tt = /HOAT DONG/.test(k) && !/KHONG HOAT/.test(k) ? "Đang hoạt động" : dong[i].replace(/^[^A-Za-zÀ-ỹ]+/, "").trim();
+    if (!kq.hang && HANG_GPLX.includes(k.replace(/[^A-Z0-9]/g, "")) && k.replace(/[^A-Z0-9]/g, "") === k.trim()) kq.hang = k.trim();
+  }
+  /* các ngày không đi kèm giờ (không phải "Cập nhật lần cuối: hh:mm dd-mm-yyyy"): ngày sớm hơn là ngày cấp, ngày muộn hơn là có giá trị đến */
+  const ngays = [];
+  for (let i = 0; i < dong.length; i++) { if (/CAP NHAT|\d{1,2}\s*[:.]\s*\d{2}\s+\d{1,2}\s*-/.test(kd[i])) continue; const re = /\d{1,2}\s*[-\/]\s*\d{1,2}\s*[-\/]\s*\d{4}/g; let m; while ((m = re.exec(dong[i]))) ngays.push({ i, d: ng(m[0]), sau: dong[i].slice(m.index + m[0].length) }); }
+  const gt = d => +d.slice(6) * 372 + +d.slice(3, 5) * 31 + +d.slice(0, 2);
+  if (ngays.length >= 2) { const s2 = ngays.slice().sort((a, b) => gt(a.d) - gt(b.d)); kq.cap = s2[0].d; kq.han = s2[s2.length - 1].d; const c = s2[0]; let np = c.sau.replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); if (np.length < 3) { const j = kd.findIndex(x => /NOI CAP/.test(x)); if (j >= 0) np = (dong.slice(j + 1, j + 3).find(x => /[A-Za-zÀ-ỹ]{3}/.test(x) && !/XEM CHI TIET/.test(boDau(x).toUpperCase())) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); } kq.noicap = np; }
+  else if (ngays.length === 1) kq.han = ngays[0].d;
+  return kq;
+}
 function tachGplxChu(txt) {
   const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
   const tatCa = txt.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
@@ -907,16 +990,34 @@ function capNhatXacNhan() {
 }
 const xacNhanDu = () => [...$("nhomXacNhan").querySelectorAll("input")].every(i => i.checked);
 let anhGplxGoc = null;
+function apDungGplxDienTu(m) {
+  const tim = [], dat = (id, v, ten) => { if (v) { $("f_" + id).value = v; tim.push(ten); } };
+  dat("gplx", m.so, "số " + (m.so || "")); dat("hang", m.hang, "hạng " + (m.hang || "")); dat("gplxcap", m.cap, "ngày cấp"); dat("gplxhan", m.han, "có giá trị đến"); dat("gplxnoicap", m.noicap, "nơi cấp"); dat("gplxdiem", m.diem, "điểm còn lại"); dat("gplxtt", m.tt, "trạng thái");
+  gplxCach = "Đọc ảnh màn hình GPLX điện tử"; dauNhom("gplx");
+  hienBao("gplxBao", "Nhận ra màn hình GPLX điện tử. Đọc được: " + tim.join(", ") + ". Đối chiếu từng ô với màn hình, sửa nếu sai.", tim.length ? "ok" : "loi");
+  $("hangDocGplx").classList.remove("an");
+}
 async function docGplxTuAnh() {
   if (!anhGplxGoc) return;
   huyDoc = false;
   try {
     let kq = { so: "", hang: "", ten: "" }, tho = "";
     const the = timThe(anhGplxGoc);
+    const dt = ds => { for (const t of ds) { const r = tachGplxDienTu(t); if (r) return r; } return null; };
+    let man = null;
     if (the) { /* ưu tiên đọc riêng dòng "Số/No" trên vùng thẻ */
       const d = await docSoTheoDong(anhGplxGoc, the, "gplxBao"); tho += d.text + "\n";
+      man = dt([d.text]);
       const k = tachGplxChu(d.text); kq = { so: d.so || k.so, hang: k.hang, ten: k.ten };
     }
+    if (!man) { /* chưa nhận ra: thử đọc cả ảnh, vì ảnh chụp màn hình điện thoại có thể không có vùng thẻ vàng rõ */
+      const tf = await docChu(anhGplxGoc, "gplxBao", 3, 1, null, 2000); tho += tf + "\n"; man = dt([tf]);
+    }
+    if (man && Object.values(man).some(x => !x)) { /* còn thiếu trường: đọc thêm một lần ở cỡ ảnh khác rồi bổ sung chỗ trống */
+      const t2 = await docChu(anhGplxGoc, "gplxBao", 3, 2, null, 2400), m2 = tachGplxDienTu(t2);
+      if (m2) for (const x in man) if (!man[x] && m2[x]) man[x] = m2[x];
+    }
+    if (man) return apDungGplxDienTu(man);
     const cach = the ? [[3, 1, the], [6, 1, the], [6, 2, the], [3, 1, null], [11, 2, null]] : [[3, 1, null], [6, 2, null], [11, 2, null], [4, 1, null]];
     for (const [psm, kieu, vung] of (kq.so && kq.hang ? [] : cach)) { /* cắt vùng thẻ trước, thử nhiều cách, dừng khi đã có số và hạng */
       const t = await docChu(anhGplxGoc, "gplxBao", psm, kieu, vung); tho += t + "\n";
@@ -1103,12 +1204,14 @@ function kiemTraDuLieu() {
   const sai = (id, m) => { loi.push(m); dd[id] = "sai"; }, ngh = (id, m) => { nghi.push(m); if (!dd[id]) dd[id] = "nghi"; };
   const cccd = v("cccd");
   if (cccd && !/^\d{12}$/.test(cccd)) sai("cccd", "số CCCD phải đủ 12 chữ số");
-  for (const [id, ten] of [["ngaysinh", "ngày sinh"], ["ngaycap", "ngày cấp CCCD"], ["dkxcap", "ngày cấp đăng ký xe"], ["dkxhan", "giá trị đến của đăng ký xe"]]) if (v(id) && !NGAY_OK(v(id))) sai(id, ten + " phải đúng dạng dd/mm/yyyy và là ngày có thật");
+  for (const [id, ten] of [["ngaysinh", "ngày sinh"], ["ngaycap", "ngày cấp CCCD"], ["gplxcap", "ngày cấp GPLX"], ["gplxhan", "ngày GPLX có giá trị đến"], ["dkxcap", "ngày cấp đăng ký xe"], ["dkxhan", "giá trị đến của đăng ký xe"]]) if (v(id) && !NGAY_OK(v(id))) sai(id, ten + " phải đúng dạng dd/mm/yyyy và là ngày có thật");
   if (/^\d{12}$/.test(cccd)) { /* cấu trúc CCCD: 3 số mã tỉnh, 1 số mã giới tính và thế kỷ, 2 số cuối năm sinh */
     if (NGAY_OK(v("ngaysinh")) && cccd.slice(4, 6) !== v("ngaysinh").slice(8, 10)) ngh("cccd", "số CCCD không khớp năm sinh");
     const gt = v("gioitinh"); if (gt && ((+cccd[3] % 2 === 0) !== (gt === "Nam"))) ngh("cccd", "số CCCD không khớp giới tính");
   }
   const g = v("gplx"); if (g && !/^\d{12}$/.test(g)) ngh("gplx", "số GPLX không đủ 12 chữ số (mẫu GPLX cũ có thể khác, xem lại thẻ)");
+  if (v("gplxdiem") && (!/^\d{1,2}$/.test(v("gplxdiem")) || +v("gplxdiem") > 12)) sai("gplxdiem", "điểm còn lại của GPLX phải là số từ 0 đến 12");
+  if (NGAY_OK(v("gplxcap")) && NGAY_OK(v("gplxhan"))) { const t = x => +x.slice(6) * 372 + +x.slice(3, 5) * 31 + +x.slice(0, 2); if (t(v("gplxhan")) < t(v("gplxcap"))) sai("gplxhan", "GPLX có giá trị đến sớm hơn ngày cấp"); }
   const kh = v("sokhung"); if (kh && /[IOQ]/i.test(kh) && kh.length === 17) ngh("sokhung", "số khung 17 ký tự không có chữ I, O, Q");
   if (kh && kh.length < 6) ngh("sokhung", "số khung quá ngắn");
   const sm = v("somay"); if (sm && sm.length < 5) ngh("somay", "số máy quá ngắn");
@@ -1185,7 +1288,7 @@ function kiemTraDl() {
     $("theXacNhan").classList.toggle("an", !ocrDung && !m);
   }, 250);
 }
-const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "gplx", "hang", "tracuu", "bienso", "chuxe", "diachichuxe", "nhanhieu", "soloai", "somay", "sokhung", "mausac", "sochongoi", "dkxcap", "dkxhan", "loaipt", "diadiem", "toado", "ketqua", "noidung", "dieukhoan", "mucphat", "sobb"];
+const TRUONG = ["cccd", "cmnd", "ten", "ngaysinh", "gioitinh", "diachi", "ngaycap", "quequan", "gplx", "hang", "gplxcap", "gplxhan", "gplxnoicap", "gplxdiem", "gplxtt", "tracuu", "bienso", "chuxe", "diachichuxe", "nhanhieu", "soloai", "somay", "sokhung", "mausac", "sochongoi", "dkxcap", "dkxhan", "loaipt", "diadiem", "toado", "ketqua", "noidung", "dieukhoan", "mucphat", "sobb"];
 TRUONG.forEach(k => { const e = $("f_" + k); if (e) { e.addEventListener("input", () => { kiemTraDl(); guiNhap(); }); e.addEventListener("change", () => { kiemTraDl(); guiNhap(); }); } });
 let dangSua = null;
 const bsChuan = s => s.toUpperCase().replace(/\s+/g, "");
@@ -1312,7 +1415,7 @@ $("nutLuuCa").onclick = async () => {
 const COT = [
   ["STT", l => l.stt], ["Mã lượt kiểm soát", l => l.id], ["Thời gian vi phạm", l => l.thoigian], ["Địa điểm vi phạm", l => l.diadiem], ["Tọa độ", l => l.toado],
   ["Cán bộ lập", (l, c) => c.canbo || ""], ["Tên người vi phạm", l => l.ten], ["CCCD/CMND", l => l.cccd], ["Số CMND cũ", l => l.cmnd], ["Ngày sinh", l => l.ngaysinh],
-  ["Giới tính", l => l.gioitinh], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang],
+  ["Giới tính", l => l.gioitinh], ["Quê quán", l => l.quequan], ["Địa chỉ thường trú", l => l.diachi], ["Ngày cấp", l => l.ngaycap], ["Số GPLX", l => l.gplx], ["Hạng", l => l.hang], ["Ngày cấp GPLX", l => l.gplxcap], ["GPLX có giá trị đến", l => l.gplxhan], ["Nơi cấp GPLX", l => l.gplxnoicap], ["Điểm còn lại của GPLX", l => l.gplxdiem], ["Trạng thái GPLX", l => l.gplxtt],
   ["Cách lấy GPLX", l => l.gplxcach || (l.gplx ? "Nhập tay" : "")], ["Tra cứu tạm giữ GPLX", l => l.tracuu || "Chưa tra cứu"], ["Thời gian tra cứu", l => l.tracuulc || ""], ["Biển số/Số đăng ký", l => l.bienso], ["Tên chủ xe", l => l.chuxe], ["Địa chỉ chủ xe", l => l.diachichuxe], ["Nhãn hiệu", l => l.nhanhieu], ["Số loại", l => l.soloai], ["Số máy", l => l.somay], ["Số khung", l => l.sokhung], ["Màu sơn", l => l.mausac], ["Số chỗ ngồi", l => l.sochongoi], ["Ngày cấp đăng ký", l => l.dkxcap], ["Giá trị đến", l => l.dkxhan], ["Cách lấy đăng ký xe", l => l.dkxcach || (l.bienso ? "Nhập tay" : "")], ["Nguồn từng trường đăng ký xe", l => l.dkxnguon || ""], ["Loại phương tiện", l => l.loaipt], ["Kết quả kiểm soát", l => l.ketqua],
   ["Nội dung vi phạm", l => l.noidung], ["Điều khoản áp dụng", l => l.dieukhoan], ["Mức phạt theo danh mục", l => l.mucphat], ["Số biên bản", l => l.sobb], ["Ảnh đăng ký xe", l => l.anh ? `anh/${l.id}_dangkyxe.jpg` : ""], ["Ảnh phương tiện", l => (l.anhpt || []).map((x, i) => `anh/${l.id}_phuongtien_${i + 1}.jpg`).join("; ")], ["Ảnh GPLX", l => l.anhgplx ? `anh/${l.id}_gplx.jpg` : ""], ["Có dùng đọc ảnh", l => l.docanh || "Không"], ["Đã xác nhận", () => "Có"]
 ];
