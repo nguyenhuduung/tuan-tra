@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Quản trị key – Tuần tra</title>
+<title>Quản trị tài khoản – Tuần tra</title>
 <style>
 :root{--red:#7a1a1f;--red2:#9b232a;--gold:#b8893a;--ink:#1f1a17;--mu:#6b625c;--line:rgba(60,40,30,.16);--ok:#15803d;--er:#b3261e;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
@@ -41,93 +41,81 @@ code{font:13px ui-monospace,Menlo,monospace}
 </style>
 </head>
 <body>
-<header><img src="/*LOGO*/" alt=""><b>Quản trị key sử dụng – app Tuần tra</b></header>
+<header><img src="/*LOGO*/" alt=""><b>Quản trị tài khoản – app Tuần tra</b></header>
 <main>
 
 <div class="the" id="theKhoa">
-  <h2>1. Khóa ký của quản trị</h2>
-  <p class="goi-y">Khóa riêng dùng để ký key. Khóa riêng được mã hóa bằng mật khẩu quản trị, chỉ lưu trên máy này và trong file sao lưu. Không gửi file khóa cho ai, không đưa lên GitHub. Mất file và quên mật khẩu thì phải tạo khóa mới và cấp lại key cho tất cả tài khoản.</p>
+  <h2>1. Mở khóa quản trị</h2>
+  <p class="goi-y">Khóa ký dùng để ký danh sách tài khoản. Khóa được mã hóa bằng mật khẩu quản trị, chỉ lưu trên máy này và trong file sao lưu khoa-quan-tri-tuantra.json. Không gửi file khóa cho ai, không đưa lên GitHub.</p>
   <div id="khoaChuaCo">
     <label for="mkTao">Mật khẩu quản trị (từ 8 ký tự)</label><input id="mkTao" type="password" autocomplete="new-password">
     <label for="mkTao2">Nhập lại mật khẩu</label><input id="mkTao2" type="password" autocomplete="new-password">
-    <div class="nut"><button class="chinh" id="nutTaoKhoa">Tạo khóa quản trị mới</button><button id="nutNapFileKhoa">Nạp file khóa đã sao lưu</button></div>
+    <div class="nut"><button id="nutNapFileKhoa">Nạp file khóa đã sao lưu</button><button id="nutTaoKhoa">Tạo khóa quản trị mới</button></div>
     <input type="file" id="fileKhoa" accept=".json,application/json" class="an">
   </div>
   <div id="khoaDaCo" class="an">
     <div id="khoaDong">
       <label for="mkMo">Mật khẩu quản trị</label><input id="mkMo" type="password" autocomplete="current-password">
-      <div class="nut"><button class="chinh" id="nutMoKhoa">Mở khóa để cấp key</button></div>
+      <div class="nut"><button class="chinh" id="nutMoKhoa">Mở khóa</button></div>
     </div>
-    <div id="khoaMo" class="an canh ok">Đã mở khóa. Có thể cấp key, gia hạn, thu hồi.</div>
-    <label>Khóa công khai (đưa vào mã app, hằng số <code>KHOA_CONG_KHAI</code>)</label>
-    <textarea id="khoaCk" class="key" rows="3" readonly></textarea>
+    <div id="khoaMo" class="an canh ok">Đã mở khóa quản trị.</div>
     <div id="khopApp" class="canh"></div>
-    <div class="nut"><button id="nutChepCk">Chép khóa công khai</button><button id="nutSaoLuuKhoa">Tải file sao lưu khóa</button><button class="nguy" id="nutBoKhoa">Gỡ khóa khỏi máy này</button></div>
+    <div class="nut"><button id="nutSaoLuuKhoa">Tải file sao lưu khóa</button><button class="nguy" id="nutBoKhoa">Gỡ khóa khỏi máy này</button></div>
   </div>
   <div id="khoaBao" class="canh an"></div>
 </div>
 
 <div class="the">
-  <h2>2. Tài khoản con</h2>
+  <h2>2. Đăng lên GitHub</h2>
+  <p class="goi-y">Mỗi lần tạo, gia hạn, đặt lại mật khẩu, khóa tài khoản, trang tự đăng file <code>tai-khoan.txt</code> lên kho <code>nguyenhuduung/tuan-tra</code>. Máy có mạng nhận thay đổi sau khoảng 1–2 phút. Cần một mã truy cập GitHub (fine-grained token) chỉ cho kho tuan-tra, quyền Contents: Read and write. Mã được mã hóa bằng mật khẩu quản trị, lưu trên máy này.</p>
+  <label for="ghToken">Mã truy cập GitHub</label><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…">
+  <div class="nut"><button id="nutLuuToken">Lưu mã truy cập</button><button id="nutDangNgay">Đăng lại danh sách</button><button id="nutTaiDs">Tải file tai-khoan.txt</button></div>
+  <div id="ghBao" class="canh an"></div>
+</div>
+
+<div class="the">
+  <h2>3. Tạo tài khoản</h2>
   <div class="hang">
-    <div><label for="tkMa">Mã tài khoản</label><input id="tkMa" placeholder="Tự đặt: TK001"></div>
-    <div><label for="tkTen">Họ tên, cấp bậc</label><input id="tkTen" placeholder="Ví dụ: Thiếu úy Nguyễn Văn A"></div>
+    <div><label for="tkDn">Tên đăng nhập</label><input id="tkDn" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: nva.tuyphuoc"></div>
+    <div><label for="tkMk">Mật khẩu</label><div class="nut" style="margin:0"><input id="tkMk" style="flex:1;min-width:0" autocomplete="off" spellcheck="false"><button id="nutSinhMk" class="nho">Tạo</button></div></div>
   </div>
   <div class="hang">
+    <div><label for="tkTen">Họ tên, cấp bậc</label><input id="tkTen" placeholder="Ví dụ: Thiếu úy Nguyễn Văn A"></div>
     <div><label for="tkDv">Tổ, đơn vị</label><input id="tkDv" placeholder="Ví dụ: Tổ tuần tra số 1"></div>
-    <div><label for="tkMay">Mã thiết bị (tài khoản con gửi)</label><input id="tkMay" placeholder="XXXX-XXXX" autocapitalize="characters"></div>
+  </div>
+  <div class="hang">
+    <div><label for="tkSo">Số ngày được truy cập</label><input id="tkSo" type="number" min="1" max="3650" value="30"></div>
+    <div><label for="tkTu">Từ ngày</label><input id="tkTu" type="date"></div>
   </div>
   <label>Quyền</label>
   <label class="o-chon"><input type="checkbox" id="qN" checked> Nhập lượt mới (quét, chụp, lưu)</label>
   <label class="o-chon"><input type="checkbox" id="qS" checked> Sửa lượt đã lưu</label>
   <label class="o-chon"><input type="checkbox" id="qX"> Xóa lượt, xóa dữ liệu ca</label>
-  <p class="goi-y">Xem danh sách và xuất gói dữ liệu luôn được phép, kể cả khi key hết hạn, để không mất dữ liệu đã lưu.</p>
-  <div class="nut"><button class="chinh" id="nutLuuTk">Lưu tài khoản</button><button id="nutHuyTk">Làm mới ô nhập</button></div>
+  <p class="goi-y">Hết số ngày được truy cập thì tài khoản không vào được app. Dữ liệu đã lưu vẫn còn trong máy, gia hạn thì vào lại được.</p>
+  <div class="nut"><button class="chinh" id="nutTaoTk">Tạo tài khoản và đăng</button></div>
   <div id="tkBao" class="canh an"></div>
-  <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Tài khoản</th><th>Thiết bị, quyền</th><th>Key hiện tại</th><th></th></tr></thead><tbody id="dsTk"></tbody></table></div>
-</div>
-
-<div class="the" id="theKey">
-  <h2>3. Cấp key</h2>
-  <div class="hang">
-    <div><label for="kTk">Tài khoản</label><select id="kTk"></select></div>
-    <div><label for="kTu">Hiệu lực từ ngày</label><input id="kTu" type="date"></div>
-    <div><label for="kSo">Số ngày</label><input id="kSo" type="number" min="1" max="366" value="30"></div>
-  </div>
-  <p class="goi-y" id="kGoiY"></p>
-  <div class="nut"><button class="chinh" id="nutCapKey">Cấp key</button></div>
-  <div id="keyRa" class="an">
-    <label>Key (gửi cho tài khoản con, dán vào mục Key sử dụng ở tab Ca &amp; xuất)</label>
-    <textarea id="keyChuoi" class="key" rows="4" readonly></textarea>
-    <div class="nut"><button id="nutChepKey">Chép key</button><button id="nutChiaSeKey">Chia sẻ</button></div>
-  </div>
-  <div id="keyBao" class="canh an"></div>
 </div>
 
 <div class="the">
-  <h2>4. Danh sách thu hồi</h2>
-  <p class="goi-y">Sau khi thu hồi key hoặc khóa tài khoản: bấm Tạo danh sách thu hồi, tải file <code>thu-hoi.txt</code> lên cùng thư mục app trên GitHub (kho tuan-tra, thư mục gốc). Máy tài khoản con có mạng sẽ tự tải khi mở app. Máy không có mạng: gửi chuỗi thu hồi để dán vào app. App không có máy chủ, nên thu hồi chỉ có hiệu lực khi máy đó nhận được danh sách.</p>
-  <div id="thTom" class="goi-y"></div>
-  <div class="nut"><button class="chinh" id="nutTaoTh">Tạo danh sách thu hồi</button></div>
-  <div id="thRa" class="an">
-    <textarea id="thChuoi" class="key" rows="3" readonly></textarea>
-    <div class="nut"><button id="nutTaiTh">Tải file thu-hoi.txt</button><button id="nutChepTh">Chép chuỗi</button></div>
-  </div>
-  <div id="thBao" class="canh an"></div>
+  <h2>4. Danh sách tài khoản</h2>
+  <div class="hang"><div><label for="ghSo">Số ngày khi bấm Gia hạn</label><input id="ghSo" type="number" min="1" max="3650" value="30"></div><div></div></div>
+  <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Tài khoản</th><th>Hạn truy cập</th><th></th></tr></thead><tbody id="dsTk"></tbody></table></div>
+  <div id="dsBao" class="canh an"></div>
 </div>
 
 <div class="the">
   <h2>5. Sao lưu danh sách tài khoản</h2>
-  <p class="goi-y">Danh sách tài khoản và lịch sử cấp key lưu trong trình duyệt máy này. Tải file sao lưu định kỳ, giữ cùng chỗ với file khóa.</p>
-  <div class="nut"><button id="nutXuatDs">Tải file sao lưu danh sách</button><button id="nutNhapDs">Nạp file sao lưu danh sách</button></div>
+  <p class="goi-y">Danh sách lưu trong trình duyệt máy này. Tải file sao lưu định kỳ, giữ cùng chỗ với file khóa. Trang không lưu mật khẩu của tài khoản.</p>
+  <div class="nut"><button id="nutXuatDs">Tải file sao lưu</button><button id="nutNhapDs">Nạp file sao lưu</button></div>
   <input type="file" id="fileDs" accept=".json,application/json" class="an">
-  <div id="dsBao" class="canh an"></div>
+  <div id="slBao" class="canh an"></div>
 </div>
 </main>
 
 <script>
 "use strict";
 const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdTIfY22bbdNqQG1jz6F4xhvigBh7BE+1RhzcnysEfG9KBeV81VyIHSvUkYmBr1GDvwHpU7IPVmsW8RG4GUhtMw=="; /* phải giống hằng số cùng tên trong app.html */
+const KHO_GH = "nguyenhuduung/tuan-tra", NHANH_GH = "main", VONG_LAP = 300000;
 const $ = id => document.getElementById(id);
 const te = new TextEncoder(), td = new TextDecoder();
 const QUYEN_TEN = { n: "nhập", s: "sửa", x: "xóa" };
@@ -143,8 +131,8 @@ function bao(id, t, loai) { const e = $(id); e.textContent = t; e.className = "c
 function tai(ten, noiDung, kieu) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([noiDung], { type: kieu })); a.download = ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function chep(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } }
 
-/* ===== Khóa ký ===== */
-let khoaRieng = null;
+/* ===== 1. Khóa ký ===== */
+let khoaRieng = null, khoaMkQt = null;
 const layKhoaLuu = () => { try { return JSON.parse(localStorage.getItem("qt_khoa") || "null"); } catch (e) { return null; } };
 async function khoaTuMk(mk, muoi) {
   const k = await crypto.subtle.importKey("raw", te.encode(mk), "PBKDF2", false, ["deriveKey"]);
@@ -155,27 +143,26 @@ function veKhoa() {
   $("khoaChuaCo").classList.toggle("an", !!k); $("khoaDaCo").classList.toggle("an", !k);
   $("khoaDong").classList.toggle("an", !!khoaRieng); $("khoaMo").classList.toggle("an", !khoaRieng);
   if (!k) return;
-  $("khoaCk").value = k.pub;
   const e = $("khopApp");
-  if (!KHOA_CONG_KHAI) { e.className = "canh"; e.textContent = "App chưa bật quản lý key. Gửi khóa công khai ở trên cho người duy trì mã app để đưa vào app, sau đó key mới có tác dụng."; }
-  else if (KHOA_CONG_KHAI === k.pub) { e.className = "canh ok"; e.textContent = "Khớp với khóa công khai trong app. Key ký bằng khóa này dùng được."; }
-  else { e.className = "canh loi"; e.textContent = "Không khớp với khóa công khai trong app. Key ký bằng khóa này sẽ bị app từ chối."; }
+  if (KHOA_CONG_KHAI === k.pub) { e.className = "canh ok"; e.textContent = "Khóa trên máy này khớp với app."; }
+  else { e.className = "canh loi"; e.textContent = "Khóa trên máy này không khớp với khóa trong app. App sẽ từ chối danh sách ký bằng khóa này. Nạp đúng file khoa-quan-tri-tuantra.json."; }
 }
 $("nutTaoKhoa").onclick = async () => {
   const mk = $("mkTao").value;
   if (mk.length < 8) return bao("khoaBao", "Mật khẩu quản trị phải từ 8 ký tự.", "loi");
   if (mk !== $("mkTao2").value) return bao("khoaBao", "Hai lần nhập mật khẩu không giống nhau.", "loi");
-  if (layKhoaLuu() && !confirm("Máy này đã có khóa quản trị. Tạo khóa mới thì key cũ không dùng được với app nếu app đổi sang khóa mới. Tiếp tục?")) return;
+  if (!confirm("Tạo khóa mới thì app hiện tại không nhận danh sách ký bằng khóa mới, phải sửa app. Chỉ tạo khi mất file khóa cũ. Tiếp tục?")) return;
   const cap = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const pkcs8 = await crypto.subtle.exportKey("pkcs8", cap.privateKey), pub = b64(await crypto.subtle.exportKey("spki", cap.publicKey));
   const muoi = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await khoaTuMk(mk, muoi), pkcs8);
+  khoaMkQt = await khoaTuMk(mk, muoi);
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaMkQt, pkcs8);
   const goi = { loai: "khoa-quan-tri-tuantra", v: 1, tao: new Date().toISOString(), pub, muoi: b64(muoi), iv: b64(iv), c: b64(c) };
-  localStorage.setItem("qt_khoa", JSON.stringify(goi));
+  localStorage.setItem("qt_khoa", JSON.stringify(goi)); localStorage.removeItem("qt_gh");
   khoaRieng = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   $("mkTao").value = $("mkTao2").value = "";
   tai("khoa-quan-tri-tuantra.json", JSON.stringify(goi, null, 1), "application/json");
-  veKhoa(); bao("khoaBao", "Đã tạo khóa quản trị và tải file sao lưu khoa-quan-tri-tuantra.json. Cất file ở nơi an toàn (USB, máy cá nhân), không gửi qua mạng xã hội. Chép khóa công khai gửi người duy trì mã app.", "ok");
+  veKhoa(); bao("khoaBao", "Đã tạo khóa mới và tải file sao lưu. Khóa công khai: " + pub, "ok");
 };
 $("nutNapFileKhoa").onclick = () => $("fileKhoa").click();
 $("fileKhoa").onchange = async e => {
@@ -186,131 +173,142 @@ $("fileKhoa").onchange = async e => {
 $("nutMoKhoa").onclick = async () => {
   const g = layKhoaLuu(); if (!g) return;
   try {
-    const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(g.iv) }, await khoaTuMk($("mkMo").value, b64Giai(g.muoi)), b64Giai(g.c));
-    khoaRieng = await crypto.subtle.importKey("pkcs8", p, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-    $("mkMo").value = ""; veKhoa(); $("khoaBao").classList.add("an");
+    const k = await khoaTuMk($("mkMo").value, b64Giai(g.muoi));
+    const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(g.iv) }, k, b64Giai(g.c));
+    khoaRieng = await crypto.subtle.importKey("pkcs8", p, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); khoaMkQt = k;
+    $("mkMo").value = ""; veKhoa(); $("khoaBao").classList.add("an"); veToken();
   } catch (x) { bao("khoaBao", "Sai mật khẩu quản trị.", "loi"); }
 };
 $("mkMo").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMoKhoa").click(); });
-$("nutChepCk").onclick = async () => { await chep($("khoaCk").value); bao("khoaBao", "Đã chép khóa công khai.", "ok"); };
 $("nutSaoLuuKhoa").onclick = () => { const g = layKhoaLuu(); if (g) tai("khoa-quan-tri-tuantra.json", JSON.stringify(g, null, 1), "application/json"); };
-$("nutBoKhoa").onclick = () => { if (!confirm("Gỡ khóa quản trị khỏi trình duyệt máy này? Chỉ gỡ khi đã có file sao lưu khóa.")) return; localStorage.removeItem("qt_khoa"); khoaRieng = null; veKhoa(); };
+$("nutBoKhoa").onclick = () => { if (!confirm("Gỡ khóa quản trị khỏi trình duyệt máy này? Chỉ gỡ khi đã có file sao lưu khóa.")) return; localStorage.removeItem("qt_khoa"); localStorage.removeItem("qt_gh"); khoaRieng = khoaMkQt = null; veKhoa(); };
 async function ky(obj) {
   if (!khoaRieng) throw new Error("chưa mở khóa quản trị (mục 1)");
   const nd = b64u(te.encode(JSON.stringify(obj)));
-  const ck = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, khoaRieng, te.encode(nd));
-  return "TT1." + nd + "." + b64u(ck);
+  return "TT1." + nd + "." + b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, khoaRieng, te.encode(nd)));
 }
 
-/* ===== Tài khoản ===== */
+/* ===== 2. Đăng lên GitHub ===== */
+async function layToken() {
+  const g = JSON.parse(localStorage.getItem("qt_gh") || "null"); if (!g || !khoaMkQt) return "";
+  try { return td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(g.iv) }, khoaMkQt, b64Giai(g.c))); } catch (e) { return ""; }
+}
+async function veToken() { $("ghToken").placeholder = (await layToken()) ? "Đã lưu mã truy cập (nhập mã mới để thay)" : "github_pat_…"; }
+$("nutLuuToken").onclick = async () => {
+  if (!khoaMkQt) return bao("ghBao", "Mở khóa quản trị (mục 1) trước.", "loi");
+  const t = $("ghToken").value.trim(); if (!t) return bao("ghBao", "Dán mã truy cập GitHub.", "loi");
+  const r = await fetch(`https://api.github.com/repos/${KHO_GH}`, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } }).catch(() => null);
+  if (!r || !r.ok) return bao("ghBao", "Mã truy cập không dùng được với kho " + KHO_GH + (r ? " (lỗi " + r.status + ")" : " (không có mạng)") + ".", "loi");
+  const j = await r.json(); if (j.permissions && !j.permissions.push) return bao("ghBao", "Mã truy cập chưa có quyền ghi (Contents: Read and write).", "loi");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  localStorage.setItem("qt_gh", JSON.stringify({ iv: b64(iv), c: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaMkQt, te.encode(t))) }));
+  $("ghToken").value = ""; veToken(); bao("ghBao", "Đã lưu mã truy cập.", "ok");
+};
+async function chuoiDs() { return ky({ loai: "taikhoan", ngay: new Date().toISOString(), ds: ds.map(t => ({ u: t.u, m: t.m, h: t.h, p: t.p, tu: t.tu, den: t.den, q: t.q, khoa: t.khoa ? 1 : 0 })) }); }
+async function dang(viec) {
+  const s = await chuoiDs(), token = await layToken();
+  if (!token) { bao("ghBao", viec + " Chưa có mã truy cập GitHub nên chưa đăng: lưu mã ở mục 2 rồi bấm Đăng lại danh sách.", "loi"); return false; }
+  bao("ghBao", "Đang đăng danh sách lên GitHub…", "");
+  const url = `https://api.github.com/repos/${KHO_GH}/contents/tai-khoan.txt`, h = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" };
+  try {
+    const g = await fetch(url + "?ref=" + NHANH_GH, { headers: h, cache: "no-store" }), sha = g.ok ? (await g.json()).sha : undefined;
+    const r = await fetch(url, { method: "PUT", headers: h, body: JSON.stringify({ message: "Cập nhật danh sách tài khoản (" + ds.length + " tài khoản)", content: btoa(s + "\n"), sha, branch: NHANH_GH }) });
+    if (!r.ok) throw new Error("GitHub trả lỗi " + r.status + ": " + ((await r.json().catch(() => ({}))).message || ""));
+    localStorage.setItem("qt_dang", new Date().toISOString());
+    bao("ghBao", viec + " Đã đăng lên GitHub lúc " + new Date().toLocaleTimeString("vi-VN") + ". Máy có mạng nhận thay đổi sau khoảng 1–2 phút.", "ok"); return true;
+  } catch (x) { bao("ghBao", viec + " Chưa đăng được: " + x.message + ". Bấm Đăng lại danh sách khi có mạng.", "loi"); return false; }
+}
+$("nutDangNgay").onclick = async () => { try { await dang("Đăng lại danh sách."); } catch (x) { bao("ghBao", x.message, "loi"); } };
+$("nutTaiDs").onclick = async () => { try { tai("tai-khoan.txt", (await chuoiDs()) + "\n", "text/plain"); } catch (x) { bao("ghBao", x.message, "loi"); } };
+
+/* ===== 3, 4. Tài khoản ===== */
 let ds = [];
-try { ds = JSON.parse(localStorage.getItem("qt_ds") || "[]"); } catch (e) { ds = []; }
-let th = { s: [], tk: [] };
-try { th = Object.assign(th, JSON.parse(localStorage.getItem("qt_th") || "{}")); } catch (e) {}
-const luu = () => { localStorage.setItem("qt_ds", JSON.stringify(ds)); localStorage.setItem("qt_th", JSON.stringify(th)); };
-const chuanMay = t => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^(.{4})(.{4})$/, "$1-$2");
-let dangSuaTk = null;
-function maMoi() { let i = ds.length + 1, m; do { m = "TK" + String(i++).padStart(3, "0"); } while (ds.some(x => x.ma === m)); return m; }
-function keyHienTai(t) { const hn = homNay(); return (t.keys || []).filter(k => !th.s.includes(k.s) && k.den >= hn).sort((a, b) => a.den < b.den ? 1 : -1)[0] || null; }
-function veDs() {
-  const b = $("dsTk"); b.textContent = "";
-  for (const t of ds) {
-    const tr = document.createElement("tr"), k = keyHienTai(t), khoa = th.tk.includes(t.ma), hn = homNay();
-    const c1 = document.createElement("td"); c1.innerHTML = "<b></b><br><span class=ls></span>"; c1.querySelector("b").textContent = t.ma + " – " + t.ten; c1.querySelector("span").textContent = t.dv || "";
-    const c2 = document.createElement("td"); c2.textContent = (t.may || "(chưa có mã thiết bị)") + " · " + ([...t.q].map(x => QUYEN_TEN[x]).join(", ") || "chỉ xem, xuất");
-    const c3 = document.createElement("td"), sp = document.createElement("span");
-    if (khoa) { sp.className = "tt-loi"; sp.textContent = "Tài khoản đã khóa"; }
-    else if (!k) { sp.className = "tt-loi"; sp.textContent = "Không có key còn hạn"; }
-    else { const con = Math.round((new Date(k.den + "T00:00") - new Date(hn + "T00:00")) / 864e5) + 1; sp.className = con <= 5 ? "tt-cho" : "tt-ok"; sp.textContent = (k.tu > hn ? "Từ " + ngayVn(k.tu) + " " : "") + "Đến hết " + ngayVn(k.den) + " (còn " + con + " ngày)"; }
-    c3.append(sp);
-    const ls = document.createElement("div"); ls.className = "ls";
-    (t.keys || []).slice().reverse().slice(0, 5).forEach(x => {
-      const d = document.createElement("div"), s = document.createElement("span");
-      s.textContent = `Key ${x.s}: ${ngayVn(x.tu)}–${ngayVn(x.den)}${th.s.includes(x.s) ? " (đã thu hồi)" : ""}`; d.append(s);
-      if (!th.s.includes(x.s) && x.den >= hn) { const bt = document.createElement("button"); bt.className = "nho nguy"; bt.textContent = "Thu hồi"; bt.onclick = () => { if (!confirm("Thu hồi key " + x.s + " của " + t.ten + "?")) return; th.s.push(x.s); luu(); veTatCa(); bao("thBao", "Đã thu hồi key " + x.s + ". Tạo danh sách thu hồi và đưa lên GitHub để có hiệu lực.", ""); }; d.append(bt); }
-      ls.append(d);
-    });
-    c3.append(ls);
-    const c4 = document.createElement("td"), n = document.createElement("div"); n.className = "nut"; n.style.marginTop = "0";
-    const bCap = document.createElement("button"); bCap.className = "chinh nho"; bCap.textContent = k ? "Gia hạn" : "Cấp key"; bCap.disabled = khoa; bCap.onclick = () => { $("kTk").value = t.ma; goiYNgay(); $("theKey").scrollIntoView({ behavior: "smooth" }); };
-    const bSua = document.createElement("button"); bSua.className = "nho"; bSua.textContent = "Sửa"; bSua.onclick = () => { dangSuaTk = t.ma; $("tkMa").value = t.ma; $("tkMa").disabled = true; $("tkTen").value = t.ten; $("tkDv").value = t.dv || ""; $("tkMay").value = t.may || ""; $("qN").checked = t.q.includes("n"); $("qS").checked = t.q.includes("s"); $("qX").checked = t.q.includes("x"); $("nutLuuTk").textContent = "Lưu thay đổi " + t.ma; scrollTo(0, $("tkMa").getBoundingClientRect().top + scrollY - 80); };
-    const bKhoa = document.createElement("button"); bKhoa.className = "nho " + (khoa ? "" : "nguy"); bKhoa.textContent = khoa ? "Mở khóa" : "Khóa tài khoản";
-    bKhoa.onclick = () => { if (khoa) th.tk = th.tk.filter(x => x !== t.ma); else { if (!confirm("Khóa tài khoản " + t.ma + " – " + t.ten + "? Mọi key của tài khoản này bị chặn khi máy nhận danh sách thu hồi.")) return; th.tk.push(t.ma); } luu(); veTatCa(); bao("thBao", "Đã " + (khoa ? "mở khóa " : "khóa ") + t.ma + ". Tạo lại danh sách thu hồi và đưa lên GitHub để có hiệu lực.", ""); };
-    n.append(bCap, bSua, bKhoa); c4.append(n);
-    tr.append(c1, c2, c3, c4); b.append(tr);
-  }
-  if (!ds.length) { const tr = document.createElement("tr"), td0 = document.createElement("td"); td0.colSpan = 4; td0.className = "goi-y"; td0.textContent = "Chưa có tài khoản con."; tr.append(td0); b.append(tr); }
-  const sel = $("kTk"), cu = sel.value; sel.textContent = "";
-  ds.filter(t => !th.tk.includes(t.ma)).forEach(t => { const o = document.createElement("option"); o.value = t.ma; o.textContent = t.ma + " – " + t.ten; sel.append(o); });
-  if (cu && [...sel.options].some(o => o.value === cu)) sel.value = cu;
-  $("thTom").textContent = `Đang thu hồi ${th.s.length} key, khóa ${th.tk.length} tài khoản.` + (localStorage.getItem("qt_th_ngay") ? " Danh sách tạo gần nhất: " + new Date(localStorage.getItem("qt_th_ngay")).toLocaleString("vi-VN") + "." : "");
+try { ds = JSON.parse(localStorage.getItem("qt_tk") || "[]"); } catch (e) { ds = []; }
+const luu = () => localStorage.setItem("qt_tk", JSON.stringify(ds));
+async function bamTen(ten) { const d = await crypto.subtle.digest("SHA-256", te.encode("tuantra|" + ten.trim().toLowerCase())); return Array.from(new Uint8Array(d).slice(0, 16), x => x.toString(16).padStart(2, "0")).join(""); }
+function mkNgauNhien() { const A = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(10)); return Array.from(r, x => A[x % A.length]).join(""); }
+/* mã kiểm tra mật khẩu và hồ sơ mã hóa: giống cách app kiểm tra khi đăng nhập */
+async function datMk(t, mk) {
+  const muoi = crypto.getRandomValues(new Uint8Array(16));
+  const k = await crypto.subtle.importKey("raw", te.encode(mk), "PBKDF2", false, ["deriveBits"]);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: muoi, iterations: VONG_LAP, hash: "SHA-256" }, k, 512));
+  const kp = await crypto.subtle.importKey("raw", b.slice(32), "AES-GCM", false, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  t.m = b64(muoi); t.h = b64(b.slice(0, 32));
+  t.p = { iv: b64(iv), c: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, kp, te.encode(JSON.stringify({ ten: t.ten, dv: t.dv })))) };
 }
-function veTatCa() { veDs(); goiYNgay(); }
-function lamMoiTk() { dangSuaTk = null; ["tkMa", "tkTen", "tkDv", "tkMay"].forEach(k => $(k).value = ""); $("tkMa").disabled = false; $("tkMa").placeholder = "Tự đặt: " + maMoi(); $("qN").checked = $("qS").checked = true; $("qX").checked = false; $("nutLuuTk").textContent = "Lưu tài khoản"; }
-$("nutHuyTk").onclick = () => { lamMoiTk(); $("tkBao").classList.add("an"); };
-$("nutLuuTk").onclick = () => {
-  const ma = (dangSuaTk || $("tkMa").value.trim().toUpperCase() || maMoi()).replace(/[^A-Z0-9_-]/g, ""), ten = $("tkTen").value.trim(), may = chuanMay($("tkMay").value);
+const loiNhan = (t, mk) => `Tài khoản app Tuần tra của ${t.ten}:\nĐịa chỉ: https://nguyenhuduung.github.io/tuan-tra/\nTên đăng nhập: ${t.dn}\nMật khẩu: ${mk}\nĐược truy cập từ ${ngayVn(t.tu)} đến hết ${ngayVn(t.den)}.`;
+function hienMk(id, t, mk, viec) {
+  const e = $(id); e.className = "canh ok"; e.textContent = viec + "\n\n" + loiNhan(t, mk) + "\n\nGhi lại mật khẩu ngay: trang không lưu mật khẩu.";
+  const n = document.createElement("div"); n.className = "nut";
+  const b1 = document.createElement("button"); b1.textContent = "Chép nội dung gửi cán bộ"; b1.onclick = () => chep(loiNhan(t, mk));
+  n.append(b1);
+  if (navigator.share) { const b2 = document.createElement("button"); b2.textContent = "Chia sẻ"; b2.onclick = () => navigator.share({ text: loiNhan(t, mk) }).catch(() => {}); n.append(b2); }
+  e.append(n);
+}
+$("nutSinhMk").onclick = () => { $("tkMk").value = mkNgauNhien(); };
+$("nutTaoTk").onclick = async () => {
+  if (!khoaRieng) return bao("tkBao", "Mở khóa quản trị (mục 1) trước.", "loi");
+  const dn = $("tkDn").value.trim(), mk = $("tkMk").value, ten = $("tkTen").value.trim();
+  if (!/^[A-Za-z0-9._-]{3,32}$/.test(dn)) return bao("tkBao", "Tên đăng nhập 3–32 ký tự, chỉ gồm chữ không dấu, số, dấu chấm, gạch.", "loi");
+  if (mk.length < 8) return bao("tkBao", "Mật khẩu từ 8 ký tự. Bấm Tạo để sinh mật khẩu ngẫu nhiên.", "loi");
   if (!ten) return bao("tkBao", "Nhập họ tên.", "loi");
-  if (may && !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(may)) return bao("tkBao", "Mã thiết bị gồm 8 ký tự, dạng XXXX-XXXX (xem ở tab Ca & xuất, mục Key sử dụng trên máy tài khoản con).", "loi");
-  const q = (($("qN").checked ? "n" : "") + ($("qS").checked ? "s" : "") + ($("qX").checked ? "x" : ""));
-  let t = ds.find(x => x.ma === ma), them = "";
-  if (!dangSuaTk && t) return bao("tkBao", "Mã " + ma + " đã có. Đặt mã khác hoặc bấm Sửa ở danh sách.", "loi");
-  if (!t) { t = { ma, keys: [], tao: new Date().toISOString() }; ds.push(t); }
-  else if ((t.may && t.may !== may) || t.q !== q) {
-    /* đổi thiết bị hoặc quyền: thu hồi các key còn hạn để key cũ không còn dùng được */
-    const con = (t.keys || []).filter(k => !th.s.includes(k.s) && k.den >= homNay());
-    con.forEach(k => th.s.push(k.s));
-    if (con.length) them = " Đã thu hồi " + con.length + " key cũ do đổi thiết bị hoặc quyền: cấp key mới, rồi tạo danh sách thu hồi và đưa lên GitHub.";
-  }
-  Object.assign(t, { ten, dv: $("tkDv").value.trim(), may, q });
-  luu(); lamMoiTk(); veTatCa(); $("kTk").value = ma; goiYNgay();
-  bao("tkBao", "Đã lưu tài khoản " + ma + "." + them, "ok");
+  const u = await bamTen(dn); if (ds.some(x => x.u === u)) return bao("tkBao", "Tên đăng nhập " + dn + " đã có.", "loi");
+  const so = Math.max(1, Math.min(3650, parseInt($("tkSo").value, 10) || 30)), tu = $("tkTu").value || homNay();
+  const t = { dn, u, ten, dv: $("tkDv").value.trim(), tu, den: congNgay(tu, so - 1), q: ($("qN").checked ? "n" : "") + ($("qS").checked ? "s" : "") + ($("qX").checked ? "x" : ""), khoa: 0, tao: new Date().toISOString() };
+  bao("tkBao", "Đang tạo…", "");
+  await datMk(t, mk); ds.push(t); luu(); veDs();
+  hienMk("tkBao", t, mk, `Đã tạo tài khoản ${dn}, được truy cập ${so} ngày.`);
+  ["tkDn", "tkMk", "tkTen", "tkDv"].forEach(k => $(k).value = ""); $("tkTu").value = homNay();
+  await dang("Đã tạo tài khoản " + dn + ".");
 };
-function goiYNgay() {
-  const t = ds.find(x => x.ma === $("kTk").value); if (!t) { $("kGoiY").textContent = ""; return; }
-  const k = keyHienTai(t), tu = k ? (congNgay(k.den, 1) > homNay() ? congNgay(k.den, 1) : homNay()) : homNay();
-  $("kTu").value = tu;
-  $("kGoiY").textContent = k ? `Gia hạn: key hiện tại hết ngày ${ngayVn(k.den)}, key mới nối tiếp từ ${ngayVn(tu)}.` : "Cấp mới: hiệu lực từ hôm nay.";
-  if (!t.may) $("kGoiY").textContent += " Tài khoản chưa có mã thiết bị: bấm Sửa để nhập trước khi cấp key.";
+function veDs() {
+  const b = $("dsTk"), hn = homNay(); b.textContent = "";
+  ds.forEach(t => {
+    const tr = document.createElement("tr"), con = Math.round((new Date(t.den + "T00:00") - new Date(hn + "T00:00")) / 864e5) + 1;
+    const c1 = document.createElement("td"), b1 = document.createElement("b"), s1 = document.createElement("div"); s1.className = "ls";
+    b1.textContent = t.dn; s1.textContent = [t.ten, t.dv, "quyền: " + ([...t.q].map(x => QUYEN_TEN[x]).join(", ") || "chỉ xem, xuất")].filter(Boolean).join(" · "); c1.append(b1, s1);
+    const c2 = document.createElement("td"), sp = document.createElement("span");
+    if (t.khoa) { sp.className = "tt-loi"; sp.textContent = "Đã khóa"; }
+    else if (hn > t.den) { sp.className = "tt-loi"; sp.textContent = "Hết hạn " + ngayVn(t.den); }
+    else if (hn < t.tu) { sp.className = "tt-cho"; sp.textContent = "Từ " + ngayVn(t.tu) + " đến " + ngayVn(t.den); }
+    else { sp.className = con <= 5 ? "tt-cho" : "tt-ok"; sp.textContent = "Đến hết " + ngayVn(t.den) + " (còn " + con + " ngày)"; }
+    c2.append(sp);
+    const c3 = document.createElement("td"), n = document.createElement("div"); n.className = "nut"; n.style.marginTop = "0";
+    const nut = (ten, lop, fn) => { const x = document.createElement("button"); x.className = "nho " + lop; x.textContent = ten; x.onclick = async () => { if (!khoaRieng) return bao("dsBao", "Mở khóa quản trị (mục 1) trước.", "loi"); try { await fn(); } catch (e) { bao("dsBao", e.message, "loi"); } }; n.append(x); };
+    nut("Gia hạn", "chinh", async () => {
+      const so = Math.max(1, Math.min(3650, parseInt($("ghSo").value, 10) || 30));
+      if (hn > t.den) { t.tu = hn; t.den = congNgay(hn, so - 1); } else t.den = congNgay(t.den, so);
+      luu(); veDs(); bao("dsBao", `Đã gia hạn ${t.dn} đến hết ${ngayVn(t.den)}.`, "ok"); await dang(`Đã gia hạn ${t.dn} đến hết ${ngayVn(t.den)}.`);
+    });
+    nut("Đặt lại mật khẩu", "", async () => {
+      if (!confirm("Đặt lại mật khẩu cho " + t.dn + "? Máy đang đăng nhập tài khoản này sẽ bị đăng xuất khi nhận danh sách mới.")) return;
+      const mk = mkNgauNhien(); await datMk(t, mk); luu(); veDs(); hienMk("dsBao", t, mk, "Đã đặt lại mật khẩu cho " + t.dn + ".");
+      await dang("Đã đặt lại mật khẩu " + t.dn + ".");
+    });
+    nut(t.khoa ? "Mở khóa" : "Khóa", t.khoa ? "" : "nguy", async () => {
+      if (!t.khoa && !confirm("Khóa tài khoản " + t.dn + "? Máy có mạng sẽ bị đăng xuất khi nhận danh sách mới.")) return;
+      t.khoa = t.khoa ? 0 : 1; luu(); veDs(); bao("dsBao", (t.khoa ? "Đã khóa " : "Đã mở khóa ") + t.dn + ".", "ok"); await dang((t.khoa ? "Đã khóa " : "Đã mở khóa ") + t.dn + ".");
+    });
+    nut("Xóa", "nguy", async () => {
+      if (!confirm("Xóa hẳn tài khoản " + t.dn + "?")) return;
+      ds = ds.filter(x => x !== t); luu(); veDs(); bao("dsBao", "Đã xóa " + t.dn + ".", "ok"); await dang("Đã xóa " + t.dn + ".");
+    });
+    c3.append(n); tr.append(c1, c2, c3); b.append(tr);
+  });
+  if (!ds.length) { const tr = document.createElement("tr"), x = document.createElement("td"); x.colSpan = 3; x.className = "goi-y"; x.textContent = "Chưa có tài khoản."; tr.append(x); b.append(tr); }
 }
-$("kTk").onchange = goiYNgay;
-$("nutCapKey").onclick = async () => {
-  const t = ds.find(x => x.ma === $("kTk").value);
-  if (!t) return bao("keyBao", "Chọn tài khoản.", "loi");
-  if (!t.may) return bao("keyBao", "Tài khoản chưa có mã thiết bị. Bấm Sửa ở danh sách để nhập.", "loi");
-  const so = Math.max(1, Math.min(366, parseInt($("kSo").value, 10) || 30)), tu = $("kTu").value || homNay(), den = congNgay(tu, so - 1);
-  const s = Array.from(crypto.getRandomValues(new Uint8Array(4)), x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
-  try {
-    const key = await ky({ loai: "key", s, tk: t.ma, ten: t.ten, dv: t.dv || "", may: t.may, q: t.q, tu, den, cap: new Date().toISOString() });
-    (t.keys = t.keys || []).push({ s, tu, den, cap: new Date().toISOString() }); luu(); veTatCa();
-    $("keyChuoi").value = key; $("keyRa").classList.remove("an");
-    bao("keyBao", `Đã cấp key ${s} cho ${t.ma} – ${t.ten}, thiết bị ${t.may}, hiệu lực từ ${ngayVn(tu)} đến hết ${ngayVn(den)} (${so} ngày).`, "ok");
-  } catch (x) { bao("keyBao", "Không cấp được key: " + x.message + ".", "loi"); }
-};
-const loiNhanKey = () => { const t = ds.find(x => x.ma === $("kTk").value); return `Key app Tuần tra${t ? " cho " + t.ten : ""}. Mở app, tab Ca & xuất, mục Key sử dụng, dán key rồi bấm Nhập key:\n${$("keyChuoi").value}`; };
-$("nutChepKey").onclick = async () => { await chep($("keyChuoi").value); bao("keyBao", "Đã chép key.", "ok"); };
-$("nutChiaSeKey").onclick = async () => { if (navigator.share) { try { await navigator.share({ text: loiNhanKey() }); } catch (e) {} } else { await chep(loiNhanKey()); bao("keyBao", "Máy không hỗ trợ chia sẻ. Đã chép nội dung kèm hướng dẫn.", "ok"); } };
-$("nutTaoTh").onclick = async () => {
-  try {
-    const ngay = new Date().toISOString();
-    const c = await ky({ loai: "thuhoi", ngay, s: th.s, tk: th.tk });
-    localStorage.setItem("qt_th_ngay", ngay); $("thChuoi").value = c; $("thRa").classList.remove("an"); veDs();
-    bao("thBao", "Đã tạo danh sách thu hồi. Tải file thu-hoi.txt lên thư mục gốc kho tuan-tra trên GitHub (thay file cũ).", "ok");
-  } catch (x) { bao("thBao", "Không tạo được: " + x.message + ".", "loi"); }
-};
-$("nutTaiTh").onclick = () => tai("thu-hoi.txt", $("thChuoi").value + "\n", "text/plain");
-$("nutChepTh").onclick = async () => { await chep($("thChuoi").value); bao("thBao", "Đã chép chuỗi thu hồi.", "ok"); };
-$("nutXuatDs").onclick = () => { const d = new Date(); tai(`tai-khoan-tuantra_${ngayIso(d)}.json`, JSON.stringify({ loai: "ds-tai-khoan-tuantra", v: 1, xuat: d.toISOString(), ds, th }, null, 1), "application/json"); };
+$("nutXuatDs").onclick = () => tai(`tai-khoan-tuantra_${homNay()}.json`, JSON.stringify({ loai: "ds-tai-khoan-dn-tuantra", v: 2, xuat: new Date().toISOString(), ds }, null, 1), "application/json");
 $("nutNhapDs").onclick = () => $("fileDs").click();
 $("fileDs").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
-    const g = JSON.parse(await f.text()); if (g.loai !== "ds-tai-khoan-tuantra" || !Array.isArray(g.ds)) throw new Error("không phải file sao lưu danh sách tài khoản");
-    if (ds.length && !confirm("Thay danh sách hiện có (" + ds.length + " tài khoản) bằng file sao lưu (" + g.ds.length + " tài khoản)?")) return;
-    ds = g.ds; th = Object.assign({ s: [], tk: [] }, g.th || {}); luu(); lamMoiTk(); veTatCa(); bao("dsBao", "Đã nạp " + ds.length + " tài khoản.", "ok");
-  } catch (x) { bao("dsBao", "Không nạp được: " + x.message, "loi"); }
+    const g = JSON.parse(await f.text()); if (g.loai !== "ds-tai-khoan-dn-tuantra" || !Array.isArray(g.ds)) throw new Error("không phải file sao lưu danh sách tài khoản đăng nhập");
+    if (ds.length && !confirm("Thay danh sách hiện có (" + ds.length + ") bằng file sao lưu (" + g.ds.length + ")?")) return;
+    ds = g.ds; luu(); veDs(); bao("slBao", "Đã nạp " + ds.length + " tài khoản. Bấm Đăng lại danh sách ở mục 2 nếu cần.", "ok");
+  } catch (x) { bao("slBao", "Không nạp được: " + x.message, "loi"); }
 };
-lamMoiTk(); veKhoa(); veTatCa();
+$("tkTu").value = homNay(); $("tkMk").value = mkNgauNhien();
+veKhoa(); veDs();
 </script>
 </body>
 </html>
