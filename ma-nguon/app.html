@@ -346,7 +346,7 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.9.8";
+const PHIEN_BAN = "0.9.9";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -676,8 +676,12 @@ function tachCccdDienTu(txt) {
   const iTen = kd.findIndex(x => /HO,? CHU DEM VA TEN|FULL NAME/.test(x));
   if (iTen >= 0) { const l = dong.slice(iTen + 1, iTen + 3).find(x => /[A-ZÀ-Ỹ]{2,}/.test(x.replace(/[^A-Za-zÀ-ỹ\s]/g, ""))); if (l) kq.ten = l.replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim(); }
   const iSinh = kd.findIndex(x => /NGAY,? THANG,? NAM SINH|DATE OF BIRTH/.test(x)), iNoiSinh = kd.findIndex(x => /^NOI SINH/.test(x));
-  const dau = iSinh >= 0 ? iSinh : (iTen >= 0 ? iTen : 0), cuoi = iNoiSinh > dau ? iNoiSinh : Math.min(dong.length, dau + 8);
-  for (let i = dau; i < cuoi && !kq.ngaysinh; i++) { if (/\d{1,2}\s*[:.]\s*\d{2}\s+\d/.test(kd[i])) continue; kq.ngaysinh = ng(dong[i]); }
+  const dau = iSinh >= 0 ? iSinh : (iTen >= 0 ? iTen : 0);
+  let cuoi = dong.length; for (let i = dau + 1; i < dong.length; i++) if (/^(NOI SINH|NOI DANG KY|QUE QUAN|NOI THUONG TRU|DAN TOC|NGAY CAP)/.test(kd[i])) { cuoi = i; break; }
+  cuoi = Math.min(cuoi, dau + 8); /* chỉ tìm ngày sinh ở phần thẻ phía trên, trước các nhãn Nơi sinh, Quê quán, Ngày cấp */
+  const cdNs = [];
+  for (let i = dau; i < cuoi; i++) { if (/\d{1,2}\s*[:.]\s*\d{2}\s+\d/.test(kd[i]) || /CAP|NHAT/.test(kd[i])) continue; const d = ng(dong[i]); if (d) cdNs.push(d); }
+  kq.ngaysinh = (kq.cccd && cdNs.find(d => d.slice(8) === kq.cccd.slice(4, 6))) || cdNs[0] || ""; /* nhiều ngày: chọn ngày có năm khớp 2 số năm sinh trong số CCCD */
   for (let i = dau; i < cuoi && !kq.gioitinh; i++) { const t = kd[i].replace(/VIET NAM/g, " "); if (/(^|\W)NU(\W|$)/.test(t)) kq.gioitinh = "Nữ"; else if (/(^|\W)NAM(\W|$)/.test(t)) kq.gioitinh = "Nam"; }
   const iQue = kd.findIndex(x => /^QUE QUAN/.test(x));
   if (iQue >= 0) kq.quequan = dong[iQue].replace(/^[^:]*:\s*/, "").trim();
@@ -689,6 +693,7 @@ function tachCccdDienTu(txt) {
   }
   const iCap = kd.findIndex(x => /NGAY CAP CAN CUOC|GAN NHAT/.test(x));
   if (iCap >= 0) kq.ngaycap = ng(dong[iCap].replace(/^[^:]*:/, "")) || "";
+  if (kq.ngaysinh && kq.ngaycap === kq.ngaysinh) kq.ngaysinh = ""; /* không để ngày cấp lọt vào ô ngày sinh */
   return kq;
 }
 /* Đọc lại riêng dòng họ tên trên màn hình Căn cước điện tử: cắt đúng dòng, phóng to, đọc 1 dòng (giảm sai dấu) */
@@ -990,6 +995,32 @@ function capNhatXacNhan() {
 }
 const xacNhanDu = () => [...$("nhomXacNhan").querySelectorAll("input")].every(i => i.checked);
 let anhGplxGoc = null;
+/* Hạng GPLX trên màn hình điện tử là một chữ lớn đứng riêng, đọc thường hụt: cắt vùng giữa dòng trạng thái và dòng "Điểm còn lại", phóng to, đọc từng ký tự */
+async function docHangManHinh(img) {
+  const w = await layOcr(null), cv = xuLyAnh(img, 1800, false, null);
+  await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1", tessedit_char_whitelist: "" });
+  const r = await w.recognize(cv, {}, { blocks: true }), ds = [];
+  for (const b of r.data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) ds.push({ t: boDau(ln.text || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), b: ln.bbox });
+  const iD = ds.findIndex(l => /DIEMCONLAI/.test(l.t)); if (iD < 0) return "";
+  const dD = ds[iD].b, cao = dD.y1 - dD.y0;
+  for (let i = iD - 1; i >= 0 && i >= iD - 3; i--) if (HANG_GPLX.includes(ds[i].t)) return ds[i].t; /* dòng chỉ có chữ hạng */
+  const ung = []; /* vùng cắt: dòng ngắn ngay trên dòng "Điểm còn lại", hoặc dải cao ~2 dòng phía trên nó */
+  for (let i = iD - 1; i >= 0 && i >= iD - 3; i--) if (ds[i].t.length <= 3 && ds[i].b.y1 <= dD.y0 + 5) ung.push([ds[i].b.x0, ds[i].b.y0, ds[i].b.x1, ds[i].b.y1]);
+  ung.push([dD.x0, dD.y0 - cao * 2.4, dD.x0 + cao * 2.5, dD.y0 - cao * 0.1]); ung.push([dD.x0 - cao * 0.3, dD.y0 - cao * 2.0, dD.x0 + cao * 1.6, dD.y0 - cao * 0.4]); ung.push([dD.x0, dD.y0 - cao * 1.6, dD.x0 + cao * 1.2, dD.y0 - cao * 0.2]);
+  for (const [a0, b0, a1, b1] of ung) {
+    const m = (b1 - b0) * 0.3, x0 = Math.max(0, a0 - m), y0 = Math.max(0, b0 - m), x1 = Math.min(cv.width, a1 + m), y1 = Math.min(cv.height, b1 + m);
+    if (x1 - x0 < 8 || y1 - y0 < 8) continue;
+    for (const tl of [1, 1.6]) for (const psm of ["7", "8", "10"]) {
+      const sc = Math.max(1.2, Math.min(5, 150 / (y1 - y0))) * tl, c2 = document.createElement("canvas"); c2.width = Math.round((x1 - x0) * sc); c2.height = Math.round((y1 - y0) * sc);
+      const g = c2.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c2.width, c2.height); g.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, c2.width, c2.height);
+      await w.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: "ABCDEF0123456789" });
+      const t = ((await w.recognize(c2)).data.text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      await w.setParameters({ tessedit_char_whitelist: "" });
+      if (HANG_GPLX.includes(t)) return t;
+    }
+  }
+  return "";
+}
 function apDungGplxDienTu(m) {
   const tim = [], dat = (id, v, ten) => { if (v) { $("f_" + id).value = v; tim.push(ten); } };
   dat("gplx", m.so, "số " + (m.so || "")); dat("hang", m.hang, "hạng " + (m.hang || "")); dat("gplxcap", m.cap, "ngày cấp"); dat("gplxhan", m.han, "có giá trị đến"); dat("gplxnoicap", m.noicap, "nơi cấp"); dat("gplxdiem", m.diem, "điểm còn lại"); dat("gplxtt", m.tt, "trạng thái");
@@ -1017,6 +1048,7 @@ async function docGplxTuAnh() {
       const t2 = await docChu(anhGplxGoc, "gplxBao", 3, 2, null, 2400), m2 = tachGplxDienTu(t2);
       if (m2) for (const x in man) if (!man[x] && m2[x]) man[x] = m2[x];
     }
+    if (man && !man.hang) { try { man.hang = await docHangManHinh(anhGplxGoc); } catch (e) { if (e.message === "HUY") throw e; } }
     if (man) return apDungGplxDienTu(man);
     const cach = the ? [[3, 1, the], [6, 1, the], [6, 2, the], [3, 1, null], [11, 2, null]] : [[3, 1, null], [6, 2, null], [11, 2, null], [4, 1, null]];
     for (const [psm, kieu, vung] of (kq.so && kq.hang ? [] : cach)) { /* cắt vùng thẻ trước, thử nhiều cách, dừng khi đã có số và hạng */
