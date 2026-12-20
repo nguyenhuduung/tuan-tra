@@ -57,8 +57,12 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 #camera video{flex:1;width:100%;object-fit:cover}
 #camera .khung{position:absolute;left:50%;top:42%;width:70vw;max-width:340px;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold2);border-radius:16px;box-shadow:0 0 0 9999px rgba(18,9,10,.55)}
 #camera .duoi{padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:#120909;display:flex;gap:8px}
-#camera .duoi button{flex:1}
+#camera .duoi button{flex:1;background:#8f1d22;border-color:#8f1d22;color:#fff}
 #camera p{color:#f3e9e0;text-align:center;margin:8px;background:#120909}
+#camera .quayLai{position:absolute;z-index:2;left:12px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(18,9,10,.75);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:9px 16px;font-size:16px}
+.dang-doc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dang-doc span{flex:1;min-width:150px}
+.dang-doc button{padding:7px 12px;font-size:14px}
 .luot{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:flex-start}
 .luot:first-child{border-top:0}
 .luot img{width:72px;height:54px;object-fit:cover;border-radius:8px;background:#e9e5e1}
@@ -230,10 +234,11 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 </nav>
 
 <div id="camera" class="an">
+  <button class="quayLai" id="nutQuayLaiCam">‹ Quay lại</button>
   <video id="video" playsinline muted></video>
   <div class="khung"></div>
   <p id="camBao">Đưa mã QR vào khung</p>
-  <div class="duoi"><button id="nutDongCam">Đóng</button></div>
+  <div class="duoi"><button id="nutDongCam">Quay lại, nhập tay</button></div>
 </div>
 <canvas id="canvas" class="an"></canvas>
 
@@ -243,7 +248,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.3";
+const PHIEN_BAN = "0.3.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -386,7 +391,8 @@ function quetKhung() {
 function dongCam() { dangQuet = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
 $("nutQuetCccd").onclick = () => moCam(CD_CCCD);
-$("nutDongCam").onclick = dongCam;
+const quayLaiCam = () => { const cd = cheDo; dongCam(); if (cd) hienBao(cd.bao, "Đã thoát quét QR. Nhập tay các ô bên dưới, hoặc bấm quét lại.", ""); };
+$("nutDongCam").onclick = quayLaiCam; $("nutQuayLaiCam").onclick = quayLaiCam;
 $("nutAnhCccd").onclick = () => $("fileCccd").click();
 $("fileCccd").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -462,11 +468,25 @@ function anhXam(img, rong) {
   const c = cv.getContext("2d"); c.filter = "grayscale(1) contrast(1.35)"; c.drawImage(img, 0, 0, cv.width, cv.height);
   return cv;
 }
+/* nút "Quay lại" khi đang đọc ảnh: dừng bộ đọc chữ, chuyển sang nhập tay */
+let huyDoc = false;
+function hienDangDoc(bao, t) {
+  const e = $(bao); e.className = "canh"; e.textContent = "";
+  const d = document.createElement("div"); d.className = "dang-doc";
+  const sp = document.createElement("span"); sp.textContent = t;
+  const b = document.createElement("button"); b.textContent = "‹ Quay lại, nhập tay";
+  b.onclick = async () => { huyDoc = true; const w = ocrWorker; ocrWorker = null; if (w) try { await w.terminate(); } catch (x) {} hienBao(bao, "Đã dừng đọc ảnh. Nhập tay các ô bên dưới.", ""); };
+  d.append(sp, b); e.append(d);
+}
 async function docChu(img, bao, psm) {
-  const w = await layOcr(bao);
-  if (bao) hienBao(bao, "Đang đọc chữ trên ảnh...", "");
+  if (huyDoc) throw new Error("HUY");
+  if (bao) hienDangDoc(bao, ocrWorker ? "Đang đọc chữ trên ảnh..." : "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...");
+  const w = await layOcr(null);
+  if (huyDoc) throw new Error("HUY");
+  if (bao) hienDangDoc(bao, "Đang đọc chữ trên ảnh...");
   await w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: "1" });
   const r = await w.recognize(anhXam(img, 1600));
+  if (huyDoc) throw new Error("HUY");
   return r.data.text || "";
 }
 const boDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
@@ -511,6 +531,7 @@ function capNhatXacNhan() { $("theXacNhan").classList.toggle("an", !ocrDung); }
 let anhGplxGoc = null;
 async function docGplxTuAnh() {
   if (!anhGplxGoc) return;
+  huyDoc = false;
   try {
     const kq = tachGplxChu(await docChu(anhGplxGoc, "gplxBao", 3));
     const tim = [];
@@ -519,7 +540,7 @@ async function docGplxTuAnh() {
     if (kq.ten && !$("f_ten").value) { $("f_ten").value = kq.ten; tim.push("họ tên"); }
     gplxCach = "Đọc ảnh"; ocrDung = true; capNhatXacNhan();
     hienBao("gplxBao", tim.length ? "Đọc được " + tim.join(", ") + " từ ảnh. Đối chiếu với thẻ, sửa nếu sai." : "Không đọc được chữ trên ảnh. Chụp thẳng, rõ, đủ sáng, hoặc nhập tay.", tim.length ? "ok" : "loi");
-  } catch (e) { hienBao("gplxBao", "Lỗi đọc chữ: " + e.message + ". Nhập tay số GPLX và hạng.", "loi"); }
+  } catch (e) { if (e.message !== "HUY") hienBao("gplxBao", "Lỗi đọc chữ: " + e.message + ". Nhập tay số GPLX và hạng.", "loi"); }
   $("hangDocGplx").classList.remove("an");
 }
 $("nutDocGplx").onclick = docGplxTuAnh;
@@ -538,11 +559,12 @@ $("fileBien").onchange = async e => {
   const img = await taiAnh(f);
   anhBien = nenAnh(img);
   $("anhBien").src = anhBien; $("anhBien").classList.remove("an");
+  huyDoc = false;
   try {
     const bs = await docBienSo(img, "bienBao");
     if (bs) { $("f_bienso").value = bs; ocrDung = true; capNhatXacNhan(); hienBao("bienBao", "Đọc được biển số " + bs + ". Đối chiếu với biển thật, sửa nếu sai.", "ok"); }
     else hienBao("bienBao", "Không đọc được biển số trên ảnh. Nhập tay.", "loi");
-  } catch (x) { hienBao("bienBao", "Lỗi đọc chữ: " + x.message + ". Nhập tay biển số.", "loi"); }
+  } catch (x) { if (x.message !== "HUY") hienBao("bienBao", "Lỗi đọc chữ: " + x.message + ". Nhập tay biển số.", "loi"); }
   $("f_bienso").focus();
 };
 $("nutGps").onclick = () => {
