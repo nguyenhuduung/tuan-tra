@@ -43,6 +43,8 @@ button:active{transform:scale(.98)}
 button.chinh{background:linear-gradient(180deg,var(--red2),var(--red));border-color:var(--red);color:#fff;letter-spacing:.03em;box-shadow:0 6px 16px -8px rgba(122,26,31,.6)}
 button.nguy{border-color:rgba(220,38,38,.35);color:var(--er);background:rgba(255,255,255,.7)}
 button:disabled{opacity:.45}
+a.nut-lk{flex:1 1 auto;display:block;text-align:center;text-decoration:none;font:600 15px var(--font);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink)}
+a.nut-lk.chinh{background:linear-gradient(180deg,var(--red2),var(--red));border-color:var(--red);color:#fff;letter-spacing:.03em}
 .nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .nut>button{flex:1 1 auto}
 .goi-y{font-size:13px;color:var(--mu);margin:8px 0 0}
@@ -142,7 +144,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <div id="gplxBao" class="canh an"></div>
       <div class="nut an" id="hangDocGplx"><button id="nutDocGplx">Đọc lại chữ trên ảnh GPLX</button></div>
       <details id="khoiChuDoc" class="an" style="margin-top:8px"><summary class="goi-y" style="cursor:pointer">Chữ đọc được từ ảnh (để đối chiếu, chép tay)</summary><pre id="chuDocDuoc" style="white-space:pre-wrap;font-size:12.5px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:220px;overflow:auto"></pre></details>
-      <div class="nut"><button id="nutTraCuu">Tra cứu tạm giữ GPLX</button></div>
+      <div class="nut"><a class="nut-lk" id="nutTraCuu" href="https://tracuu.csgt.bocongan.gov.vn/vi/login" target="_blank" rel="noopener">Tra cứu tạm giữ GPLX</a></div>
       <p class="goi-y" id="traCuuGoiY">Mở trang tra cứu của Cục CSGT trên Safari, số GPLX được chép sẵn để dán.</p>
       <label for="f_tracuu">Kết quả tra cứu tạm giữ</label>
       <select id="f_tracuu"><option>Chưa tra cứu</option><option>Không bị tạm giữ</option><option>Đang bị tạm giữ</option><option>Không tra cứu được</option></select>
@@ -211,7 +213,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <h2>Tra cứu tạm giữ GPLX</h2>
       <p class="goi-y">Đầu ca: bấm "Đăng nhập trang tra cứu", đăng nhập trên Safari. Safari giữ phiên đăng nhập; các lần tra cứu sau trong ca không phải đăng nhập lại, trừ khi trang tự hết phiên. App không lưu tài khoản, mật khẩu.</p>
       <label for="c_link">Đường link tra cứu</label><input id="c_link" inputmode="url">
-      <div class="nut"><button class="chinh" id="nutDangNhap">Đăng nhập trang tra cứu</button></div>
+      <div class="nut"><a class="nut-lk chinh" id="nutDangNhap" href="https://tracuu.csgt.bocongan.gov.vn/vi/login" target="_blank" rel="noopener">Đăng nhập trang tra cứu</a></div>
       <p class="goi-y" id="dangNhapLuc"></p>
     </div>
     <div class="the">
@@ -224,7 +226,7 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <div class="nut"><button id="nutKiemTraOcr">Kiểm tra bộ quét QR và đọc chữ</button></div>
       <pre class="goi-y" id="kiemTraKq" style="white-space:pre-wrap"></pre>
       <div class="nut"><button class="nguy" id="nutXoaCa">Xóa dữ liệu ca (sau khi đã chép xong)</button></div>
-      <p class="chu-nho">Bản 0.3 – chạy thử bằng dữ liệu giả trước khi dùng thật.</p>
+      <p class="chu-nho">Phiên bản <b id="phienBan"></b> – chạy thử bằng dữ liệu giả trước khi dùng thật.</p>
     </div>
     <p class="ban-quyen"><b>Copyright by Nguyễn Hữu Dũng - Trạm CSGT Tuy Phước, Gia Lai</b></p>
   </section>
@@ -10373,7 +10375,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.4";
+const PHIEN_BAN = "0.4.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10689,12 +10691,19 @@ function tachGplxChu(txt) {
     }
   }
   if (!so) { const m = tatCa.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)\d{12}(?!\d)/); if (m) so = m[0]; }
+  if (!so) { /* mẫu khác: lấy cụm chữ-số dài nhất (8–15 ký tự) trên dòng Số/No, hoặc dãy số 9–13 chữ số không phải ngày tháng */
+    for (let i = 0; i < kd.length && !so; i++) if (/(^|\W)(S0|SO|N0|NO)(\W|$)/.test(kd[i])) {
+      const tok = kd[i].replace(/^.*?(S0|SO|N0|NO)\W*/, "").split(/\s+/).join("").replace(/[^A-Z0-9]/g, "");
+      if (tok.length >= 8 && /\d{6}/.test(tok)) so = tok.slice(0, 15);
+    }
+    if (!so) { const m = txt.replace(/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/g, " ").match(/(?<!\d)\d{9,13}(?!\d)/); if (m) so = m[0]; }
+  }
   let hang = "", ten = "";
   for (let i = 0; i < kd.length; i++) {
     if (!hang && /(HANG|CLASS)/.test(kd[i])) { const sau = kd[i].replace(/.*(HANG|CLASS)\W*/, ""); hang = HANG_GPLX.find(h => new RegExp("(^|[^A-Z0-9])" + h + "([^A-Z0-9]|$)").test(sau)) || ""; }
     if (!ten && /(HO TEN|HO VA TEN|FULL NAME)/.test(kd[i])) {
       let t = dong[i].replace(/^.*?(full\s*name|họ\s*(và\s*)?tên)\s*[:\/.]*\s*/i, "").replace(/^.*full\s*name\s*[:.]?\s*/i, "");
-      if (t.length < 4 && dong[i + 1]) t = dong[i + 1];
+      if (t.length < 4 && dong[i + 1] && !/(NGAY|DATE|SINH|BIRTH|QUOC|NATION|CU TRU|ADDRESS)/.test(kd[i + 1])) t = dong[i + 1];
       ten = t.replace(/[^A-Za-zÀ-ỹ\s]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
     }
   }
@@ -10864,21 +10873,29 @@ const CA = ["donvi", "to", "canbo", "tu", "den", "tuyen", "may", "link"];
 const LINK_TRA_CUU = "https://tracuu.csgt.bocongan.gov.vn/vi/login";
 let traCuuLuc = "";
 async function linkTraCuu() { const c = await layCfgCa(); return /^https:\/\//.test(c.link || "") ? c.link : LINK_TRA_CUU; }
-function moTrang(u) { const w = window.open(u, "_blank"); if (w) { try { w.opener = null; } catch (e) {} } else alert("Safari chặn mở trang mới. Cho phép cửa sổ bật lên rồi bấm lại."); }
-$("nutTraCuu").onclick = async () => {
+/* Mở trang tra cứu bằng thẻ liên kết: Safari chỉ cho mở trang mới ngay trong lúc bấm, không chặn như cửa sổ bật lên */
+let linkHienTai = LINK_TRA_CUU;
+function datLink(u) { linkHienTai = /^https:\/\//.test(u || "") ? u : LINK_TRA_CUU; $("nutTraCuu").href = linkHienTai; $("nutDangNhap").href = linkHienTai; }
+function chepNgay(t) { /* gọi trong lúc bấm, không chờ */
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => chepCu(t)); return; } } catch (e) {}
+  chepCu(t);
+}
+function chepCu(t) { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); }
+$("nutTraCuu").addEventListener("click", e => {
   const so = $("f_gplx").value.trim();
-  if (so && navigator.clipboard) { try { await navigator.clipboard.writeText(so); } catch (e) {} }
+  if (!so) { e.preventDefault(); $("traCuuGoiY").textContent = "Chưa có số GPLX. Quét hoặc nhập số GPLX trước."; return; }
+  chepNgay(so);
   traCuuLuc = gioNay(new Date());
-  $("traCuuGoiY").textContent = so ? `Đã chép số GPLX ${so}. Dán vào ô tra cứu, xem kết quả, quay lại app và chọn kết quả bên dưới.` : "Chưa có số GPLX. Quét hoặc nhập số GPLX trước.";
-  if (so) moTrang(await linkTraCuu());
-};
-$("nutDangNhap").onclick = async () => {
-  const c = await layCfgCa(); c.link = $("c_link").value.trim() || LINK_TRA_CUU; c.dangnhap = gioNay(new Date());
-  await ghiCfg("ca", await maHoa(c)); $("dangNhapLuc").textContent = "Đã mở trang đăng nhập lúc " + c.dangnhap + ".";
-  moTrang(c.link);
-};
+  $("traCuuGoiY").textContent = `Đã chép số GPLX ${so}. Dán vào ô tra cứu, xem kết quả, quay lại app và chọn kết quả bên dưới.`;
+});
+$("nutDangNhap").addEventListener("click", () => {
+  const luc = gioNay(new Date());
+  $("dangNhapLuc").textContent = "Đã mở trang đăng nhập lúc " + luc + ".";
+  layCfgCa().then(async c => { c.link = linkHienTai; c.dangnhap = luc; await ghiCfg("ca", await maHoa(c)); }).catch(() => {});
+});
+$("c_link").addEventListener("change", () => datLink($("c_link").value.trim()));
 async function layCfgCa() { const b = await layCfg("ca"); return b ? giaiMa(b) : {}; }
-async function napCa() { const c = await layCfgCa(); $("kicker").textContent = c.donvi ? "Phòng Cảnh sát giao thông · " + c.donvi : "Phòng Cảnh sát giao thông"; CA.forEach(k => $("c_" + k).value = c[k] || ""); if (!c.link) $("c_link").value = LINK_TRA_CUU; $("dangNhapLuc").textContent = c.dangnhap ? "Lần mở trang đăng nhập gần nhất: " + c.dangnhap + "." : ""; }
+async function napCa() { const c = await layCfgCa(); $("kicker").textContent = c.donvi ? "Phòng Cảnh sát giao thông · " + c.donvi : "Phòng Cảnh sát giao thông"; CA.forEach(k => $("c_" + k).value = c[k] || ""); if (!c.link) $("c_link").value = LINK_TRA_CUU; datLink(c.link); $("dangNhapLuc").textContent = c.dangnhap ? "Lần mở trang đăng nhập gần nhất: " + c.dangnhap + "." : ""; }
 $("nutLuuCa").onclick = async () => {
   const c = Object.assign(await layCfgCa(), {}); CA.forEach(k => c[k] = $("c_" + k).value.trim());
   if (c.link && !/^https:\/\//.test(c.link)) return alert("Đường link tra cứu phải bắt đầu bằng https://");
@@ -10939,6 +10956,9 @@ $("nutXoaCa").onclick = async () => {
 
 /* ===================== 10. CHẠY KHÔNG CẦN MẠNG ===================== */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+$("phienBan").textContent = PHIEN_BAN;
+/* có bản mới: tải lại trang một lần để dùng ngay */
+if ("serviceWorker" in navigator) { let daTai = !navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange", () => { if (daTai) return; daTai = true; if (!khoaMa) location.reload(); }); }
 khoiDong().catch(e => baoKhoa("Không mở được bộ nhớ của app: " + e.message));
 </script>
 </body>
