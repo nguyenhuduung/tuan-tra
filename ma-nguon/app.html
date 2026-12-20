@@ -117,6 +117,11 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 #khoa input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(226,194,122,.18)}
 #khoa button.chinh{background:#8f1d22;border-color:#8f1d22;box-shadow:none}
 #khoa button.nguy{background:transparent;border-color:rgba(248,113,113,.35);color:#fca5a5;font-weight:500;font-size:13px}
+.o-chon{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;cursor:pointer}
+.o-chon input{width:auto!important;flex:0 0 auto;margin:2px 0 0;letter-spacing:0!important}
+#tabMoi.khoa-key>:not(#keyChan){display:none!important}
+#keyChan .ma{font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.12em;margin:6px 0}
+textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 #khoa .loi{background:rgba(220,38,38,.12);border-color:rgba(248,113,113,.4);color:#fca5a5}
 </style>
 </head>
@@ -127,13 +132,14 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
   <div class="the">
     <img class="logo" src="/*LOGO*/" alt="">
     <h2>Tuần tra – kiểm soát</h2>
-    <p class="goi-y" id="khoaGoiY">Nhập mã PIN (4–8 số). Mã PIN dùng để mã hóa dữ liệu trong máy.</p>
-    <label for="pin">Mã PIN</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
-    <div id="pin2Hang"><label for="pin2">Nhập lại mã PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+    <p class="goi-y" id="khoaGoiY">Nhập mật khẩu để mở dữ liệu.</p>
+    <label for="pin">Mật khẩu</label>
+    <input id="pin" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="64">
+    <div id="pin2Hang"><label for="pin2">Nhập lại mật khẩu</label><input id="pin2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="64"></div>
+    <label class="o-chon"><input type="checkbox" id="nhoMk" checked><span>Ghi nhớ trên máy này, lần sau không phải nhập lại</span></label>
     <div class="nut"><button class="chinh" id="nutMo">Mở</button></div>
     <div id="khoaLoi" class="canh loi an"></div>
-    <div class="nut"><button class="nguy" id="nutQuenPin">Quên mã PIN: xóa toàn bộ dữ liệu</button></div>
+    <div class="nut"><button class="nguy" id="nutQuenPin">Quên mật khẩu: xóa toàn bộ dữ liệu</button></div>
   </div>
 </div>
 
@@ -142,6 +148,15 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 <main>
   <!-- TAB: LƯỢT MỚI -->
   <section id="tabMoi">
+    <div class="the an" id="keyChan">
+      <h2>Chưa được phép nhập lượt mới</h2>
+      <p id="keyChanLy"></p>
+      <p class="goi-y">Mã thiết bị (gửi cho quản trị để cấp key):</p>
+      <div class="ma" id="keyChanMa"></div>
+      <div class="nut"><button class="chinh" id="nutDenKey">Nhập key sử dụng</button></div>
+      <p class="goi-y">Vẫn xem được danh sách và xuất dữ liệu đã lưu ở tab Ca &amp; xuất.</p>
+    </div>
+    <div id="keySapHet" class="canh an"></div>
     <div class="the">
       <h2>1. Căn cước công dân</h2>
       <div class="nut">
@@ -306,10 +321,29 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
       <input type="file" id="fileDm" accept=".json,application/json" class="an">
       <div id="dmBao" class="canh an"></div>
     </div>
+    <div class="the" id="theKey">
+      <h2>Key sử dụng</h2>
+      <div id="keyTt" class="canh"></div>
+      <label>Mã thiết bị</label>
+      <div class="nut"><input id="keyMaMay" readonly style="flex:2"><button id="nutChepMaMay">Chép</button></div>
+      <p class="goi-y">Gửi mã thiết bị cho quản trị. Quản trị gửi lại key (hạn 30 ngày). Dán key vào ô dưới rồi bấm Nhập key.</p>
+      <label for="keyNhap">Key</label><textarea id="keyNhap" class="key" rows="3" autocapitalize="off" spellcheck="false" placeholder="TT1.…"></textarea>
+      <div class="nut"><button class="chinh" id="nutNhapKey">Nhập key</button></div>
+      <label for="thNhap">Danh sách thu hồi (khi quản trị gửi)</label><textarea id="thNhap" class="key" rows="2" autocapitalize="off" spellcheck="false" placeholder="TT1.…"></textarea>
+      <div class="nut"><button id="nutNhapTh">Nạp danh sách thu hồi</button></div>
+      <div id="keyBao" class="canh an"></div>
+    </div>
     <div class="the">
       <h2>Bảo mật</h2>
-      <p class="goi-y">Dữ liệu trong máy được mã hóa bằng mã PIN. App tự khóa khi ẩn quá 5 phút. Rời máy thì bấm khóa ngay.</p>
-      <div class="nut"><button class="chinh" id="nutKhoaNgay">Khóa app ngay</button></div>
+      <p class="goi-y">Dữ liệu trong máy được mã hóa (AES-GCM) bằng khóa sinh từ mật khẩu. Khi bật ghi nhớ, khóa giải mã được lưu trong máy (không lưu mật khẩu): ai mở được iPhone và app thì xem được dữ liệu. Vì vậy phải đặt mã khóa màn hình iPhone. Mang máy ra ngoài ca hoặc giao máy cho người khác thì bấm "Khóa app, bắt nhập lại mật khẩu".</p>
+      <label class="o-chon"><input type="checkbox" id="nhoMk2"><span>Ghi nhớ mật khẩu trên máy này</span></label>
+      <div class="nut"><button class="chinh" id="nutKhoaNgay">Khóa app, bắt nhập lại mật khẩu</button></div>
+      <label for="mkCu">Đổi mật khẩu</label>
+      <input id="mkCu" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password" autocapitalize="off">
+      <input id="mkMoi" type="password" placeholder="Mật khẩu mới (từ 6 ký tự)" autocomplete="new-password" autocapitalize="off" style="margin-top:6px">
+      <input id="mkMoi2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" autocapitalize="off" style="margin-top:6px">
+      <div class="nut"><button id="nutDoiMk">Đổi mật khẩu</button></div>
+      <div id="mkBao" class="canh an"></div>
     </div>
     <div class="the">
       <h2>Xuất dữ liệu cuối ca</h2>
@@ -355,9 +389,9 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.10.0";
+const PHIEN_BAN = "0.11.0";
 
-/* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
+/* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
 let db = null, khoaMa = null;
 function moDb() {
@@ -391,47 +425,202 @@ async function tatCaLuot() {
   return kq.sort((a, b) => a.stt - b.stt);
 }
 
-/* ===================== 2. MỞ KHÓA ===================== */
-let daCoPin = false;
+/* ===================== 2. MỞ KHÓA (mật khẩu nhập một lần, ghi nhớ trên máy) =====================
+   Ghi nhớ: lưu khóa AES đã sinh từ mật khẩu (CryptoKey, không xuất ra được) vào IndexedDB. Không lưu mật khẩu.
+   Dữ liệu vẫn mã hóa; khi ghi nhớ, dữ liệu chỉ còn được bảo vệ bằng mã khóa màn hình iPhone. */
+let daCoPin = false, daGhiNho = false;
 async function khoiDong() {
   db = await moDb();
   daCoPin = !!(await layCfg("kiemtra"));
   $("pin2Hang").classList.toggle("an", daCoPin);
-  $("khoaGoiY").textContent = daCoPin ? "Nhập mã PIN để mở dữ liệu." : "Lần đầu dùng: đặt mã PIN (4–8 số). Mã PIN dùng để mã hóa dữ liệu trong máy. Quên mã PIN thì không mở lại được dữ liệu.";
+  $("khoaGoiY").textContent = daCoPin ? "Nhập mật khẩu để mở dữ liệu." : "Lần đầu dùng: đặt mật khẩu (từ 6 ký tự). Mật khẩu dùng để mã hóa dữ liệu trong máy. Quên mật khẩu thì không mở lại được dữ liệu.";
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  await layMaThietBi();
+  const nho = daCoPin && await layCfg("nho");
+  daGhiNho = false;
+  if (nho) {
+    try { khoaMa = nho; await giaiMa(await layCfg("kiemtra")); daGhiNho = true; await moApp(); return; }
+    catch (e) { khoaMa = null; await giaoDich(KHO_CFG, "readwrite", s => s.delete("nho")); }
+  }
+  $("khoa").classList.remove("an");
 }
+function baoRieng(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); }
 function baoKhoa(t) { const e = $("khoaLoi"); e.textContent = t; e.classList.remove("an"); }
+async function datGhiNho(bat) {
+  if (bat && khoaMa) { try { await ghiCfg("nho", khoaMa); daGhiNho = true; } catch (e) { daGhiNho = false; alert("Máy này không cho lưu ghi nhớ. Mỗi lần mở app phải nhập mật khẩu."); } }
+  else { await giaoDich(KHO_CFG, "readwrite", s => s.delete("nho")); daGhiNho = false; }
+  $("nhoMk2").checked = daGhiNho;
+}
+async function moApp() {
+  $("pin").value = $("pin2").value = "";
+  $("khoa").classList.add("an"); $("khoaLoi").classList.add("an");
+  $("nhoMk2").checked = daGhiNho;
+  await napCa(); await veDs(); await veDmInfo(); await khoiPhucNhap(); await kiemTraKey(); layThuHoiMang();
+  setTimeout(() => { layOcr(null).catch(() => { ocrWorker = null; }); }, 1500); /* nạp sẵn bộ đọc chữ để lúc đọc giấy tờ không phải chờ khởi động */
+}
 $("nutMo").onclick = async () => {
-  const pin = $("pin").value.trim();
-  if (!/^\d{4,8}$/.test(pin)) return baoKhoa("Mã PIN gồm 4 đến 8 chữ số.");
+  const pin = $("pin").value;
+  if (!pin) return baoKhoa("Nhập mật khẩu.");
   try {
     if (!daCoPin) {
-      if (pin !== $("pin2").value.trim()) return baoKhoa("Hai lần nhập mã PIN không giống nhau.");
+      if (pin.length < 6) return baoKhoa("Mật khẩu phải từ 6 ký tự.");
+      if (pin !== $("pin2").value) return baoKhoa("Hai lần nhập mật khẩu không giống nhau.");
       const muoi = crypto.getRandomValues(new Uint8Array(16));
       khoaMa = await taoKhoa(pin, muoi);
       await ghiCfg("muoi", muoi);
       await ghiCfg("kiemtra", await maHoa({ ok: "tuantra" }));
     } else {
       khoaMa = await taoKhoa(pin, await layCfg("muoi"));
-      try { await giaiMa(await layCfg("kiemtra")); } catch (e) { khoaMa = null; return baoKhoa("Sai mã PIN."); }
+      try { await giaiMa(await layCfg("kiemtra")); } catch (e) { khoaMa = null; return baoKhoa("Sai mật khẩu."); }
     }
-    $("pin").value = $("pin2").value = "";
-    $("khoa").classList.add("an");
-    await napCa(); await veDs(); await veDmInfo(); await khoiPhucNhap(); setTimeout(() => { layOcr(null).catch(() => { ocrWorker = null; }); }, 1500); /* nạp sẵn bộ đọc chữ để lúc đọc giấy tờ không phải chờ khởi động */
+    await datGhiNho($("nhoMk").checked);
+    await moApp();
   } catch (e) { baoKhoa("Lỗi mở dữ liệu: " + e.message); }
 };
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMo").click(); });
+$("pin2").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMo").click(); });
 $("nutQuenPin").onclick = async () => {
   if (!confirm("Xóa toàn bộ dữ liệu và thông tin ca trong app? Không khôi phục được.")) return;
+  /* giữ lại mã thiết bị và key sử dụng để không phải xin cấp lại */
+  const giu = {}; for (const k of ["mamay", "key", "thuhoi", "dongho"]) giu[k] = await layCfg(k);
   db.close(); await new Promise(r => { const q = indexedDB.deleteDatabase(DB_TEN); q.onsuccess = q.onerror = q.onblocked = r; });
+  db = await moDb(); for (const k in giu) if (giu[k] != null) await ghiCfg(k, giu[k]);
   location.reload();
 };
-/* tự khóa khi app bị ẩn quá 5 phút */
+$("nhoMk2").onchange = e => datGhiNho(e.target.checked);
+/* tự khóa khi app bị ẩn quá 5 phút (chỉ khi không bật ghi nhớ); luôn kiểm tra lại key khi mở lại */
 let anLuc = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { anLuc = Date.now(); guiNhapNgay(); }
-  else if (khoaMa && anLuc && Date.now() - anLuc > 5 * 60 * 1000) { khoaMa = null; dongCam(); khoiDong(); $("khoa").classList.remove("an"); $("khoaLoi").classList.add("an"); }
+  else if (khoaMa && !daGhiNho && anLuc && Date.now() - anLuc > 5 * 60 * 1000) { khoaMa = null; dongCam(); khoiDong(); $("khoaLoi").classList.add("an"); }
+  else if (khoaMa) { kiemTraKey(); layThuHoiMang(); }
 });
+setInterval(() => { if (khoaMa) kiemTraKey(); }, 10 * 60 * 1000);
+$("nutDoiMk").onclick = async () => {
+  const cu = $("mkCu").value, moi = $("mkMoi").value;
+  try {
+    const kCu = await taoKhoa(cu, await layCfg("muoi"));
+    try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: (await layCfg("kiemtra")).iv }, kCu, (await layCfg("kiemtra")).c); } catch (e) { return baoRieng("mkBao", "Mật khẩu hiện tại không đúng.", "loi"); }
+    if (moi.length < 6) return baoRieng("mkBao", "Mật khẩu mới phải từ 6 ký tự.", "loi");
+    if (moi !== $("mkMoi2").value) return baoRieng("mkBao", "Hai lần nhập mật khẩu mới không giống nhau.", "loi");
+    await guiNhapNgay();
+    /* giải mã toàn bộ bằng khóa cũ, mã hóa lại bằng khóa mới, rồi ghi một lần để không hỏng dữ liệu giữa chừng */
+    const ds = await tatCaLuot(), ca = await layCfg("ca"), nhap = await layCfg("nhap");
+    const caR = ca ? await giaiMa(ca) : null, nhapR = nhap ? await giaiMa(nhap) : null;
+    const muoi = crypto.getRandomValues(new Uint8Array(16)), kMoi = await taoKhoa(moi, muoi), kGiu = khoaMa;
+    khoaMa = kMoi;
+    const luot = []; for (const l of ds) { const b = await maHoa(l); luot.push({ id: l.id, iv: b.iv, c: b.c }); }
+    const kt = await maHoa({ ok: "tuantra" }), caM = caR ? await maHoa(caR) : null, nhapM = nhapR ? await maHoa(nhapR) : null;
+    try {
+      await new Promise((ok, no) => {
+        const t = db.transaction([KHO, KHO_CFG], "readwrite"), a = t.objectStore(KHO), c = t.objectStore(KHO_CFG);
+        luot.forEach(x => a.put(x)); c.put(muoi, "muoi"); c.put(kt, "kiemtra");
+        if (caM) c.put(caM, "ca"); if (nhapM) c.put(nhapM, "nhap");
+        if (daGhiNho) c.put(kMoi, "nho");
+        t.oncomplete = ok; t.onerror = () => no(t.error); t.onabort = () => no(t.error);
+      });
+    } catch (e) { khoaMa = kGiu; throw e; }
+    $("mkCu").value = $("mkMoi").value = $("mkMoi2").value = "";
+    baoRieng("mkBao", "Đã đổi mật khẩu. Dữ liệu đã mã hóa lại bằng mật khẩu mới.", "ok");
+  } catch (e) { baoRieng("mkBao", "Không đổi được mật khẩu: " + e.message, "loi"); }
+};
+$("nutKhoaNgay").onclick = async () => { await guiNhapNgay(); await datGhiNho(false); khoaMa = null; dongCam(); $("nhoMk").checked = false; await khoiDong(); $("khoaLoi").classList.add("an"); scrollTo(0, 0); };
+
+/* ===================== 2b. KEY SỬ DỤNG (quản trị cấp, hạn 30 ngày, ký số ECDSA P-256) =====================
+   Key = "TT1." + nội dung (base64url JSON) + "." + chữ ký. App chỉ chứa khóa công khai để kiểm tra chữ ký.
+   Khóa riêng nằm ở máy quản trị (trang quan-tri.html), không có trong mã app.
+   Nội dung key: { loai:"key", s: số sê-ri, tk: mã tài khoản, ten, dv, may: mã thiết bị, q: quyền, tu, den: yyyy-mm-dd }
+   Danh sách thu hồi: { loai:"thuhoi", ngay, s:[số sê-ri], tk:[mã tài khoản] }, file thu-hoi.txt cùng thư mục app.
+   Hạn chế: không có máy chủ nên người dùng chỉnh lùi đồng hồ máy có thể kéo dài key (app chặn khi thấy đồng hồ lùi quá 1 ngày);
+   thu hồi chỉ có hiệu lực khi máy có mạng tải được thu-hoi.txt hoặc nạp tay. */
+const KHOA_CONG_KHAI = ""; /* khóa công khai của quản trị (SPKI, base64). Để trống: chưa bật quản lý key, app dùng đủ chức năng */
+const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
+let quyen = { n: true, s: true, x: true }, maThietBi = "";
+const b64uGiai = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+let khoaCk = null;
+async function xacMinh(chuoi, loai) {
+  const m = /^TT1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(chuoi || "").replace(/\s+/g, ""));
+  if (!m) throw new Error("chuỗi không đúng dạng");
+  if (!khoaCk) khoaCk = await crypto.subtle.importKey("spki", b64uGiai(KHOA_CONG_KHAI), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+  const dung = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, khoaCk, b64uGiai(m[2]), te.encode(m[1]));
+  if (!dung) throw new Error("chữ ký không đúng (không phải do quản trị cấp hoặc đã bị sửa)");
+  const p = JSON.parse(td.decode(b64uGiai(m[1])));
+  if (!p || p.loai !== loai) throw new Error("không phải " + (loai === "key" ? "key sử dụng" : "danh sách thu hồi"));
+  return p;
+}
+function ngayIso(d) { return `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`; }
+const ngayVn = t => t ? t.split("-").reverse().join("/") : "";
+async function layMaThietBi() {
+  let m = await layCfg("mamay");
+  if (!m) { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(8)); m = Array.from(r, x => A[x % 32]).join(""); m = m.slice(0, 4) + "-" + m.slice(4); await ghiCfg("mamay", m); }
+  maThietBi = m; return m;
+}
+async function kiemTraKey() {
+  const tt = { bat: !!KHOA_CONG_KHAI, ok: false, ly: "", p: null, con: 0 };
+  if (!tt.bat) { tt.ok = true; quyen = { n: true, s: true, x: true }; return veKey(tt); }
+  const now = Date.now(), moc = (await layCfg("dongho")) || 0;
+  if (now < moc - 36 * 3600 * 1000) tt.ly = "Đồng hồ máy đang chậm hơn lần dùng trước (" + gioNay(new Date(moc)) + "). Chỉnh lại ngày giờ tự động trong Cài đặt của iPhone.";
+  else {
+    if (now > moc) await ghiCfg("dongho", now);
+    const k = await layCfg("key");
+    if (!k) tt.ly = "Máy này chưa có key sử dụng.";
+    else try {
+      const p = tt.p = await xacMinh(k, "key"), hn = ngayIso(new Date()), th = (await layCfg("thuhoi")) || {};
+      if (p.may !== maThietBi) tt.ly = "Key cấp cho thiết bị khác (" + p.may + "), không dùng được trên máy này.";
+      else if ((th.s || []).includes(p.s) || (th.tk || []).includes(p.tk)) tt.ly = "Key đã bị quản trị thu hồi.";
+      else if (hn < p.tu) tt.ly = "Key có hiệu lực từ ngày " + ngayVn(p.tu) + ".";
+      else if (hn > p.den) tt.ly = "Key hết hạn ngày " + ngayVn(p.den) + ". Đề nghị quản trị gia hạn.";
+      else { tt.ok = true; tt.con = Math.round((new Date(p.den + "T00:00") - new Date(hn + "T00:00")) / 864e5) + 1; }
+    } catch (e) { tt.ly = "Key không hợp lệ: " + e.message + "."; }
+  }
+  const q = tt.ok && tt.p ? String(tt.p.q || "") : "";
+  quyen = { n: q.includes("n"), s: q.includes("s"), x: q.includes("x") };
+  return veKey(tt);
+}
+function veKey(tt) {
+  $("keyMaMay").value = maThietBi; $("keyChanMa").textContent = maThietBi;
+  const e = $("keyTt");
+  if (!tt.bat) { e.className = "canh"; e.textContent = "Chưa bật quản lý key: app dùng đủ chức năng."; }
+  else if (tt.ok) {
+    const p = tt.p, ds = Object.keys(QUYEN_TEN).filter(k => quyen[k]).map(k => QUYEN_TEN[k]);
+    e.className = "canh " + (tt.con <= 5 ? "" : "ok");
+    e.textContent = `Tài khoản ${p.tk} – ${p.ten}${p.dv ? ", " + p.dv : ""}. Key có hiệu lực từ ${ngayVn(p.tu)} đến hết ${ngayVn(p.den)} (còn ${tt.con} ngày). Quyền: ${ds.join("; ") || "chỉ xem và xuất dữ liệu"}.`;
+    if (!$("c_canbo").value && p.ten) $("c_canbo").value = p.ten;
+  } else { e.className = "canh loi"; e.textContent = tt.ly + " Vẫn xem và xuất được dữ liệu đã lưu."; }
+  $("keyChanLy").textContent = tt.ok ? "Key không có quyền nhập lượt mới." : tt.ly;
+  const sh = $("keySapHet"); sh.classList.toggle("an", !(tt.bat && tt.ok && tt.con <= 5));
+  if (tt.ok && tt.con <= 5) sh.textContent = `Key còn ${tt.con} ngày (hết ngày ${ngayVn(tt.p.den)}). Đề nghị quản trị gia hạn.`;
+  apQuyen(); return tt;
+}
+function apQuyen() { const mo = quyen.n || (dangSua && quyen.s); $("tabMoi").classList.toggle("khoa-key", !mo); $("keyChan").classList.toggle("an", !!mo); }
+$("nutDenKey").onclick = () => { document.querySelector('nav button[data-tab="tabCa"]').click(); setTimeout(() => $("theKey").scrollIntoView({ block: "start" }), 50); };
+$("nutChepMaMay").onclick = () => { chepNgay(maThietBi); baoRieng("keyBao", "Đã chép mã thiết bị " + maThietBi + ".", "ok"); };
+$("nutNhapKey").onclick = async () => {
+  const k = $("keyNhap").value.replace(/\s+/g, "");
+  if (!KHOA_CONG_KHAI) return baoRieng("keyBao", "App chưa bật quản lý key, không cần nhập key.", "");
+  try {
+    const p = await xacMinh(k, "key");
+    if (p.may !== maThietBi) return baoRieng("keyBao", "Key này cấp cho thiết bị " + p.may + ", không phải máy này (" + maThietBi + ").", "loi");
+    await ghiCfg("key", k); $("keyNhap").value = "";
+    const tt = await kiemTraKey();
+    baoRieng("keyBao", tt.ok ? "Đã nhập key. Có hiệu lực đến hết ngày " + ngayVn(p.den) + "." : "Đã lưu key nhưng chưa dùng được: " + tt.ly, tt.ok ? "ok" : "loi");
+  } catch (e) { baoRieng("keyBao", "Không nhập được key: " + e.message + ".", "loi"); }
+};
+async function napThuHoi(chuoi) {
+  const p = await xacMinh(chuoi, "thuhoi"), cu = (await layCfg("thuhoi")) || {};
+  if (cu.ngay && cu.ngay >= p.ngay) return false; /* không nhận danh sách cũ hơn danh sách đang có */
+  await ghiCfg("thuhoi", { ngay: p.ngay, s: p.s || [], tk: p.tk || [] }); await kiemTraKey(); return true;
+}
+$("nutNhapTh").onclick = async () => {
+  if (!KHOA_CONG_KHAI) return baoRieng("keyBao", "App chưa bật quản lý key.", "");
+  try { const moi = await napThuHoi($("thNhap").value.replace(/\s+/g, "")); $("thNhap").value = ""; baoRieng("keyBao", moi ? "Đã nạp danh sách thu hồi." : "Danh sách này không mới hơn danh sách đã có.", "ok"); }
+  catch (e) { baoRieng("keyBao", "Không nạp được: " + e.message + ".", "loi"); }
+};
+/* có mạng: tải thu-hoi.txt cùng thư mục app (không qua bộ nhớ đệm) */
+async function layThuHoiMang() {
+  if (!KHOA_CONG_KHAI || !navigator.onLine || !/^https?:/.test(location.protocol)) return;
+  try { const r = await fetch("thu-hoi.txt?t=" + Date.now(), { cache: "no-store" }); if (r.ok) await napThuHoi((await r.text()).trim()); } catch (e) {}
+}
 
 appSanSang = true;
 async function veDmInfo() { const ds = await napDanhMuc(); $("dmInfo").textContent = ds.length ? `Danh mục có ${ds.length} hành vi. Nguồn: ${(ds[0] && ds[0].nguon) || "không ghi"}.` : "Chưa có danh mục hành vi. Nạp file hanh_vi.json."; }
@@ -446,7 +635,6 @@ $("fileDm").onchange = async e => {
   } catch (x) { hienBao("dmBao", "Không nạp được: " + x.message, "loi"); }
 };
 $("nutXoaDm").onclick = async () => { if (!confirm("Xóa danh mục đã nạp trong app?")) return; await giaoDich(KHO_CFG, "readwrite", s => s.delete("danhmuc")); danhMuc = null; await veDmInfo(); hienBao("dmBao", "Đã xóa danh mục đã nạp.", ""); };
-$("nutKhoaNgay").onclick = async () => { await guiNhapNgay(); khoaMa = null; dongCam(); await khoiDong(); $("khoa").classList.remove("an"); $("khoaLoi").classList.add("an"); scrollTo(0, 0); };
 /* ===================== 3. CHUYỂN TAB ===================== */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("chon", x === b));
@@ -1547,7 +1735,7 @@ function hanCccdTinh(ns, cap) {
   const x = moc[i]; if (!x) return "Không thời hạn";
   return String(x.d.getDate()).padStart(2, "0") + "/" + String(x.d.getMonth() + 1).padStart(2, "0") + "/" + x.d.getFullYear();
 }
-/* Lưu nháp lượt đang nhập (mã hóa bằng PIN) để không mất dữ liệu khi iPhone tự tải lại app lúc chuyển sang Safari tra cứu */
+/* Lưu nháp lượt đang nhập (mã hóa bằng mật khẩu) để không mất dữ liệu khi iPhone tự tải lại app lúc chuyển sang Safari tra cứu */
 let hoanNhap = 0;
 const KHAC_MAC_DINH = k => k !== "ketqua" && k !== "tracuu";
 function tomTatNhap() { return { f: Object.fromEntries(TRUONG.map(k => [k, $("f_" + k).value])), nguon: dkxNguon, gplxCach, ocrNhom: Object.assign({}, ocrNhom), traCuuLuc, anhBien, anhGplx, ocrDung, anhPt, tg: { q: gioQuet ? gioQuet.getTime() : 0, c: $("f_tgcach").value, t: $("f_tgtay").value } }; }
@@ -1640,6 +1828,7 @@ const bsChuan = s => s.toUpperCase().replace(/\s+/g, "");
 function hai(n) { return String(n).padStart(2, "0"); }
 function gioNay(d) { return `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`; }
 $("nutLuu").onclick = async () => {
+  if (dangSua ? !quyen.s : !quyen.n) return hienBao("luuBao", "Chưa lưu. " + (dangSua ? "Key không có quyền sửa lượt đã lưu" : "Key không có quyền nhập lượt mới") + " hoặc key chưa hợp lệ. Xem mục Key sử dụng ở tab Ca & xuất.", "loi");
   const l = {}; TRUONG.forEach(k => l[k] = $("f_" + k).value.trim());
   l.bienso = bsChuan(l.bienso);
   const thieu = [];
@@ -1672,7 +1861,7 @@ function lamMoi() {
   xoaNhap(); gioQuet = null; $("f_tgtay").value = ""; veTg();
   TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
   anhPt = []; vePt(); hvChon = []; veHvChon(); $("hv_tim").value = ""; $("hv_kq").textContent = "";
-  anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; dkxNguon = {}; anhKhungCam = null; $("dkxNguonTxt").textContent = ""; ocrDung = false; ocrNhom.cccd = ocrNhom.gplx = ocrNhom.dkx = false; capNhatXacNhan(); kiemTraDl(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
+  anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; dkxNguon = {}; anhKhungCam = null; $("dkxNguonTxt").textContent = ""; ocrDung = false; ocrNhom.cccd = ocrNhom.gplx = ocrNhom.dkx = false; capNhatXacNhan(); kiemTraDl(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát"; apQuyen();
 }
 $("nutXoaForm").onclick = () => { lamMoi(); $("luuBao").classList.add("an"); };
 
@@ -1693,7 +1882,7 @@ async function veDs() {
     d.style.cursor = "pointer"; d.onclick = ev => { if (!ev.target.closest("button")) moChiTiet(l); };
     const nut = document.createElement("div"); nut.style.display = "flex"; nut.style.flexDirection = "column"; nut.style.gap = "6px";
     const s = document.createElement("button"); s.textContent = "Sửa"; s.onclick = () => suaLuot(l);
-    const x = document.createElement("button"); x.textContent = "Xóa"; x.className = "nguy"; x.onclick = async () => { if (confirm("Xóa lượt " + l.stt + "?")) { await xoaLuot(l.id); veDs(); } };
+    const x = document.createElement("button"); x.textContent = "Xóa"; x.className = "nguy"; x.onclick = async () => { if (!quyen.x) return alert("Key không có quyền xóa lượt."); if (confirm("Xóa lượt " + l.stt + "?")) { await xoaLuot(l.id); veDs(); } };
     nut.append(s, x); d.append(img, tt, nut); k.append(d);
   }
 }
@@ -1710,13 +1899,14 @@ function moChiTiet(l) {
 }
 $("ctDong").onclick = $("ctDong2").onclick = () => $("chiTiet").classList.add("an");
 function suaLuot(l) {
+  if (!quyen.s) return alert("Key không có quyền sửa lượt đã lưu, hoặc key chưa hợp lệ.");
   lamMoi(); TRUONG.forEach(k => $("f_" + k).value = l[k] || ""); $("khoiVp").classList.toggle("an", l.ketqua !== "Có vi phạm");
   if (l.anh) { $("anhBien").src = l.anh; $("anhBien").classList.remove("an"); }
   anhPt = (l.anhpt || []).slice(); vePt();
   gplxCach = l.gplxcach || ""; dkxNguon = {}; (l.dkxnguon || "").split("; ").forEach(x => { const m = x.split(": "); const f = DKX_TRUONG.find(y => y[1] === m[0]); if (f && m[1]) dkxNguon[f[0]] = m[1]; }); ghiNguonDkx(); traCuuLuc = l.tracuulc || ""; if (!l.tracuu) $("f_tracuu").value = "Chưa tra cứu";
   dangSua = l.id; $("nutLuu").textContent = "Lưu thay đổi lượt " + l.stt;
   const tg = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(l.thoigian || ""); gioQuet = tg ? new Date(+tg[3], +tg[2] - 1, +tg[1], +tg[4], +tg[5]) : null; $("f_tgtay").value = gioQuet ? gioO(gioQuet) : ""; veTg(); kiemTraDl();
-  document.querySelector('nav button[data-tab="tabMoi"]').click();
+  apQuyen(); document.querySelector('nav button[data-tab="tabMoi"]').click();
 }
 
 /* ===================== 8. THÔNG TIN CA ===================== */
@@ -1803,6 +1993,7 @@ $("nutXuat").onclick = async () => {
   } catch (e) { if (e.name !== "AbortError") hienBao("xuatBao", "Lỗi xuất: " + e.message, "loi"); }
 };
 $("nutXoaCa").onclick = async () => {
+  if (!quyen.x) return alert("Key không có quyền xóa dữ liệu ca, hoặc key chưa hợp lệ.");
   const n = await capNhatDem(); if (!n) return alert("Không có dữ liệu ca.");
   if (!confirm(`Xóa ${n} lượt khỏi điện thoại? Chỉ xóa khi file đã chép sang máy và kiểm tra đủ.`)) return;
   await giaoDich(KHO, "readwrite", s => s.clear()); lamMoi(); await veDs(); hienBao("xuatBao", "Đã xóa dữ liệu ca khỏi điện thoại.", "ok");
