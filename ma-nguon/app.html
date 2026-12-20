@@ -339,7 +339,7 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.9.4";
+const PHIEN_BAN = "0.9.5";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -1154,7 +1154,7 @@ function veHvChon() {
 }
 function ghiHvChon() {
   if (!hvChon.length) return;
-  $("f_noidung").value = hvChon.map(h => h.hanhvi).join("\n"); $("f_dieukhoan").value = hvChon.map(h => h.dieukhoan).join("\n"); $("f_mucphat").value = hvChon.map(h => h.mucphat || "").filter(Boolean).join("\n");
+  $("f_noidung").value = hvChon.map(h => h.hanhvi).join("\n"); $("f_dieukhoan").value = hvChon.map(h => h.dieukhoan).join("\n"); $("f_mucphat").value = hvChon.map(h => [h.mucphat || ""].concat(Array.isArray(h.bosung) ? h.bosung : []).filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
   kiemTraDl(); guiNhap();
 }
 async function timHanhVi() {
