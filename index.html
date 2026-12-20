@@ -10458,7 +10458,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.9.6";
+const PHIEN_BAN = "0.9.7";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10520,7 +10520,7 @@ $("nutMo").onclick = async () => {
     }
     $("pin").value = $("pin2").value = "";
     $("khoa").classList.add("an");
-    await napCa(); await veDs(); await veDmInfo(); await khoiPhucNhap();
+    await napCa(); await veDs(); await veDmInfo(); await khoiPhucNhap(); setTimeout(() => { layOcr(null).catch(() => { ocrWorker = null; }); }, 1500); /* nạp sẵn bộ đọc chữ để lúc đọc giấy tờ không phải chờ khởi động */
   } catch (e) { baoKhoa("Lỗi mở dữ liệu: " + e.message); }
 };
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMo").click(); });
@@ -10917,14 +10917,14 @@ function timThe(img) {
   const x = Math.max(0, (tot.x0 - le) / tl), y = Math.max(0, (tot.y0 - le) / tl);
   return { x, y, w: Math.min(W0 - x, (bw + 2 * le) / tl), h: Math.min(H0 - y, (bh + 2 * le) / tl) };
 }
-async function docChu(img, bao, psm, kieu, vung) {
+async function docChu(img, bao, psm, kieu, vung, rong) {
   if (huyDoc) throw new Error("HUY");
   if (bao) hienDangDoc(bao, ocrWorker ? "Đang đọc chữ trên ảnh..." : "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...");
   const w = await layOcr(null);
   if (huyDoc) throw new Error("HUY");
   if (bao) hienDangDoc(bao, "Đang đọc chữ trên ảnh" + (kieu ? " (cách " + kieu + ")" : "") + "...");
   await w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: "1" });
-  const r = await w.recognize(xuLyAnh(img, vung ? 2000 : 1800, kieu === 2, vung));
+  const r = await w.recognize(xuLyAnh(img, rong || (vung ? 2000 : 1800), kieu === 2, vung));
   if (huyDoc) throw new Error("HUY");
   return r.data.text || "";
 }
@@ -11143,6 +11143,7 @@ function tachDkxChu(txt) {
 }
 const phieu = ds => { const d = ds.filter(Boolean), dem = {}; d.forEach(x => { const k = x.toUpperCase().replace(/\s+/g, ""); dem[k] = (dem[k] || 0) + 1; }); let tot = "", n = 0; d.forEach(x => { const c = dem[x.toUpperCase().replace(/\s+/g, "")]; if (c > n) { n = c; tot = x; } }); return tot; };
 /* Chữ trên giấy: đọc vài lần với cách xử lý ảnh khác nhau, mỗi trường chọn giá trị nhiều lần nhất */
+const RONG_DKX = 2000;
 async function docDkxChu(img, bao) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, the = timThe(img);
   const vung = the ? { x: Math.max(0, the.x - 0.03 * the.w), y: Math.max(0, the.y - 0.03 * the.h), w: Math.min(W, the.w * 1.06), h: the.h * 1.18 } : null;
@@ -11150,10 +11151,18 @@ async function docDkxChu(img, bao) {
   const tho = [], ung = {};
   const sat = the ? { x: Math.max(0, the.x), y: Math.max(0, the.y), w: Math.min(W - the.x, the.w), h: Math.min(H - the.y, the.h) } : null;
   /* vùng sát thẻ đọc số máy, số khung tốt hơn; vùng mở rộng thêm phần đáy để thấy ngày giá trị đến */
-  for (const [psm, kieu, vg] of [[6, 1, sat], [4, 1, sat], [3, 1, sat], [6, 2, vung]]) {
-    const t = await docChu(img, bao, psm, kieu, vg); tho.push(t);
-    const k = tachDkxChu(t); for (const x in k) (ung[x] = ung[x] || []).push(k[x]);
+  /* Lần 1 đọc sát thẻ (số máy, số khung chính xác nhất). Lần 2 đọc vùng mở rộng có phần đáy giấy (ngày giá trị đến). Lần 3 chỉ chạy khi lần 1 thiếu số máy hoặc số khung. */
+  const A = {}, B = {}, C = {};
+  const luot = [[6, 1, sat, A], [6, 2, vung, B], [4, 1, sat, C]];
+  for (let i = 0; i < luot.length; i++) {
+    const [psm, kieu, vg, dich] = luot[i];
+    if (i === 2 && ((A.somay && A.sokhung) || !sat)) break;
+    const t = await docChu(img, bao, psm, kieu, vg, RONG_DKX); tho.push(t);
+    Object.assign(dich, tachDkxChu(t));
   }
+  const gop = {};
+  for (const x of Object.keys({ ...A, ...B, ...C })) { gop[x] = x === "dkxhan" ? (B[x] || A[x] || C[x]) : (A[x] || C[x] || B[x]); }
+  for (const x in gop) if (gop[x]) ung[x] = [gop[x]];
   const kq = {}; for (const x in ung) kq[x] = phieu(ung[x]);
   return { kq, tho: tho.join("\n") };
 }
