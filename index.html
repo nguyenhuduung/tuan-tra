@@ -141,11 +141,12 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <input type="file" id="fileGplx" accept="image/*" class="an">
       <div id="gplxBao" class="canh an"></div>
       <div class="nut an" id="hangDocGplx"><button id="nutDocGplx">Đọc lại chữ trên ảnh GPLX</button></div>
+      <details id="khoiChuDoc" class="an" style="margin-top:8px"><summary class="goi-y" style="cursor:pointer">Chữ đọc được từ ảnh (để đối chiếu, chép tay)</summary><pre id="chuDocDuoc" style="white-space:pre-wrap;font-size:12.5px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:220px;overflow:auto"></pre></details>
       <div class="nut"><button id="nutTraCuu">Tra cứu tạm giữ GPLX</button></div>
       <p class="goi-y" id="traCuuGoiY">Mở trang tra cứu của Cục CSGT trên Safari, số GPLX được chép sẵn để dán.</p>
       <label for="f_tracuu">Kết quả tra cứu tạm giữ</label>
       <select id="f_tracuu"><option>Chưa tra cứu</option><option>Không bị tạm giữ</option><option>Đang bị tạm giữ</option><option>Không tra cứu được</option></select>
-      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: app tự đọc chữ trên ảnh (số GPLX, hạng, họ tên); cán bộ đối chiếu với thẻ.</p>
+      <p class="goi-y">GPLX mới: lấy số từ mã QR. GPLX mẫu cũ không có QR: chụp thẳng, sát thẻ (thẻ chiếm gần hết ảnh), không lóa đèn; app tự đọc số GPLX, hạng, họ tên; cán bộ đối chiếu với thẻ.</p>
       <div class="hang">
         <div style="flex:2"><label for="f_gplx">Số GPLX</label><input id="f_gplx" inputmode="numeric"></div>
         <div><label for="f_hang">Hạng</label><select id="f_hang"><option></option><option>A1</option><option>A</option><option>B1</option><option>B</option><option>C1</option><option>C</option><option>D1</option><option>D2</option><option>D</option><option>BE</option><option>C1E</option><option>CE</option><option>D1E</option><option>D2E</option><option>DE</option><option>A2</option><option>A3</option><option>A4</option><option>B2</option><option>E</option><option>FB2</option><option>FC</option><option>FD</option><option>FE</option></select></div>
@@ -220,6 +221,8 @@ nav button.chon{color:var(--red);border-top-color:var(--red)}
       <div id="xuatBao" class="canh an"></div>
       <div class="nut"><button id="nutTaiOcr">Tải bộ đọc chữ để dùng không cần mạng</button></div>
       <p class="goi-y" id="ocrTrangThai"></p>
+      <div class="nut"><button id="nutKiemTraOcr">Kiểm tra bộ quét QR và đọc chữ</button></div>
+      <pre class="goi-y" id="kiemTraKq" style="white-space:pre-wrap"></pre>
       <div class="nut"><button class="nguy" id="nutXoaCa">Xóa dữ liệu ca (sau khi đã chép xong)</button></div>
       <p class="chu-nho">Bản 0.3 – chạy thử bằng dữ liệu giả trước khi dùng thật.</p>
     </div>
@@ -10370,7 +10373,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.3.1";
+const PHIEN_BAN = "0.4";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10471,44 +10474,95 @@ function dienCccd(d, nguon) {
   hienBao("cccdBao", "Đã lấy thông tin từ " + nguon + ". Kiểm tra lại trước khi lưu.", "ok");
 }
 function hienBao(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); }
-function docQrTuAnh(img) {
+/* Giải mã QR: ưu tiên ZXing (WebAssembly, nhanh, đọc tốt mã dày như QR CCCD); dự phòng jsQR */
+let zx = null, zxLoi = false;
+function napZx() {
+  if (zx || zxLoi) return Promise.resolve(zx);
+  return new Promise(ok => {
+    const t = document.createElement("script"); t.src = "qr/zxing-reader.js";
+    t.onload = async () => {
+      try {
+        ZXingWASM.prepareZXingModule({ overrides: { locateFile: (f, pre) => f.endsWith(".wasm") ? new URL("qr/zxing_reader.wasm", location.href).href : pre + f }, fireImmediately: true });
+        await ZXingWASM.readBarcodes(new ImageData(8, 8), { formats: ["QRCode"] });
+        zx = ZXingWASM;
+      } catch (e) { zxLoi = true; console.warn("ZXing", e); }
+      ok(zx);
+    };
+    t.onerror = () => { zxLoi = true; ok(null); };
+    document.head.append(t);
+  });
+}
+napZx();
+async function giaiMaQr(imgData, kho) {
+  if (zx) {
+    try {
+      const r = await zx.readBarcodes(imgData, { formats: ["QRCode"], tryHarder: !!kho, tryRotate: !!kho, tryInvert: !!kho, tryDownscale: true, maxNumberOfSymbols: 1 });
+      if (r.length && r[0].isValid && r[0].text) return r[0].text;
+    } catch (e) { console.warn(e); }
+    if (!kho) return null;
+  }
+  const r = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: kho ? "attemptBoth" : "dontInvert" });
+  return r && r.data ? r.data : null;
+}
+async function docQrTuAnh(img) {
+  await napZx();
   const cv = $("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
-  for (const max of [1600, 1000, 700]) {
+  for (const max of [2400, 1600, 1000]) {
     const tl = Math.min(1, max / Math.max(img.width, img.height));
     cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    const d = ctx.getImageData(0, 0, cv.width, cv.height);
-    const r = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" });
-    if (r && r.data) return r.data;
+    const t = await giaiMaQr(ctx.getImageData(0, 0, cv.width, cv.height), true);
+    if (t) return t;
   }
   return null;
 }
-let luong = null, dangQuet = false, cheDo = null;
-/* cheDo: { bao, loi, nhan(txt) => true nếu đúng loại mã } */
+let luong = null, dangQuet = false, cheDo = null, dangGiai = false, soKhung = 0;
+/* cheDo: { bao, huongDan, sai, nhan(txt) => true nếu đúng loại mã } */
 async function moCam(cd) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hienBao(cd.bao, "Máy không mở được camera trong trang này. Dùng nút chọn ảnh.", "loi"); return; }
+  napZx();
   try {
-    luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    luong = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
   } catch (e) { hienBao(cd.bao, "Không mở được camera: " + e.message + ". Kiểm tra quyền camera của Safari.", "loi"); return; }
-  cheDo = cd;
+  try { const tr = luong.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes("continuous")) await tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
+  cheDo = cd; soKhung = 0;
   const v = $("video"); v.srcObject = luong; await v.play();
-  $("camera").classList.remove("an"); $("camBao").textContent = cd.huongDan; dangQuet = true; quetKhung();
+  $("camera").classList.remove("an"); $("camBao").textContent = cd.huongDan + ". Giữ cách 10–20 cm, đủ sáng."; dangQuet = true; quetKhung();
 }
-function quetKhung() {
+/* vùng video tương ứng khung vàng trên màn hình (video hiển thị kiểu phủ kín) */
+function vungKhung(v) {
+  const k = document.querySelector("#camera .khung").getBoundingClientRect(), r = v.getBoundingClientRect();
+  const s = Math.max(r.width / v.videoWidth, r.height / v.videoHeight), ox = (r.width - v.videoWidth * s) / 2, oy = (r.height - v.videoHeight * s) / 2;
+  const cx = (k.left + k.width / 2 - r.left - ox) / s, cy = (k.top + k.height / 2 - r.top - oy) / s, c = Math.min(k.width / s * 1.35, v.videoWidth, v.videoHeight);
+  return { x: Math.max(0, Math.min(v.videoWidth - c, cx - c / 2)), y: Math.max(0, Math.min(v.videoHeight - c, cy - c / 2)), c };
+}
+async function quetKhung() {
   if (!dangQuet) return;
   const v = $("video");
-  if (v.readyState >= 2) {
-    const cv = $("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
-    const s = Math.min(v.videoWidth, v.videoHeight) * 0.8, x = (v.videoWidth - s) / 2, y = (v.videoHeight - s) / 2;
-    cv.width = cv.height = 640; ctx.drawImage(v, x, y, s, s, 0, 0, 640, 640);
-    const d = ctx.getImageData(0, 0, 640, 640), r = jsQR(d.data, 640, 640, { inversionAttempts: "dontInvert" });
-    if (r && r.data) {
-      const cd = cheDo;
-      if (cd.nhan(r.data, "camera")) { dongCam(); if (navigator.vibrate) navigator.vibrate(80); return; }
-      $("camBao").textContent = cd.sai;
-    }
+  if (v.readyState >= 2 && v.videoWidth && !dangGiai) {
+    dangGiai = true;
+    try {
+      const cv = $("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+      let d;
+      const caKhung = soKhung++ % 3 === 2;
+      if (caKhung) { /* thỉnh thoảng quét cả khung hình (độ phân giải gốc), phòng khi mã nằm lệch khung */
+        const tl = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); cv.width = Math.round(v.videoWidth * tl); cv.height = Math.round(v.videoHeight * tl);
+        ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      } else {
+        const g = vungKhung(v), n = Math.round(Math.min(g.c, 1000)); cv.width = cv.height = n;
+        ctx.drawImage(v, g.x, g.y, g.c, g.c, 0, 0, n, n);
+      }
+      d = ctx.getImageData(0, 0, cv.width, cv.height);
+      const t = await giaiMaQr(d, caKhung);
+      if (t && dangQuet) {
+        const cd = cheDo;
+        if (cd.nhan(t, "camera")) { dongCam(); if (navigator.vibrate) navigator.vibrate(80); dangGiai = false; return; }
+        $("camBao").textContent = cd.sai;
+      }
+    } catch (e) { console.warn(e); }
+    dangGiai = false;
   }
-  setTimeout(() => requestAnimationFrame(quetKhung), 120);
+  requestAnimationFrame(quetKhung);
 }
 function dongCam() { dangQuet = false; if (luong) luong.getTracks().forEach(t => t.stop()); luong = null; $("camera").classList.add("an"); }
 const CD_CCCD = { bao: "cccdBao", huongDan: "Đưa mã QR trên CCCD vào khung", sai: "Đọc được mã QR nhưng không phải QR CCCD.", nhan: (t, n) => { const k = tachCccd(t); if (k) dienCccd(k, n === "camera" ? "QR CCCD" : "ảnh QR CCCD"); return !!k; } };
@@ -10518,7 +10572,8 @@ $("nutDongCam").onclick = quayLaiCam; $("nutQuayLaiCam").onclick = quayLaiCam;
 $("nutAnhCccd").onclick = () => $("fileCccd").click();
 $("fileCccd").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  const img = await taiAnh(f), txt = docQrTuAnh(img);
+  hienBao("cccdBao", "Đang tìm mã QR trong ảnh...", "");
+  const img = await taiAnh(f), txt = await docQrTuAnh(img);
   if (!(txt && CD_CCCD.nhan(txt, "anh"))) hienBao("cccdBao", txt ? "Mã QR trong ảnh không phải QR CCCD." : "Không đọc được mã QR trong ảnh. Chụp gần, rõ, đủ sáng.", "loi");
 };
 
@@ -10548,7 +10603,8 @@ $("fileGplx").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   const img = await taiAnh(f);
   anhGplx = nenAnh(img);
-  const txt = docQrTuAnh(img);
+  hienBao("gplxBao", "Đang tìm mã QR trong ảnh...", "");
+  const txt = await docQrTuAnh(img);
   if (!(txt && nhanGplx(txt, "anh"))) { anhGplxGoc = img; await docGplxTuAnh(); }
 };
 $("f_gplx").addEventListener("input", () => { if (gplxCach === "QR") gplxCach = "QR, đã sửa tay"; else if (gplxCach === "Đọc ảnh") gplxCach = "Đọc ảnh, đã sửa tay"; });
@@ -10572,7 +10628,7 @@ $("nutGia").onclick = () => {
 
 /* ===================== 4b. ĐỌC CHỮ TRÊN ẢNH (Tesseract.js, chạy trong máy) ===================== */
 let ocrWorker = null, ocrDung = false; /* ocrDung: lượt này có dùng kết quả đọc ảnh */
-const OCR_TEP = ["ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/tesseract-core-lstm.wasm.js", "ocr/lang/vie.traineddata.gz", "ocr/lang/eng.traineddata.gz"];
+const OCR_TEP = ["qr/zxing-reader.js", "qr/zxing_reader.wasm", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/tesseract-core-lstm.wasm.js", "ocr/lang/vie.traineddata.gz", "ocr/lang/eng.traineddata.gz"];
 function napScript(src) { return new Promise((ok, no) => { if (window.Tesseract) return ok(); const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => no(new Error("Không tải được " + src)); document.head.append(t); }); }
 async function layOcr(bao) {
   if (ocrWorker) return ocrWorker;
@@ -10584,11 +10640,20 @@ async function layOcr(bao) {
   });
   return ocrWorker;
 }
-function anhXam(img, rong) {
-  const cv = document.createElement("canvas"), tl = Math.min(2.5, rong / img.width);
+/* xử lý ảnh trước khi đọc: đưa bề ngang về ~rong px, xám, giãn tương phản; nhiPhan: đổi thành đen trắng (ngưỡng Otsu) */
+function xuLyAnh(img, rong, nhiPhan) {
+  const cv = document.createElement("canvas"), tl = Math.min(3, rong / img.width);
   cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
-  const c = cv.getContext("2d"); c.filter = "grayscale(1) contrast(1.35)"; c.drawImage(img, 0, 0, cv.width, cv.height);
-  return cv;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, 0, 0, cv.width, cv.height);
+  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, n = p.length / 4, hist = new Array(256).fill(0), xam = new Uint8ClampedArray(n);
+  let mn = 255, mx = 0;
+  for (let i = 0; i < n; i++) { const g = (p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114) | 0; xam[i] = g; if (g < mn) mn = g; if (g > mx) mx = g; }
+  const k = mx > mn ? 255 / (mx - mn) : 1;
+  for (let i = 0; i < n; i++) { const g = ((xam[i] - mn) * k) | 0; xam[i] = g; hist[g]++; }
+  let nguong = 128;
+  if (nhiPhan) { let tong = 0; for (let i = 0; i < 256; i++) tong += i * hist[i]; let sB = 0, wB = 0, best = -1; for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (tong - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; nguong = i; } } }
+  for (let i = 0; i < n; i++) { const g = nhiPhan ? (xam[i] > nguong ? 255 : 0) : xam[i]; p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = g; p[i * 4 + 3] = 255; }
+  c.putImageData(d, 0, 0); return cv;
 }
 /* nút "Quay lại" khi đang đọc ảnh: dừng bộ đọc chữ, chuyển sang nhập tay */
 let huyDoc = false;
@@ -10600,14 +10665,14 @@ function hienDangDoc(bao, t) {
   b.onclick = async () => { huyDoc = true; const w = ocrWorker; ocrWorker = null; if (w) try { await w.terminate(); } catch (x) {} hienBao(bao, "Đã dừng đọc ảnh. Nhập tay các ô bên dưới.", ""); };
   d.append(sp, b); e.append(d);
 }
-async function docChu(img, bao, psm) {
+async function docChu(img, bao, psm, kieu) {
   if (huyDoc) throw new Error("HUY");
   if (bao) hienDangDoc(bao, ocrWorker ? "Đang đọc chữ trên ảnh..." : "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...");
   const w = await layOcr(null);
   if (huyDoc) throw new Error("HUY");
-  if (bao) hienDangDoc(bao, "Đang đọc chữ trên ảnh...");
+  if (bao) hienDangDoc(bao, "Đang đọc chữ trên ảnh" + (kieu ? " (cách " + kieu + ")" : "") + "...");
   await w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: "1" });
-  const r = await w.recognize(anhXam(img, 1600));
+  const r = await w.recognize(xuLyAnh(img, 1800, kieu === 2));
   if (huyDoc) throw new Error("HUY");
   return r.data.text || "";
 }
@@ -10616,7 +10681,14 @@ const boDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/�
 function tachGplxChu(txt) {
   const dong = txt.split(/\n+/).map(x => x.trim()).filter(Boolean), kd = dong.map(x => boDau(x).toUpperCase());
   const tatCa = txt.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
-  const so = ((tatCa.match(/(?<!\d)\d{12}(?!\d)/) || [])[0]) || "";
+  let so = ((tatCa.match(/(?<!\d)\d{12}(?!\d)/) || [])[0]) || "";
+  if (!so) { /* dòng có chữ Số/No: gom chữ số, sửa chữ dễ nhầm */
+    for (let i = 0; i < kd.length && !so; i++) if (/(^|\W)(SO|NO)(\W|$)/.test(kd[i])) {
+      const sau = kd[i].replace(/^.*?(^|\W)(SO|NO)(\W|$)/, "").replace(/O/g, "0").replace(/[IL|]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2").replace(/[^0-9]/g, "");
+      if (sau.length >= 10) so = sau.slice(0, 12);
+    }
+  }
+  if (!so) { const m = tatCa.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)\d{12}(?!\d)/); if (m) so = m[0]; }
   let hang = "", ten = "";
   for (let i = 0; i < kd.length; i++) {
     if (!hang && /(HANG|CLASS)/.test(kd[i])) { const sau = kd[i].replace(/.*(HANG|CLASS)\W*/, ""); hang = HANG_GPLX.find(h => new RegExp("(^|[^A-Z0-9])" + h + "([^A-Z0-9]|$)").test(sau)) || ""; }
@@ -10655,17 +10727,40 @@ async function docGplxTuAnh() {
   if (!anhGplxGoc) return;
   huyDoc = false;
   try {
-    const kq = tachGplxChu(await docChu(anhGplxGoc, "gplxBao", 3));
+    let kq = { so: "", hang: "", ten: "" }, tho = "";
+    for (const [psm, kieu] of [[3, 1], [6, 2], [11, 2], [4, 1]]) { /* thử nhiều cách, dừng khi đã có số và hạng */
+      const t = await docChu(anhGplxGoc, "gplxBao", psm, kieu); tho += t + "\n";
+      const k = tachGplxChu(t); kq = { so: kq.so || k.so, hang: kq.hang || k.hang, ten: kq.ten || k.ten };
+      if (kq.so && kq.hang) break;
+    }
+    $("chuDocDuoc").textContent = tho.trim() || "(không đọc được chữ nào)"; $("khoiChuDoc").classList.remove("an");
     const tim = [];
     if (kq.so) { $("f_gplx").value = kq.so; tim.push("số " + kq.so); }
     if (kq.hang) { $("f_hang").value = kq.hang; tim.push("hạng " + kq.hang); }
     if (kq.ten && !$("f_ten").value) { $("f_ten").value = kq.ten; tim.push("họ tên"); }
     gplxCach = "Đọc ảnh"; ocrDung = true; capNhatXacNhan();
-    hienBao("gplxBao", tim.length ? "Đọc được " + tim.join(", ") + " từ ảnh. Đối chiếu với thẻ, sửa nếu sai." : "Không đọc được chữ trên ảnh. Chụp thẳng, rõ, đủ sáng, hoặc nhập tay.", tim.length ? "ok" : "loi");
+    hienBao("gplxBao", tim.length ? "Đọc được " + tim.join(", ") + " từ ảnh. Đối chiếu với thẻ, sửa nếu sai." : "Chưa tìm được số GPLX. Xem \"Chữ đọc được\" bên dưới để chép tay, hoặc chụp lại: chụp thẳng, sát thẻ, không lóa.", tim.length ? "ok" : "loi");
   } catch (e) { if (e.message !== "HUY") hienBao("gplxBao", "Lỗi đọc chữ: " + e.message + ". Nhập tay số GPLX và hạng.", "loi"); }
   $("hangDocGplx").classList.remove("an");
 }
 $("nutDocGplx").onclick = docGplxTuAnh;
+$("nutKiemTraOcr").onclick = async () => {
+  const e = $("kiemTraKq"), ghi = t => { e.textContent += t + "\n"; };
+  e.textContent = "";
+  ghi("Máy: " + navigator.userAgent.replace(/^Mozilla\/5.0 /, ""));
+  let t0 = performance.now(); await napZx(); ghi(zx ? `Bộ quét QR ZXing: sẵn sàng (${Math.round(performance.now() - t0)} ms)` : "Bộ quét QR ZXing: KHÔNG tải được, đang dùng jsQR (chậm hơn)");
+  try {
+    const cv = document.createElement("canvas"); cv.width = 900; cv.height = 300; const c = cv.getContext("2d");
+    c.fillStyle = "#efe6d6"; c.fillRect(0, 0, 900, 300); c.fillStyle = "#000"; c.font = "bold 40px Arial";
+    c.fillText("Số/No: 790123456789", 40, 100); c.font = "34px Arial"; c.fillText("Hạng/Class: A1", 40, 200);
+    const img = new Image(); img.src = cv.toDataURL(); await img.decode();
+    t0 = performance.now(); ghi("Đang khởi động bộ đọc chữ...");
+    await layOcr(null); ghi(`Bộ đọc chữ: sẵn sàng (${Math.round(performance.now() - t0)} ms)`);
+    t0 = performance.now(); huyDoc = false; const k = tachGplxChu(await docChu(img, null, 6, 1));
+    ghi(`Đọc ảnh mẫu: số ${k.so || "(không ra)"}, hạng ${k.hang || "(không ra)"} – ${Math.round(performance.now() - t0)} ms`);
+    ghi(k.so === "790123456789" ? "KẾT QUẢ: bộ đọc chữ hoạt động bình thường." : "KẾT QUẢ: bộ đọc chữ chạy nhưng đọc sai ảnh mẫu.");
+  } catch (x) { ghi("LỖI bộ đọc chữ: " + x.message); }
+};
 $("nutTaiOcr").onclick = async () => {
   const e = $("ocrTrangThai"); let n = 0;
   try { for (const f of OCR_TEP) { e.textContent = `Đang tải ${++n}/${OCR_TEP.length}: ${f.split("/").pop()}`; const r = await fetch(f, { cache: "reload" }); if (!r.ok) throw new Error(f); await r.arrayBuffer(); }
@@ -10731,6 +10826,7 @@ $("nutLuu").onclick = async () => {
 };
 function lamMoi() {
   TRUONG.forEach(k => $("f_" + k).value = ""); $("f_ketqua").value = "Không vi phạm"; $("f_tracuu").value = "Chưa tra cứu"; traCuuLuc = ""; $("khoiVp").classList.add("an");
+  $("khoiChuDoc").classList.add("an"); $("chuDocDuoc").textContent = "";
   anhBien = null; anhGplx = null; anhGplxGoc = null; gplxCach = ""; ocrDung = false; $("f_xacnhan").checked = false; capNhatXacNhan(); $("bienBao").classList.add("an"); $("hangDocGplx").classList.add("an"); $("anhBien").classList.add("an"); $("cccdBao").classList.add("an"); $("gplxBao").classList.add("an"); dangSua = null; $("nutLuu").textContent = "Lưu lượt kiểm soát";
 }
 $("nutXoaForm").onclick = () => { lamMoi(); $("luuBao").classList.add("an"); };
