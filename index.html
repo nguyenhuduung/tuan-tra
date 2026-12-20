@@ -10375,7 +10375,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.4.1";
+const PHIEN_BAN = "0.4.2";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mã PIN) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10643,13 +10643,14 @@ async function layOcr(bao) {
   return ocrWorker;
 }
 /* xử lý ảnh trước khi đọc: đưa bề ngang về ~rong px, xám, giãn tương phản; nhiPhan: đổi thành đen trắng (ngưỡng Otsu) */
-function xuLyAnh(img, rong, nhiPhan) {
-  const cv = document.createElement("canvas"), tl = Math.min(3, rong / img.width);
-  cv.width = Math.round(img.width * tl); cv.height = Math.round(img.height * tl);
-  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, 0, 0, cv.width, cv.height);
+function xuLyAnh(img, rong, nhiPhan, vung) {
+  const v = vung || { x: 0, y: 0, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+  const cv = document.createElement("canvas"), tl = Math.min(3, rong / v.w);
+  cv.width = Math.round(v.w * tl); cv.height = Math.round(v.h * tl);
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, v.x, v.y, v.w, v.h, 0, 0, cv.width, cv.height);
   const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, n = p.length / 4, hist = new Array(256).fill(0), xam = new Uint8ClampedArray(n);
   let mn = 255, mx = 0;
-  for (let i = 0; i < n; i++) { const g = (p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114) | 0; xam[i] = g; if (g < mn) mn = g; if (g > mx) mx = g; }
+  for (let i = 0; i < n; i++) { const g = vung ? p[i * 4 + 1] : (p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114) | 0; /* trên thẻ: dùng kênh xanh lá để chữ đỏ và chữ đen đều tối trên nền vàng */ xam[i] = g; if (g < mn) mn = g; if (g > mx) mx = g; }
   const k = mx > mn ? 255 / (mx - mn) : 1;
   for (let i = 0; i < n; i++) { const g = ((xam[i] - mn) * k) | 0; xam[i] = g; hist[g]++; }
   let nguong = 128;
@@ -10667,16 +10668,77 @@ function hienDangDoc(bao, t) {
   b.onclick = async () => { huyDoc = true; const w = ocrWorker; ocrWorker = null; if (w) try { await w.terminate(); } catch (x) {} hienBao(bao, "Đã dừng đọc ảnh. Nhập tay các ô bên dưới.", ""); };
   d.append(sp, b); e.append(d);
 }
-async function docChu(img, bao, psm, kieu) {
+/* Tìm vùng thẻ GPLX trong ảnh: vùng màu vàng nhạt liền khối lớn nhất (bỏ nền đá, giấy trắng xung quanh) */
+function timThe(img) {
+  const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, tl = 240 / Math.max(W0, H0);
+  const w = Math.max(1, Math.round(W0 * tl)), h = Math.max(1, Math.round(H0 * tl));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h);
+  const p = c.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h), lab = new Int32Array(w * h);
+  for (let i = 0; i < w * h; i++) { const r = p[i * 4], g = p[i * 4 + 1], b = p[i * 4 + 2]; m[i] = r > 140 && g > 110 && r - b > 35 && g - b > 20 ? 1 : 0; }
+  let tot = null, so = 0; const q = new Int32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (!m[i] || lab[i]) continue;
+    so++; let dau = 0, cuoi = 0; q[cuoi++] = i; lab[i] = so; let n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    while (dau < cuoi) {
+      const k = q[dau++], x = k % w, y = (k / w) | 0; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const j of [k - 1, k + 1, k - w, k + w]) if (j >= 0 && j < w * h && m[j] && !lab[j] && Math.abs((j % w) - x) <= 1) { lab[j] = so; q[cuoi++] = j; }
+    }
+    if (!tot || n > tot.n) tot = { n, x0, y0, x1, y1 };
+  }
+  if (!tot || tot.n < w * h * 0.03) return null;
+  const bw = tot.x1 - tot.x0 + 1, bh = tot.y1 - tot.y0 + 1, tile = bw / bh;
+  if (tile < 1.1 || tile > 2.4) return null;
+  const le = 0.03 * Math.max(bw, bh);
+  const x = Math.max(0, (tot.x0 - le) / tl), y = Math.max(0, (tot.y0 - le) / tl);
+  return { x, y, w: Math.min(W0 - x, (bw + 2 * le) / tl), h: Math.min(H0 - y, (bh + 2 * le) / tl) };
+}
+async function docChu(img, bao, psm, kieu, vung) {
   if (huyDoc) throw new Error("HUY");
   if (bao) hienDangDoc(bao, ocrWorker ? "Đang đọc chữ trên ảnh..." : "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...");
   const w = await layOcr(null);
   if (huyDoc) throw new Error("HUY");
   if (bao) hienDangDoc(bao, "Đang đọc chữ trên ảnh" + (kieu ? " (cách " + kieu + ")" : "") + "...");
   await w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: "1" });
-  const r = await w.recognize(xuLyAnh(img, 1800, kieu === 2));
+  const r = await w.recognize(xuLyAnh(img, vung ? 2000 : 1800, kieu === 2, vung));
   if (huyDoc) throw new Error("HUY");
   return r.data.text || "";
+}
+/* Số GPLX mẫu cũ: tìm dòng có chữ "Số/No" trong kết quả đọc vùng thẻ, cắt riêng phần sau chữ "No:" rồi đọc lại chỉ nhận chữ số (nhiều tỉ lệ, lấy kết quả tin cậy nhất có đủ 12 số) */
+async function docSoTheoDong(img, vung, bao) {
+  if (huyDoc) throw new Error("HUY");
+  if (bao) hienDangDoc(bao, ocrWorker ? "Đang đọc chữ trên ảnh..." : "Đang khởi động bộ đọc chữ (lần đầu mất khoảng 10–30 giây)...");
+  const w = await layOcr(null);
+  if (huyDoc) throw new Error("HUY");
+  if (bao) hienDangDoc(bao, "Đang tìm dòng số GPLX...");
+  const cv = xuLyAnh(img, 2000, false, vung);
+  await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1", tessedit_char_whitelist: "" });
+  const r = await w.recognize(cv, {}, { text: true, blocks: true });
+  const text = r.data.text || "";
+  let dong = null, tu = null;
+  for (const b of r.data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) {
+    if (dong) break;
+    const ws = ln.words || [];
+    for (let i = 0; i < ws.length; i++) { const t = boDau(ws[i].text || "").toUpperCase(); if (/(^|\/)(N[O0]|S[O0])[:.]?$/.test(t) || /^N[O0][:.]/.test(t)) { dong = ln; tu = ws[i]; if (/N[O0]/.test(t)) break; } }
+  }
+  if (!dong) return { so: "", text };
+  const cao = dong.bbox.y1 - dong.bbox.y0, le = Math.round(cao * 0.35);
+  const x0 = Math.max(0, tu.bbox.x1 + 2), y0 = Math.max(0, dong.bbox.y0 - le);
+  const ww = Math.min(cv.width, dong.bbox.x1 + le) - x0, hh = Math.min(cv.height, dong.bbox.y1 + le) - y0;
+  if (ww < 20 || hh < 8) return { so: "", text };
+  let tot = null;
+  await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789" });
+  try {
+    for (const tl of [1.5, 2, 1, 3]) {
+      if (huyDoc) throw new Error("HUY");
+      const c2 = document.createElement("canvas"); c2.width = Math.round(ww * tl); c2.height = Math.round(hh * tl);
+      const g = c2.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(cv, x0, y0, ww, hh, 0, 0, c2.width, c2.height);
+      const k = await w.recognize(c2), so = (k.data.text || "").replace(/\D/g, "");
+      if (so.length === 12 && (!tot || k.data.confidence > tot.cf)) tot = { so, cf: k.data.confidence };
+      if (tot && tot.cf >= 80) break;
+    }
+  } finally { await w.setParameters({ tessedit_char_whitelist: "" }); }
+  return { so: tot ? tot.so : "", text };
 }
 const boDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
 /* GPLX mẫu cũ (thẻ PET): "Số/No: 12 chữ số", "Họ tên/Full name: ...", "Hạng/Class: A1" */
@@ -10737,8 +10799,14 @@ async function docGplxTuAnh() {
   huyDoc = false;
   try {
     let kq = { so: "", hang: "", ten: "" }, tho = "";
-    for (const [psm, kieu] of [[3, 1], [6, 2], [11, 2], [4, 1]]) { /* thử nhiều cách, dừng khi đã có số và hạng */
-      const t = await docChu(anhGplxGoc, "gplxBao", psm, kieu); tho += t + "\n";
+    const the = timThe(anhGplxGoc);
+    if (the) { /* ưu tiên đọc riêng dòng "Số/No" trên vùng thẻ */
+      const d = await docSoTheoDong(anhGplxGoc, the, "gplxBao"); tho += d.text + "\n";
+      const k = tachGplxChu(d.text); kq = { so: d.so || k.so, hang: k.hang, ten: k.ten };
+    }
+    const cach = the ? [[3, 1, the], [6, 1, the], [6, 2, the], [3, 1, null], [11, 2, null]] : [[3, 1, null], [6, 2, null], [11, 2, null], [4, 1, null]];
+    for (const [psm, kieu, vung] of (kq.so && kq.hang ? [] : cach)) { /* cắt vùng thẻ trước, thử nhiều cách, dừng khi đã có số và hạng */
+      const t = await docChu(anhGplxGoc, "gplxBao", psm, kieu, vung); tho += t + "\n";
       const k = tachGplxChu(t); kq = { so: kq.so || k.so, hang: kq.hang || k.hang, ten: kq.ten || k.ten };
       if (kq.so && kq.hang) break;
     }
