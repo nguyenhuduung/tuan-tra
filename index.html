@@ -10511,7 +10511,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.11.0";
+const PHIEN_BAN = "0.11.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10655,7 +10655,7 @@ $("nutKhoaNgay").onclick = async () => { await guiNhapNgay(); await datGhiNho(fa
    Danh sách thu hồi: { loai:"thuhoi", ngay, s:[số sê-ri], tk:[mã tài khoản] }, file thu-hoi.txt cùng thư mục app.
    Hạn chế: không có máy chủ nên người dùng chỉnh lùi đồng hồ máy có thể kéo dài key (app chặn khi thấy đồng hồ lùi quá 1 ngày);
    thu hồi chỉ có hiệu lực khi máy có mạng tải được thu-hoi.txt hoặc nạp tay. */
-const KHOA_CONG_KHAI = ""; /* khóa công khai của quản trị (SPKI, base64). Để trống: chưa bật quản lý key, app dùng đủ chức năng */
+const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdTIfY22bbdNqQG1jz6F4xhvigBh7BE+1RhzcnysEfG9KBeV81VyIHSvUkYmBr1GDvwHpU7IPVmsW8RG4GUhtMw=="; /* khóa công khai của quản trị (SPKI, base64). Để trống: chưa bật quản lý key, app dùng đủ chức năng */
 const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
 let quyen = { n: true, s: true, x: true }, maThietBi = "";
 const b64uGiai = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
