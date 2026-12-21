@@ -98,6 +98,7 @@ code{font:13px ui-monospace,Menlo,monospace}
 
 <div class="the">
   <h2>4. Danh sách tài khoản</h2>
+  <div class="nut"><button id="nutTaiLai">Tải lại danh sách từ GitHub</button></div>
   <div class="hang"><div><label for="ghSo">Số ngày khi bấm Gia hạn</label><input id="ghSo" type="number" min="1" max="3650" value="30"></div><div></div></div>
   <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Tài khoản</th><th>Hạn truy cập</th><th></th></tr></thead><tbody id="dsTk"></tbody></table></div>
   <div id="dsBao" class="canh an"></div>
@@ -132,7 +133,12 @@ function tai(ten, noiDung, kieu) { const a = document.createElement("a"); a.href
 async function chep(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } }
 
 /* ===== 1. Khóa ký ===== */
-let khoaRieng = null, khoaMkQt = null;
+let khoaRieng = null, khoaMkQt = null, khoaQt = null;
+/* khóa mã hóa phần danh sách quản trị trong tai-khoan.txt: sinh từ khóa riêng, chỉ máy có khóa riêng mới đọc được */
+async function sinhKhoaQt(pkcs8) {
+  const h = await crypto.subtle.digest("SHA-256", new Uint8Array([...te.encode("tuantra-qt|"), ...new Uint8Array(pkcs8)]));
+  return crypto.subtle.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
 const layKhoaLuu = () => { try { return JSON.parse(localStorage.getItem("qt_khoa") || "null"); } catch (e) { return null; } };
 async function khoaTuMk(mk, muoi) {
   const k = await crypto.subtle.importKey("raw", te.encode(mk), "PBKDF2", false, ["deriveKey"]);
@@ -159,7 +165,7 @@ $("nutTaoKhoa").onclick = async () => {
   const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaMkQt, pkcs8);
   const goi = { loai: "khoa-quan-tri-tuantra", v: 1, tao: new Date().toISOString(), pub, muoi: b64(muoi), iv: b64(iv), c: b64(c) };
   localStorage.setItem("qt_khoa", JSON.stringify(goi)); localStorage.removeItem("qt_gh");
-  khoaRieng = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  khoaRieng = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); khoaQt = await sinhKhoaQt(pkcs8);
   $("mkTao").value = $("mkTao2").value = "";
   tai("khoa-quan-tri-tuantra.json", JSON.stringify(goi, null, 1), "application/json");
   veKhoa(); bao("khoaBao", "Đã tạo khóa mới và tải file sao lưu. Khóa công khai: " + pub, "ok");
@@ -175,13 +181,13 @@ $("nutMoKhoa").onclick = async () => {
   try {
     const k = await khoaTuMk($("mkMo").value, b64Giai(g.muoi));
     const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(g.iv) }, k, b64Giai(g.c));
-    khoaRieng = await crypto.subtle.importKey("pkcs8", p, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); khoaMkQt = k;
-    $("mkMo").value = ""; veKhoa(); $("khoaBao").classList.add("an"); veToken();
+    khoaRieng = await crypto.subtle.importKey("pkcs8", p, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); khoaMkQt = k; khoaQt = await sinhKhoaQt(p);
+    $("mkMo").value = ""; veKhoa(); $("khoaBao").classList.add("an"); veToken(); napTuGithub();
   } catch (x) { bao("khoaBao", "Sai mật khẩu quản trị.", "loi"); }
 };
 $("mkMo").addEventListener("keydown", e => { if (e.key === "Enter") $("nutMoKhoa").click(); });
 $("nutSaoLuuKhoa").onclick = () => { const g = layKhoaLuu(); if (g) tai("khoa-quan-tri-tuantra.json", JSON.stringify(g, null, 1), "application/json"); };
-$("nutBoKhoa").onclick = () => { if (!confirm("Gỡ khóa quản trị khỏi trình duyệt máy này? Chỉ gỡ khi đã có file sao lưu khóa.")) return; localStorage.removeItem("qt_khoa"); localStorage.removeItem("qt_gh"); khoaRieng = khoaMkQt = null; veKhoa(); };
+$("nutBoKhoa").onclick = () => { if (!confirm("Gỡ khóa quản trị khỏi trình duyệt máy này? Chỉ gỡ khi đã có file sao lưu khóa.")) return; localStorage.removeItem("qt_khoa"); localStorage.removeItem("qt_gh"); khoaRieng = khoaMkQt = khoaQt = null; veKhoa(); };
 async function ky(obj) {
   if (!khoaRieng) throw new Error("chưa mở khóa quản trị (mục 1)");
   const nd = b64u(te.encode(JSON.stringify(obj)));
@@ -204,7 +210,37 @@ $("nutLuuToken").onclick = async () => {
   localStorage.setItem("qt_gh", JSON.stringify({ iv: b64(iv), c: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaMkQt, te.encode(t))) }));
   $("ghToken").value = ""; veToken(); bao("ghBao", "Đã lưu mã truy cập.", "ok");
 };
-async function chuoiDs() { return ky({ loai: "taikhoan", ngay: new Date().toISOString(), ds: ds.map(t => ({ u: t.u, m: t.m, h: t.h, p: t.p, tu: t.tu, den: t.den, q: t.q, khoa: t.khoa ? 1 : 0 })) }); }
+async function chuoiDs() {
+  const ngay = new Date().toISOString(), iv = crypto.getRandomValues(new Uint8Array(12));
+  const qt = khoaQt ? { iv: b64(iv), c: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, khoaQt, te.encode(JSON.stringify(ds)))) } : undefined;
+  localStorage.setItem("qt_tk_ngay", ngay);
+  return ky({ loai: "taikhoan", ngay, ds: ds.map(t => ({ u: t.u, m: t.m, h: t.h, p: t.p, tu: t.tu, den: t.den, q: t.q, khoa: t.khoa ? 1 : 0 })), qt });
+}
+/* tải danh sách đang đăng trên GitHub, hiện đủ tài khoản kể cả khi mở trang trên máy khác */
+async function napTuGithub() {
+  try {
+    const token = await layToken(), h = { Accept: "application/vnd.github.raw" }; if (token) h.Authorization = "Bearer " + token;
+    const r = await fetch(`https://api.github.com/repos/${KHO_GH}/contents/tai-khoan.txt?ref=${NHANH_GH}&t=${Date.now()}`, { headers: h, cache: "no-store" });
+    if (r.status === 404) return bao("dsBao", "Trên GitHub chưa có danh sách tài khoản.", "");
+    if (!r.ok) throw new Error("GitHub trả lỗi " + r.status);
+    const m = /^TT1\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec((await r.text()).trim()); if (!m) throw new Error("file không đúng dạng");
+    const p = JSON.parse(td.decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/") + "===".slice((m[1].length + 3) % 4)), c => c.charCodeAt(0))));
+    let goc = null;
+    if (p.qt && khoaQt) { try { goc = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(p.qt.iv) }, khoaQt, b64Giai(p.qt.c)))); } catch (e) { goc = null; } }
+    const moc = localStorage.getItem("qt_tk_ngay"), moiHon = !moc || p.ngay >= moc;
+    if (goc && moiHon) ds = goc;
+    /* bổ sung tài khoản có trên GitHub mà máy này chưa có; cập nhật hạn, quyền, trạng thái theo bản trên GitHub nếu bản đó mới hơn */
+    let them = 0;
+    for (const x of p.ds) {
+      const t = ds.find(y => y.u === x.u);
+      if (!t) { ds.push({ dn: "", ten: "", dv: "", u: x.u, m: x.m, h: x.h, p: x.p, tu: x.tu, den: x.den, q: x.q, khoa: x.khoa, tao: "" }); them++; }
+      else if (moiHon) Object.assign(t, { m: x.m, h: x.h, p: x.p, tu: x.tu, den: x.den, q: x.q, khoa: x.khoa });
+    }
+    if (moiHon) ds = ds.filter(t => p.ds.some(x => x.u === t.u));
+    localStorage.setItem("qt_tk_ngay", p.ngay); luu(); veDs();
+    bao("dsBao", `Đã tải danh sách trên GitHub (đăng lúc ${new Date(p.ngay).toLocaleString("vi-VN")}): ${p.ds.length} tài khoản.` + (ds.some(t => !t.dn) ? " Tài khoản chưa rõ tên: bấm Điền tên để nhập tên đăng nhập, họ tên." : ""), "ok");
+  } catch (x) { bao("dsBao", "Chưa tải được danh sách trên GitHub: " + x.message + ".", "loi"); }
+}
 async function dang(viec) {
   const s = await chuoiDs(), token = await layToken();
   if (!token) { bao("ghBao", viec + " Chưa có mã truy cập GitHub nên chưa đăng: lưu mã ở mục 2 rồi bấm Đăng lại danh sách.", "loi"); return false; }
@@ -266,7 +302,7 @@ function veDs() {
   ds.forEach(t => {
     const tr = document.createElement("tr"), con = Math.round((new Date(t.den + "T00:00") - new Date(hn + "T00:00")) / 864e5) + 1;
     const c1 = document.createElement("td"), b1 = document.createElement("b"), s1 = document.createElement("div"); s1.className = "ls";
-    b1.textContent = t.dn; s1.textContent = [t.ten, t.dv, "quyền: " + ([...t.q].map(x => QUYEN_TEN[x]).join(", ") || "chỉ xem, xuất")].filter(Boolean).join(" · "); c1.append(b1, s1);
+    b1.textContent = t.dn || "(chưa rõ tên đăng nhập)"; s1.textContent = [t.ten, t.dv, "quyền: " + ([...t.q].map(x => QUYEN_TEN[x]).join(", ") || "chỉ xem, xuất")].filter(Boolean).join(" · "); c1.append(b1, s1);
     const c2 = document.createElement("td"), sp = document.createElement("span");
     if (t.khoa) { sp.className = "tt-loi"; sp.textContent = "Đã khóa"; }
     else if (hn > t.den) { sp.className = "tt-loi"; sp.textContent = "Hết hạn " + ngayVn(t.den); }
@@ -275,12 +311,19 @@ function veDs() {
     c2.append(sp);
     const c3 = document.createElement("td"), n = document.createElement("div"); n.className = "nut"; n.style.marginTop = "0";
     const nut = (ten, lop, fn) => { const x = document.createElement("button"); x.className = "nho " + lop; x.textContent = ten; x.onclick = async () => { if (!khoaRieng) return bao("dsBao", "Mở khóa quản trị (mục 1) trước.", "loi"); try { await fn(); } catch (e) { bao("dsBao", e.message, "loi"); } }; n.append(x); };
+    if (!t.dn) nut("Điền tên", "chinh", async () => {
+      const dn = (prompt("Tên đăng nhập của tài khoản này:") || "").trim(); if (!dn) return;
+      if (await bamTen(dn) !== t.u) return bao("dsBao", "Tên đăng nhập " + dn + " không đúng với tài khoản này.", "loi");
+      t.dn = dn; t.ten = (prompt("Họ tên, cấp bậc:", t.ten || "") || "").trim(); t.dv = (prompt("Tổ, đơn vị:", t.dv || "") || "").trim();
+      luu(); veDs(); bao("dsBao", "Đã điền tên cho " + dn + ". Họ tên hiện trong app sau lần đặt lại mật khẩu tiếp theo.", "ok"); await dang("Đã cập nhật " + dn + ".");
+    });
     nut("Gia hạn", "chinh", async () => {
       const so = Math.max(1, Math.min(3650, parseInt($("ghSo").value, 10) || 30));
       if (hn > t.den) { t.tu = hn; t.den = congNgay(hn, so - 1); } else t.den = congNgay(t.den, so);
       luu(); veDs(); bao("dsBao", `Đã gia hạn ${t.dn} đến hết ${ngayVn(t.den)}.`, "ok"); await dang(`Đã gia hạn ${t.dn} đến hết ${ngayVn(t.den)}.`);
     });
     nut("Đặt lại mật khẩu", "", async () => {
+      if (!t.dn) return bao("dsBao", "Bấm Điền tên trước khi đặt lại mật khẩu.", "loi");
       if (!confirm("Đặt lại mật khẩu cho " + t.dn + "? Máy đang đăng nhập tài khoản này sẽ bị đăng xuất khi nhận danh sách mới.")) return;
       const mk = mkNgauNhien(); await datMk(t, mk); luu(); veDs(); hienMk("dsBao", t, mk, "Đã đặt lại mật khẩu cho " + t.dn + ".");
       await dang("Đã đặt lại mật khẩu " + t.dn + ".");
@@ -308,7 +351,8 @@ $("fileDs").onchange = async e => {
   } catch (x) { bao("slBao", "Không nạp được: " + x.message, "loi"); }
 };
 $("tkTu").value = homNay(); $("tkMk").value = mkNgauNhien();
-veKhoa(); veDs();
+$("nutTaiLai").onclick = () => napTuGithub();
+veKhoa(); veDs(); napTuGithub();
 </script>
 </body>
 </html>
