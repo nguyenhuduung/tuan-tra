@@ -413,7 +413,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.17.0";
+const PHIEN_BAN = "0.17.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -2010,7 +2010,7 @@ function tachMatSau(txt) {
   if (iCt >= 0) { const ph = [dong[iCt].replace(/^.*(residence|c[uư]\s*tr[uú])\s*[:.\/]*\s*/i, "")]; for (let j = iCt + 1; j < Math.min(dong.length, iCt + 3); j++) { if (/NOI DANG KY|PLACE OF BIRTH|NGAY|DATE|<</.test(kd[j])) break; ph.push(dong[j]); } kq.diachi = suaDiaChi(ph.join(", ").replace(/[^A-Za-zÀ-ỹ0-9,.\/\- ]/g, " ").replace(/\s+/g, " ").replace(/(\s*,\s*)+/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "")); }
   return kq;
 }
-const laMatSau = t => { const k = boDau(t || "").toUpperCase(); return /IDVNM|<<<|DAC DIEM NHAN DANG|PERSONAL IDENTIFICATION|NGON TRO|FINGERPRINT|CUC TRUONG|NOI DANG KY KHAI SINH|PLACE OF BIRTH/.test(k); };
+const laMatSau = t => { const k = boDau(t || "").toUpperCase(); return /IDVNM|<<<|DAC DIEM NHAN DANG|PERSONAL IDENTIFICATION(?! ?NUMBER)|NGON TRO|FINGERPRINT|CUC TRUONG|NOI DANG KY KHAI SINH|PLACE OF BIRTH/.test(k); };
 /* đọc riêng vùng MRZ (cuối thẻ) chỉ nhận chữ in hoa, chữ số và dấu <; thử nhiều cách, lấy lần có nhiều số kiểm tra đúng nhất */
 async function docMrz(img, bc, bao) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
@@ -2248,7 +2248,8 @@ $("nutLiveCccd").onclick = () => {
     tinhBoSungCccd(); if (tim.length) dauNhom("cccd");
     return hienBao("cccdBao", tim.length ? "Đã tách chữ mặt sau: " + tim.join(", ") + "." + (cccdLech.length ? " Lệch: " + cccdLech.join("; ") + "." : "") + " Đối chiếu các ô nền vàng với thẻ." : "Không tách được thông tin mặt sau.", tim.length && !cccdLech.length ? "ok" : "loi");
   }
-  const k = tachCccdDienTu(t) || tachCccdChu(t);
+  const k = tachCccdDienTu(t) || tachCccdChu(t), g = tachNhanLt(t);
+  for (const x of Object.keys(g)) if (g[x]) k[x] = g[x]; /* chữ Apple sạch: ưu tiên tách theo nhãn, thiếu thì dùng cách tách cũ */
   if (k.ten) { const tn = khoiPhucTen([k.ten]); if (tn.ten) k.ten = tn.ten; k.tenNghi = tn.nghi; }
   if (k.diachi) k.diachi = suaDiaChi(k.diachi);
   if (k.ngaysinh && !ngayHopLe(k.ngaysinh)) k.ngaysinh = "";
@@ -2426,6 +2427,54 @@ $("fileDkx").onchange = async e => {
 };
 DKX_TRUONG.forEach(([k]) => $("f_" + k).addEventListener("input", () => { dkxNguon[k] = "Tay"; ghiNguonDkx(); }));
 CCCD_TRUONG.forEach(([k]) => { const e = $("f_" + k); e.addEventListener("input", () => { cccdNguon[k] = "Tay"; ghiNguonCccd(); }); e.addEventListener("change", () => { cccdNguon[k] = "Tay"; ghiNguonCccd(); }); });
+/* ===== Tách chữ Apple (Live Text, Vision) theo nhãn =====
+   Chữ Apple đọc sạch nhưng thứ tự dòng thay đổi theo mẫu giấy tờ: nhãn và giá trị cùng dòng ("Số / No.: ..."), khác dòng ("Họ, chữ đệm và tên" xuống dòng "NGUYỄN..."),
+   hoặc nhãn xếp cột (nhiều nhãn liền nhau rồi mới đến các giá trị). Cách tách: tìm mọi nhãn trong chữ, giá trị của nhãn là chữ đến nhãn kế tiếp;
+   trường có kiểu (số, ngày, giới tính) tìm đúng kiểu ở giá trị của mình rồi đến các giá trị sau. */
+const NHAN_LT = [
+  ["cmnd", /SO CHUNG MINH NHAN DAN(?: 9 SO)?|SO CMND/],
+  ["cccd", /SO DINH DANH CA NHAN|SO DINH DANH|PERSONAL IDENTIFICATION NUMBER|PERSONAL IDENTIFICATION|SO\s*\/\s*NO\b\.?|\bSO\s*:/],
+  ["ten", /HO,? CHU DEM VA TEN KHAI SINH|HO,? CHU DEM VA TEN|HO VA TEN|HO TEN|FULL NAME/],
+  ["ngaysinh", /NGAY,? THANG,? NAM SINH|NGAY SINH|DATE OF BIRTH/],
+  ["gioitinh", /GIOI TINH|\bSEX\b/],
+  ["quoctich", /QUOC TICH|NATIONALITY/],
+  ["dantoc", /DAN TOC|ETHNICITY/],
+  ["tongiao", /TON GIAO|RELIGION/],
+  ["quequan", /QUE QUAN|PLACE OF ORIGIN/],
+  ["diachi", /NOI THUONG TRU|PLACE OF RESIDENCE|NOI CU TRU/],
+  ["cccdhan", /CO GIA TRI DEN|DATE OF EXPIRY|NGAY HET HAN/],
+  ["ngaycap", /NGAY CAP CAN CUOC(?: CONG DAN)?(?: GAN NHAT)?|NGAY,? THANG,? NAM CAP|NGAY CAP|DATE OF ISSUE/],
+  ["_", /CONG HOA XA HOI CHU NGHIA VIET NAM|DOC LAP - TU DO - HANH PHUC|SOCIALIST REPUBLIC OF VIET ?NAM|INDEPENDENCE - FREEDOM - HAPPINESS|CAN CUOC CONG DAN|CITIZEN IDENTITY CARD|IDENTITY CARD|\bCAN CUOC\b|NOI DANG KY KHAI SINH|PLACE OF BIRTH|NOI SINH|NOI TAM TRU|NOI O HIEN TAI|DAC DIEM NHAN DANG|PERSONAL IDENTIFICATION MARKS|NHOM MAU|NGHE NGHIEP|SO THUE BAO|DANG KY TAI KHOAN|CAP NHAT LAN CUOI|NGON TRO|FINGERPRINT|CUC TRUONG|DIRECTOR GENERAL|GIAM DOC/]
+];
+function tachNhanLt(txt) {
+  const t = nfc(String(txt || "")), kd = [...t].map(c => { const b = boDau(c); return b.length === 1 ? b : c; }).join("").toUpperCase();
+  const ds = [];
+  for (const [k, re] of NHAN_LT) { const g = new RegExp(re.source, "g"); let m; while ((m = g.exec(kd))) { if (!m[0]) { g.lastIndex++; continue; } ds.push({ k, a: m.index, b: m.index + m[0].length }); } }
+  ds.sort((x, y) => x.a - y.a || (y.b - y.a) - (x.b - x.a));
+  const nhan = []; for (const d of ds) if (!nhan.length || d.a >= nhan[nhan.length - 1].b) nhan.push(d); /* bỏ nhãn nằm trong nhãn dài hơn */
+  nhan.forEach((d, i) => { d.v = t.slice(d.b, i + 1 < nhan.length ? nhan[i + 1].a : t.length).replace(/^[\s\/:.,-]+/, "").replace(/[\s\/:,-]+$/, "").trim(); });
+  const kq = {}, tu = k => nhan.findIndex(d => d.k === k);
+  const timKieu = (k, f) => { const i = tu(k); if (i < 0) return ""; for (let j = i; j < Math.min(nhan.length, i + 5); j++) { if (j > i + 1 && nhan[j].k === k && nhan[j - 1].k !== k) break; const v = f(nhan[j].v); if (v) return v; } return ""; };
+  const ngay = v => { const m = /(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*((?:19|20)\d{2})/.exec(v); return m && +m[1] <= 31 && +m[2] <= 12 ? m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3] : ""; };
+  /* giá trị ngày đã có nhãn khác dùng thì không lấy lại */
+  kq.cccd = timKieu("cccd", v => (v.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)\d{12}(?!\d)/) || [""])[0]);
+  if (!kq.cccd) { const m = t.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)0\d{11}(?!\d)/); if (m) kq.cccd = m[0]; }
+  kq.cmnd = timKieu("cmnd", v => (v.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)(\d{9}|\d{12})(?!\d)/) || ["", ""])[1]);
+  kq.ngaysinh = timKieu("ngaysinh", ngay);
+  kq.han = timKieu("cccdhan", v => /KH[OÔ]NG TH[OỜ]I H[AẠ]N/i.test(v) ? "Không thời hạn" : ngay(v));
+  kq.ngaycap = timKieu("ngaycap", ngay);
+  if (kq.han && kq.han === kq.ngaysinh) kq.han = "";
+  kq.gioitinh = timKieu("gioitinh", v => /(^|[^A-Za-zÀ-ỹ])N[ỮữU][^A-Za-zÀ-ỹ]?($|\s)/i.test(v + " ") && !/^NAM/i.test(v) ? "Nữ" : /(^|[^A-Za-zÀ-ỹ])NAM($|[^A-Za-zÀ-ỹ])/i.test(v.replace(/Vi[eệ]t\s*Nam/gi, "")) ? "Nam" : "");
+  kq.quoctich = timKieu("quoctich", v => /VI[EỆ]T\s*NAM/i.test(v) ? "Việt Nam" : "");
+  const chu = (k, mot) => { const d = nhan.find(x => x.k === k && /[A-Za-zÀ-ỹ]{2}/.test(x.v)); if (!d) return ""; let v = d.v; if (!v || !/[A-Za-zÀ-ỹ]{2}/.test(v)) return ""; const dong = v.split(/\n+/).map(x => x.trim()).filter(Boolean); return mot ? dong[0] : dong.join(", ").replace(/,\s*,/g, ",").replace(/\s+/g, " "); };
+  kq.ten = (chu("ten", true) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (kq.ten && kq.ten !== kq.ten.toUpperCase()) kq.ten = ""; /* họ tên trên giấy tờ in hoa */
+  kq.dantoc = (chu("dantoc", true) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, "").trim();
+  kq.tongiao = (chu("tongiao", true) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, "").trim();
+  kq.quequan = chu("quequan"); kq.diachi = chu("diachi");
+  if (kq.quequan) kq.quequan = suaDiaChi(kq.quequan); if (kq.diachi) kq.diachi = suaDiaChi(kq.diachi);
+  return kq;
+}
 /* ===== Đọc chữ bằng Apple (Live Text, Vision) =====
    Safari không cho web app gọi Vision. Cầu nối: phím tắt iPhone "Tuan tra doc chu" (Chụp ảnh, Trích xuất văn bản, Sao chép, Mở Safari) chạy Vision trong máy;
    app dán chữ từ bộ nhớ tạm rồi tự tách. Hoặc "Quét văn bản" của bàn phím iPhone (cũng là Live Text) điền thẳng vào ô. */
