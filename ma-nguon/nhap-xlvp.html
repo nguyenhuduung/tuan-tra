@@ -92,7 +92,7 @@ td.n button{padding:3px 10px;font-size:12px}
 "use strict";
 const $ = id => document.getElementById(id);
 /* Các ô cần nhập lên XLVP, theo thứ tự trên biểu mẫu (chốt lại khi có HTML trang Thêm mới vụ việc) */
-const O_NHAP = ["Tên người vi phạm", "CCCD/CMND", "Ngày sinh", "Giới tính", "Quê quán", "Địa chỉ thường trú", "Ngày cấp", "CCCD có giá trị đến", "Số GPLX", "Hạng", "Ngày cấp GPLX", "GPLX có giá trị đến", "Nơi cấp GPLX", "Điểm còn lại của GPLX", "Trạng thái GPLX", "Biển số/Số đăng ký", "Tên chủ xe", "Địa chỉ chủ xe", "Nhãn hiệu", "Số loại", "Số máy", "Số khung", "Màu sơn", "Số chỗ ngồi", "Ngày cấp đăng ký", "Giá trị đến", "Loại phương tiện", "Thời gian vi phạm", "Địa điểm vi phạm", "Nội dung vi phạm", "Điều khoản áp dụng", "Mức phạt theo danh mục", "Số biên bản", "Cán bộ lập"];
+const O_NHAP = ["Tên người vi phạm", "CCCD/CMND", "Ngày sinh", "Giới tính", "Quốc tịch", "Dân tộc", "Tôn giáo", "Quê quán", "Địa chỉ thường trú", "Ngày cấp", "CCCD có giá trị đến", "Nơi cấp CCCD", "Số GPLX", "Hạng", "Ngày cấp GPLX", "GPLX có giá trị đến", "Nơi cấp GPLX", "Điểm còn lại của GPLX", "Trạng thái GPLX", "Biển số/Số đăng ký", "Tên chủ xe", "Địa chỉ chủ xe", "Nhãn hiệu", "Số loại", "Số máy", "Số khung", "Màu sơn", "Số chỗ ngồi", "Ngày cấp đăng ký", "Giá trị đến", "Loại phương tiện", "Thời gian vi phạm", "Địa điểm vi phạm", "Nội dung vi phạm", "Điều khoản áp dụng", "Mức phạt theo danh mục", "Số biên bản", "Cán bộ lập"];
 const KHOA_DA = "xlvp_da_nhap";
 let dsLuot = [], anh = new Map(), daNhap = JSON.parse(localStorage.getItem(KHOA_DA) || "{}");
 const luuDa = () => localStorage.setItem(KHOA_DA, JSON.stringify(daNhap));
