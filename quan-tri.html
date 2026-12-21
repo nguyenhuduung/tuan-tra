@@ -114,7 +114,7 @@ code{font:13px ui-monospace,Menlo,monospace}
 
 <script>
 "use strict";
-const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw=="; /* phải giống hằng số cùng tên trong app.html */
+const KHOA_CONG_KHAI = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw==", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmTvheIAQMgtI2dHt1Jzho9Fzd8TVkMAUeCcB9P8Wl6OKgjqHC6E08H+f/2uqBODTu2Ya3Mtt2vocbKjrvWh+UA=="]; /* phải giống hằng số cùng tên trong app.html */
 const KHO_GH = "nguyenhuduung/tuan-tra", NHANH_GH = "main", VONG_LAP = 300000;
 const $ = id => document.getElementById(id);
 const te = new TextEncoder(), td = new TextDecoder();
@@ -144,7 +144,7 @@ function veKhoa() {
   $("khoaDong").classList.toggle("an", !!khoaRieng); $("khoaMo").classList.toggle("an", !khoaRieng);
   if (!k) return;
   const e = $("khopApp");
-  if (KHOA_CONG_KHAI === k.pub) { e.className = "canh ok"; e.textContent = "Khóa trên máy này khớp với app."; }
+  if (KHOA_CONG_KHAI.includes(k.pub)) { e.className = "canh ok"; e.textContent = "Khóa trên máy này khớp với app."; }
   else { e.className = "canh loi"; e.textContent = "Khóa trên máy này không khớp với khóa trong app. App sẽ từ chối danh sách ký bằng khóa này. Nạp đúng file khoa-quan-tri-tuantra.json."; }
 }
 $("nutTaoKhoa").onclick = async () => {

@@ -374,7 +374,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.12.2";
+const PHIEN_BAN = "0.12.3";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -417,7 +417,8 @@ async function tatCaLuot() {
    tu, den: yyyy-mm-dd, q: quyền n/s/x, khoa: 1 nếu bị khóa }] }. Không có mật khẩu, không có họ tên dạng chữ thường trong file.
    Dữ liệu tuần tra mã hóa AES-GCM bằng khóa dữ liệu lưu trong máy (không xuất ra được); app chỉ mở khi đăng nhập hợp lệ.
    Hạn chế: không có máy chủ. Khóa, gia hạn có hiệu lực khi máy có mạng tải được tai-khoan.txt. Chỉnh lùi đồng hồ quá 1 ngày bị chặn. */
-const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw==";
+/* khóa công khai của quản trị (SPKI, base64): khóa tạo trên Mac lúc 9:59 và lúc 10:02 ngày 21/12/2026 */
+const KHOA_CONG_KHAI = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw==", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmTvheIAQMgtI2dHt1Jzho9Fzd8TVkMAUeCcB9P8Wl6OKgjqHC6E08H+f/2uqBODTu2Ya3Mtt2vocbKjrvWh+UA=="];
 const VONG_LAP = 300000;
 const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
 let quyen = { n: false, s: false, x: false }, tkHienTai = null, daGhiNho = false;
@@ -430,8 +431,9 @@ let khoaCk = null;
 async function xacMinh(chuoi, loai) {
   const m = /^TT1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(chuoi || "").replace(/\s+/g, ""));
   if (!m) throw new Error("danh sách tài khoản không đúng dạng");
-  if (!khoaCk) khoaCk = await crypto.subtle.importKey("spki", b64Giai(KHOA_CONG_KHAI), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-  if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, khoaCk, b64uGiai(m[2]), te.encode(m[1]))) throw new Error("chữ ký danh sách tài khoản không đúng");
+  if (!khoaCk) khoaCk = await Promise.all(KHOA_CONG_KHAI.map(k => crypto.subtle.importKey("spki", b64Giai(k), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"])));
+  let dung = false; for (const k of khoaCk) if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, b64uGiai(m[2]), te.encode(m[1]))) { dung = true; break; }
+  if (!dung) throw new Error("chữ ký danh sách tài khoản không đúng (ký bằng khóa quản trị khác)");
   const p = JSON.parse(td.decode(b64uGiai(m[1])));
   if (!p || p.loai !== loai) throw new Error("không phải danh sách tài khoản");
   return p;
