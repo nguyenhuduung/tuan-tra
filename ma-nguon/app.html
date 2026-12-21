@@ -374,7 +374,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.12.3";
+const PHIEN_BAN = "0.13.0";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -410,63 +410,55 @@ async function tatCaLuot() {
   return kq.sort((a, b) => a.stt - b.stt);
 }
 
-/* ===================== 2. ĐĂNG NHẬP (tài khoản do quản trị cấp, có thời hạn) =====================
-   Danh sách tài khoản: file tai-khoan.txt cùng thư mục app, do trang quan-tri.html ký số (ECDSA P-256) và đăng lên GitHub.
-   Dạng "TT1." + nội dung (base64url JSON) + "." + chữ ký. App chỉ chứa khóa công khai để kiểm tra chữ ký.
-   Nội dung: { loai:"taikhoan", ngay, ds:[{ u: băm tên đăng nhập, m: muối, h: mã kiểm tra mật khẩu, p: hồ sơ mã hóa (họ tên, đơn vị),
-   tu, den: yyyy-mm-dd, q: quyền n/s/x, khoa: 1 nếu bị khóa }] }. Không có mật khẩu, không có họ tên dạng chữ thường trong file.
-   Dữ liệu tuần tra mã hóa AES-GCM bằng khóa dữ liệu lưu trong máy (không xuất ra được); app chỉ mở khi đăng nhập hợp lệ.
-   Hạn chế: không có máy chủ. Khóa, gia hạn có hiệu lực khi máy có mạng tải được tai-khoan.txt. Chỉnh lùi đồng hồ quá 1 ngày bị chặn. */
-/* khóa công khai của quản trị (SPKI, base64): khóa tạo trên Mac lúc 9:59 và lúc 10:02 ngày 21/12/2026 */
-const KHOA_CONG_KHAI = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw==", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmTvheIAQMgtI2dHt1Jzho9Fzd8TVkMAUeCcB9P8Wl6OKgjqHC6E08H+f/2uqBODTu2Ya3Mtt2vocbKjrvWh+UA=="];
-const VONG_LAP = 300000;
+/* ===================== 2. ĐĂNG NHẬP (tài khoản quản trị cấp trên Firebase, có thời hạn) =====================
+   Firebase Authentication giữ mật khẩu (app và quản trị không đọc được mật khẩu). Firestore giữ hồ sơ tài khoản:
+   tk/{tên đăng nhập}: { uid, email, ten, dv, q (quyền n/s/x), tu, den (yyyy-mm-dd), khoa (true/false) }; dn/{tên đăng nhập}: { email }.
+   Quy tắc Firestore: chỉ quản trị được ghi; mỗi tài khoản chỉ đọc được hồ sơ của mình. Không gửi dữ liệu tuần tra lên máy chủ.
+   Khóa, gia hạn, đặt lại mật khẩu có hiệu lực ngay khi máy có mạng (app kiểm tra khi mở, khi mở lại, mỗi 10 phút).
+   Không có mạng: dùng hồ sơ lưu ở lần kiểm tra gần nhất; đăng nhập lại bằng mật khẩu đã dùng lần trước trên máy này. */
+const FB = { apiKey: "", projectId: "" }; /* cấu hình Firebase (công khai, không phải mật khẩu); quản trị gửi sau khi tạo dự án */
+const MIEN_EMAIL = "tuantra.app";
 const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
-let quyen = { n: false, s: false, x: false }, tkHienTai = null, daGhiNho = false;
-const b64uGiai = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
-const b64Giai = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+let quyen = { n: false, s: false, x: false }, tkHienTai = null, daGhiNho = false, phien = null;
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const b64Giai = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 function ngayIso(d) { return `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`; }
 const ngayVn = t => t ? t.split("-").reverse().join("/") : "";
-let khoaCk = null;
-async function xacMinh(chuoi, loai) {
-  const m = /^TT1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(chuoi || "").replace(/\s+/g, ""));
-  if (!m) throw new Error("danh sách tài khoản không đúng dạng");
-  if (!khoaCk) khoaCk = await Promise.all(KHOA_CONG_KHAI.map(k => crypto.subtle.importKey("spki", b64Giai(k), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"])));
-  let dung = false; for (const k of khoaCk) if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, b64uGiai(m[2]), te.encode(m[1]))) { dung = true; break; }
-  if (!dung) throw new Error("chữ ký danh sách tài khoản không đúng (ký bằng khóa quản trị khác)");
-  const p = JSON.parse(td.decode(b64uGiai(m[1])));
-  if (!p || p.loai !== loai) throw new Error("không phải danh sách tài khoản");
-  return p;
+const chuanDn = t => String(t || "").trim().toLowerCase();
+/* ---- Firebase qua REST (không cần thư viện) ---- */
+class LoiFb extends Error { constructor(m, ma) { super(m); this.ma = ma || ""; } }
+async function goiFb(url, opt) {
+  let r; try { r = await fetch(url, opt); } catch (e) { throw new LoiFb("không kết nối được máy chủ", "MANG"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const ma = (j.error && (j.error.message || j.error.status)) || String(r.status); throw new LoiFb(ma, ma); }
+  return j;
 }
-async function bamTen(ten) { const d = await crypto.subtle.digest("SHA-256", te.encode("tuantra|" + ten.trim().toLowerCase())); return Array.from(new Uint8Array(d).slice(0, 16), x => x.toString(16).padStart(2, "0")).join(""); }
-async function sinhMk(mk, muoi) {
+const urlFs = p => `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${p}`;
+function tuFs(d) { const o = {}; for (const [k, v] of Object.entries((d && d.fields) || {})) o[k] = "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "integerValue" in v ? +v.integerValue : null; return o; }
+async function dangNhapFb(email, mk) { return goiFb(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: mk, returnSecureToken: true }) }); }
+async function lamMoiToken(rt) { const j = await goiFb(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt) }); return { idToken: j.id_token, refreshToken: j.refresh_token, uid: j.user_id }; }
+async function layHoSo(dn, idToken) { return tuFs(await goiFb(urlFs("tk/" + encodeURIComponent(dn)), { headers: { Authorization: "Bearer " + idToken } })); }
+/* ghi lần đăng nhập gần nhất (quản trị xem được), tối đa mỗi giờ một lần */
+let ghiLucCuoi = 0;
+function ghiDangNhap(dn, uid, idToken) {
+  if (Date.now() - ghiLucCuoi < 3600 * 1000) return; ghiLucCuoi = Date.now();
+  fetch(urlFs("dang_nhap/" + encodeURIComponent(dn)), { method: "PATCH", headers: { Authorization: "Bearer " + idToken, "Content-Type": "application/json" }, body: JSON.stringify({ fields: { uid: { stringValue: uid }, luc: { stringValue: new Date().toISOString() } } }) }).catch(() => {});
+}
+async function layEmail(dn) { try { return tuFs(await goiFb(urlFs("dn/" + encodeURIComponent(dn)), {})).email || ""; } catch (e) { if (e.ma === "MANG") throw e; return ""; } }
+/* mật khẩu dùng khi không có mạng: chỉ lưu mã kiểm tra (PBKDF2), không lưu mật khẩu */
+async function maKtMk(mk, muoi) {
   const k = await crypto.subtle.importKey("raw", te.encode(mk), "PBKDF2", false, ["deriveBits"]);
-  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: muoi, iterations: VONG_LAP, hash: "SHA-256" }, k, 512));
-  return { h: b64(b.slice(0, 32)), k: await crypto.subtle.importKey("raw", b.slice(32), "AES-GCM", false, ["decrypt"]) };
+  return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: muoi, iterations: 200000, hash: "SHA-256" }, k, 256));
 }
-/* danh sách tài khoản: lấy trên mạng (không qua bộ nhớ đệm), lưu bản mới nhất trong máy để dùng khi không có mạng */
-let layDsLuc = 0, loiDs = "";
-async function layDsTk(epMang) {
-  let cu = null; try { const s = await layCfg("dstk"); if (s) cu = await xacMinh(s, "taikhoan"); } catch (e) { cu = null; }
-  if (navigator.onLine && /^https?:/.test(location.protocol) && (epMang || Date.now() - layDsLuc > 60000)) {
-    try {
-      const r = await fetch("tai-khoan.txt?t=" + Date.now(), { cache: "no-store" });
-      loiDs = r.ok ? "" : r.status === 404 ? "Quản trị chưa đăng danh sách tài khoản (chưa tạo tài khoản nào). Liên hệ quản trị." : "Máy chủ trả lỗi " + r.status + " khi tải danh sách tài khoản.";
-      if (r.ok) { const s = (await r.text()).trim(), p = await xacMinh(s, "taikhoan"); layDsLuc = Date.now(); if (!cu || p.ngay >= cu.ngay) { await ghiCfg("dstk", s); cu = p; } }
-    } catch (e) { console.warn(e); loiDs = /chữ ký|danh sách/.test(e.message) ? "Danh sách tài khoản không hợp lệ: " + e.message + "." : "Không kết nối được để tải danh sách tài khoản. Kiểm tra mạng rồi thử lại."; }
-  } else if (!navigator.onLine) loiDs = "Máy đang không có mạng. Lần đầu đăng nhập trên máy cần có mạng.";
-  return cu;
-}
-/* kiểm tra một tài khoản theo danh sách: trả về lý do không vào được, hoặc "" nếu hợp lệ */
 async function lyDoChan(tk) {
   const now = Date.now(), moc = (await layCfg("dongho")) || 0;
   if (now < moc - 36 * 3600 * 1000) return "Đồng hồ máy đang chậm hơn lần dùng trước (" + gioNay(new Date(moc)) + "). Bật Đặt tự động ngày giờ trong Cài đặt của iPhone.";
   if (now > moc) await ghiCfg("dongho", now);
-  if (!tk) return "Tài khoản không còn trong danh sách. Liên hệ quản trị.";
+  if (!tk) return "Tài khoản không còn trên hệ thống. Liên hệ quản trị.";
   if (tk.khoa) return "Tài khoản đã bị quản trị khóa.";
   const hn = ngayIso(new Date());
-  if (hn < tk.tu) return "Tài khoản được truy cập từ ngày " + ngayVn(tk.tu) + ".";
-  if (hn > tk.den) return "Tài khoản hết hạn truy cập ngày " + ngayVn(tk.den) + ". Liên hệ quản trị để gia hạn.";
+  if (tk.tu && hn < tk.tu) return "Tài khoản được truy cập từ ngày " + ngayVn(tk.tu) + ".";
+  if (!tk.den || hn > tk.den) return "Tài khoản hết hạn truy cập ngày " + ngayVn(tk.den) + ". Liên hệ quản trị để gia hạn.";
   return "";
 }
 /* khóa dữ liệu trong máy: dùng lại khóa của bản trước nếu có, không thì tạo mới */
@@ -485,20 +477,41 @@ async function layKhoaDl(mkCu) {
   await ghiCfg("khoaDl", k); await giaoDich(KHO_CFG, "readwrite", s => s.delete("nho"));
   return k;
 }
+const xoaCfg = k => giaoDich(KHO_CFG, "readwrite", s => s.delete(k));
 async function khoiDong() {
   db = await moDb();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   $("hangMkCu").classList.add("an");
-  const ph = await layCfg("phien");
-  if (ph) {
-    const ds = await layDsTk(false), tk = ds && ds.ds.find(x => x.u === ph.u && x.h === ph.h), ly = await lyDoChan(tk);
-    const k = await layCfg("khoaDl");
-    if (!ly && k) { khoaMa = k; daGhiNho = true; tkHienTai = Object.assign({}, tk, { ten: ph.ten, dv: ph.dv, dn: ph.dn }); await moApp(); return; }
-    await giaoDich(KHO_CFG, "readwrite", s => s.delete("phien"));
-    if (ly) baoKhoa(ly);
+  if (!FB.apiKey) { baoKhoa("App chưa được quản trị cấu hình máy chủ tài khoản."); $("khoa").classList.remove("an"); return; }
+  const ph = await layCfg("phien"), k = await layCfg("khoaDl");
+  if (ph && k) {
+    phien = ph; khoaMa = k; daGhiNho = true;
+    const ly = await kiemTraMang(true);
+    if (!ly) { await moApp(); return; }
+    await xoaCfg("phien"); phien = null; khoaMa = null; baoKhoa(ly);
   }
   khoaMa = null; tkHienTai = null;
   $("khoa").classList.remove("an");
+}
+/* kiểm tra tài khoản trên máy chủ; mất mạng thì dùng hồ sơ đã lưu. Trả về lý do chặn, hoặc "" */
+async function kiemTraMang(luuHoSo) {
+  if (!phien) return "Chưa đăng nhập.";
+  let hs = phien.hs;
+  try {
+    const t = await lamMoiToken(phien.rt); phien.rt = t.refreshToken;
+    hs = await layHoSo(phien.dn, t.idToken);
+    if (hs.uid && hs.uid !== t.uid) return "Mật khẩu tài khoản đã được quản trị đặt lại. Đăng nhập lại.";
+    ghiDangNhap(phien.dn, t.uid, t.idToken);
+    phien.hs = hs; phien.luc = Date.now();
+    if (luuHoSo || daGhiNho) await ghiCfg("phien", phien);
+  } catch (e) {
+    if (e.ma === "MANG") { /* không có mạng: dùng hồ sơ đã lưu */ }
+    else if (/PERMISSION_DENIED|NOT_FOUND|404|403/.test(e.ma)) return "Tài khoản đã được quản trị đặt lại mật khẩu hoặc thu hồi. Đăng nhập lại bằng mật khẩu mới, hoặc liên hệ quản trị.";
+    else if (/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.ma)) return "Phiên đăng nhập đã hết. Đăng nhập lại.";
+    else console.warn(e);
+  }
+  const ly = await lyDoChan(hs); if (ly) return ly;
+  tkHienTai = Object.assign({}, hs, { dn: phien.dn }); apTk(); return "";
 }
 function baoRieng(id, t, loai) { const e = $(id); e.textContent = t; e.className = "canh " + (loai || ""); }
 function baoKhoa(t) { const e = $("khoaLoi"); e.textContent = t; e.classList.remove("an"); }
@@ -510,23 +523,40 @@ async function moApp() {
   setTimeout(() => { layOcr(null).catch(() => { ocrWorker = null; }); }, 1500); /* nạp sẵn bộ đọc chữ để lúc đọc giấy tờ không phải chờ khởi động */
 }
 $("nutMo").onclick = async () => {
-  const ten = $("tenDn").value.trim(), mk = $("pin").value;
-  if (!ten || !mk) return baoKhoa("Nhập tên đăng nhập và mật khẩu.");
+  const dn = chuanDn($("tenDn").value), mk = $("pin").value;
+  if (!dn || !mk) return baoKhoa("Nhập tên đăng nhập và mật khẩu.");
+  if (!FB.apiKey) return baoKhoa("App chưa được quản trị cấu hình máy chủ tài khoản.");
   $("nutMo").disabled = true; $("nutMo").textContent = "Đang kiểm tra…";
   try {
-    const ds = await layDsTk(true);
-    if (!ds) return baoKhoa(loiDs || "Chưa tải được danh sách tài khoản.");
-    const u = await bamTen(ten), tk = ds.ds.find(x => x.u === u);
-    if (!tk) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
-    const sm = await sinhMk(mk, b64Giai(tk.m));
-    if (sm.h !== tk.h) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
-    const ly = await lyDoChan(tk); if (ly) return baoKhoa(ly);
-    let hs = {}; try { hs = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Giai(tk.p.iv) }, sm.k, b64Giai(tk.p.c)))); } catch (e) {}
+    let ph;
+    try {
+      const email = await layEmail(dn); if (!email) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
+      const j = await dangNhapFb(email, mk);
+      ph = { dn, rt: j.refreshToken, hs: await layHoSo(dn, j.idToken), luc: Date.now() };
+      if (ph.hs.uid && ph.hs.uid !== j.localId) return baoKhoa("Tài khoản không còn trên hệ thống. Liên hệ quản trị.");
+      ghiLucCuoi = 0; ghiDangNhap(dn, j.localId, j.idToken);
+      const muoi = crypto.getRandomValues(new Uint8Array(16)); ph.off = { m: b64(muoi), h: await maKtMk(mk, muoi) };
+    } catch (e) {
+      if (e.ma !== "MANG") {
+        if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(e.ma)) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
+        if (/USER_DISABLED/.test(e.ma)) return baoKhoa("Tài khoản đã bị quản trị khóa.");
+        if (/PERMISSION_DENIED|NOT_FOUND|403|404/.test(e.ma)) return baoKhoa("Tài khoản chưa được quản trị cấp quyền truy cập.");
+        if (/TOO_MANY_ATTEMPTS/.test(e.ma)) return baoKhoa("Nhập sai quá nhiều lần. Thử lại sau ít phút.");
+        return baoKhoa("Lỗi đăng nhập: " + e.ma);
+      }
+      /* không có mạng: chỉ đăng nhập được tài khoản đã dùng trên máy này, bằng đúng mật khẩu lần trước */
+      const cu = await layCfg("phienOff");
+      if (!cu || cu.dn !== dn) return baoKhoa("Máy đang không có mạng. Lần đầu đăng nhập trên máy cần có mạng.");
+      if (await maKtMk(mk, b64Giai(cu.off.m)) !== cu.off.h) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
+      ph = cu;
+    }
+    const ly = await lyDoChan(ph.hs); if (ly) return baoKhoa(ly);
     const k = await layKhoaDl($("mkCu").value);
     if (!k) { $("hangMkCu").classList.remove("an"); return baoKhoa("Máy này còn dữ liệu của bản trước. Nhập mật khẩu cũ (hoặc mã PIN cũ) của app để giữ dữ liệu."); }
-    khoaMa = k; tkHienTai = Object.assign({}, tk, { ten: hs.ten || "", dv: hs.dv || "", dn: ten });
+    khoaMa = k; phien = ph; tkHienTai = Object.assign({}, ph.hs, { dn });
+    await ghiCfg("phienOff", ph);
     daGhiNho = $("nhoMk").checked;
-    if (daGhiNho) await ghiCfg("phien", { u: tk.u, h: tk.h, ten: tkHienTai.ten, dv: tkHienTai.dv, dn: ten }); else await giaoDich(KHO_CFG, "readwrite", s => s.delete("phien"));
+    if (daGhiNho) await ghiCfg("phien", ph); else await xoaCfg("phien");
     await moApp();
   } catch (e) { baoKhoa(e.message.startsWith("Mật khẩu cũ") ? e.message : "Lỗi đăng nhập: " + e.message); }
   finally { $("nutMo").disabled = false; $("nutMo").textContent = "Đăng nhập"; }
@@ -535,29 +565,28 @@ $("nutMo").onclick = async () => {
 $("nutBoDlCu").onclick = async () => {
   if (!confirm("Bỏ dữ liệu cũ trên máy (không khôi phục được) để đăng nhập?")) return;
   await giaoDich(KHO, "readwrite", s => s.clear());
-  for (const k of ["kiemtra", "muoi", "nho", "ca", "nhap"]) await giaoDich(KHO_CFG, "readwrite", s => s.delete(k));
+  for (const k of ["kiemtra", "muoi", "nho", "ca", "nhap"]) await xoaCfg(k);
   $("hangMkCu").classList.add("an"); $("khoaLoi").classList.add("an");
 };
 $("nutQuenPin").onclick = async () => {
   if (!confirm("Xóa toàn bộ dữ liệu tuần tra và thông tin ca trong app? Không khôi phục được.")) return;
-  const giu = {}; for (const k of ["dstk", "dongho"]) giu[k] = await layCfg(k);
+  const giu = {}; for (const k of ["dongho"]) giu[k] = await layCfg(k);
   db.close(); await new Promise(r => { const q = indexedDB.deleteDatabase(DB_TEN); q.onsuccess = q.onerror = q.onblocked = r; });
   db = await moDb(); for (const k in giu) if (giu[k] != null) await ghiCfg(k, giu[k]);
   location.reload();
 };
 async function dangXuat(ly) {
-  await guiNhapNgay(); await giaoDich(KHO_CFG, "readwrite", s => s.delete("phien"));
-  khoaMa = null; tkHienTai = null; daGhiNho = false; quyen = { n: false, s: false, x: false }; dongCam(); $("chiTiet").classList.add("an");
+  await guiNhapNgay(); await xoaCfg("phien"); if (ly) await xoaCfg("phienOff");
+  khoaMa = null; tkHienTai = null; phien = null; daGhiNho = false; quyen = { n: false, s: false, x: false }; dongCam(); $("chiTiet").classList.add("an");
   $("khoa").classList.remove("an"); if (ly) baoKhoa(ly); else $("khoaLoi").classList.add("an"); scrollTo(0, 0);
 }
 $("nutKhoaNgay").onclick = () => dangXuat("");
-/* kiểm tra lại tài khoản: khi mở lại app, mỗi 10 phút; hết hạn hoặc bị khóa thì đăng xuất */
+/* kiểm tra lại tài khoản: khi mở lại app, mỗi 10 phút; hết hạn, bị khóa, bị đặt lại mật khẩu thì đăng xuất */
 async function kiemTraTk() {
-  if (!khoaMa || !tkHienTai) return;
-  const ds = await layDsTk(false), tk = ds && ds.ds.find(x => x.u === tkHienTai.u);
-  const ly = (tk && tk.h !== tkHienTai.h) ? "Mật khẩu tài khoản đã được quản trị đổi. Đăng nhập lại." : await lyDoChan(tk);
+  if (!khoaMa || !phien) return;
+  const ly = await kiemTraMang(false);
   if (ly) return dangXuat(ly);
-  Object.assign(tkHienTai, { tu: tk.tu, den: tk.den, q: tk.q }); apTk();
+  await ghiCfg("phienOff", phien);
 }
 let anLuc = 0;
 document.addEventListener("visibilitychange", () => {
