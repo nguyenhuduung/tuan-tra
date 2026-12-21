@@ -10496,7 +10496,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.12.0";
+const PHIEN_BAN = "0.12.2";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -10539,7 +10539,7 @@ async function tatCaLuot() {
    tu, den: yyyy-mm-dd, q: quyền n/s/x, khoa: 1 nếu bị khóa }] }. Không có mật khẩu, không có họ tên dạng chữ thường trong file.
    Dữ liệu tuần tra mã hóa AES-GCM bằng khóa dữ liệu lưu trong máy (không xuất ra được); app chỉ mở khi đăng nhập hợp lệ.
    Hạn chế: không có máy chủ. Khóa, gia hạn có hiệu lực khi máy có mạng tải được tai-khoan.txt. Chỉnh lùi đồng hồ quá 1 ngày bị chặn. */
-const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdTIfY22bbdNqQG1jz6F4xhvigBh7BE+1RhzcnysEfG9KBeV81VyIHSvUkYmBr1GDvwHpU7IPVmsW8RG4GUhtMw==";
+const KHOA_CONG_KHAI = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0lkNeljEwTUy5O1ILDwN4Z8V3fypCRrkZH2L9VRJJ7lqXxel/Ji5upJS+64+pBVqFmLe4d2nknvQBkhRR5yCsw==";
 const VONG_LAP = 300000;
 const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
 let quyen = { n: false, s: false, x: false }, tkHienTai = null, daGhiNho = false;
@@ -10565,15 +10565,16 @@ async function sinhMk(mk, muoi) {
   return { h: b64(b.slice(0, 32)), k: await crypto.subtle.importKey("raw", b.slice(32), "AES-GCM", false, ["decrypt"]) };
 }
 /* danh sách tài khoản: lấy trên mạng (không qua bộ nhớ đệm), lưu bản mới nhất trong máy để dùng khi không có mạng */
-let layDsLuc = 0;
+let layDsLuc = 0, loiDs = "";
 async function layDsTk(epMang) {
   let cu = null; try { const s = await layCfg("dstk"); if (s) cu = await xacMinh(s, "taikhoan"); } catch (e) { cu = null; }
   if (navigator.onLine && /^https?:/.test(location.protocol) && (epMang || Date.now() - layDsLuc > 60000)) {
     try {
       const r = await fetch("tai-khoan.txt?t=" + Date.now(), { cache: "no-store" });
+      loiDs = r.ok ? "" : r.status === 404 ? "Quản trị chưa đăng danh sách tài khoản (chưa tạo tài khoản nào). Liên hệ quản trị." : "Máy chủ trả lỗi " + r.status + " khi tải danh sách tài khoản.";
       if (r.ok) { const s = (await r.text()).trim(), p = await xacMinh(s, "taikhoan"); layDsLuc = Date.now(); if (!cu || p.ngay >= cu.ngay) { await ghiCfg("dstk", s); cu = p; } }
-    } catch (e) { console.warn(e); }
-  }
+    } catch (e) { console.warn(e); loiDs = /chữ ký|danh sách/.test(e.message) ? "Danh sách tài khoản không hợp lệ: " + e.message + "." : "Không kết nối được để tải danh sách tài khoản. Kiểm tra mạng rồi thử lại."; }
+  } else if (!navigator.onLine) loiDs = "Máy đang không có mạng. Lần đầu đăng nhập trên máy cần có mạng.";
   return cu;
 }
 /* kiểm tra một tài khoản theo danh sách: trả về lý do không vào được, hoặc "" nếu hợp lệ */
@@ -10634,7 +10635,7 @@ $("nutMo").onclick = async () => {
   $("nutMo").disabled = true; $("nutMo").textContent = "Đang kiểm tra…";
   try {
     const ds = await layDsTk(true);
-    if (!ds) return baoKhoa("Chưa tải được danh sách tài khoản. Lần đầu đăng nhập cần có mạng.");
+    if (!ds) return baoKhoa(loiDs || "Chưa tải được danh sách tài khoản.");
     const u = await bamTen(ten), tk = ds.ds.find(x => x.u === u);
     if (!tk) return baoKhoa("Sai tên đăng nhập hoặc mật khẩu.");
     const sm = await sinhMk(mk, b64Giai(tk.m));
