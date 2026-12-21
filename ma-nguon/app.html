@@ -416,7 +416,7 @@ async function tatCaLuot() {
    Quy tắc Firestore: chỉ quản trị được ghi; mỗi tài khoản chỉ đọc được hồ sơ của mình. Không gửi dữ liệu tuần tra lên máy chủ.
    Khóa, gia hạn, đặt lại mật khẩu có hiệu lực ngay khi máy có mạng (app kiểm tra khi mở, khi mở lại, mỗi 10 phút).
    Không có mạng: dùng hồ sơ lưu ở lần kiểm tra gần nhất; đăng nhập lại bằng mật khẩu đã dùng lần trước trên máy này. */
-const FB = { apiKey: "", projectId: "" }; /* cấu hình Firebase (công khai, không phải mật khẩu); quản trị gửi sau khi tạo dự án */
+const FB = { apiKey: "AIzaSyCkyhYMDHifhJbBkSZXVjMmu39yCzCvEQA", projectId: "tuan-tra-363a0" }; /* cấu hình Firebase (công khai, không phải mật khẩu) */
 const MIEN_EMAIL = "tuantra.app";
 const QUYEN_TEN = { n: "nhập lượt mới", s: "sửa lượt đã lưu", x: "xóa lượt, xóa dữ liệu ca" };
 let quyen = { n: false, s: false, x: false }, tkHienTai = null, daGhiNho = false, phien = null;
