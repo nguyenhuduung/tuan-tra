@@ -174,12 +174,15 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
       <div class="nut">
         <button class="chinh" id="nutQuetCccd">Quét QR CCCD</button>
         <button id="nutAnhCccd">Chụp/chọn ảnh CCCD</button>
+        <button class="nutMoLt" data-n="cccd">Đọc bằng Apple</button>
       </div>
       <input type="file" id="fileCccd" accept="image/*" class="an">
       <div id="cccdBao" class="canh an"></div>
-      <details class="live"><summary>Dán chữ quét bằng iPhone (Live Text)</summary>
-        <p class="goi-y">Chạm vào ô dưới, chọn "Quét văn bản" rồi đưa camera vào thẻ; hoặc mở ảnh thẻ trong app Ảnh, chạm giữ chữ, Chọn tất cả, Sao chép rồi dán vào ô. iPhone đọc chữ ngay trên máy, không gửi ra ngoài.</p>
-        <textarea id="liveCccd" rows="4" placeholder="Dán chữ trên CCCD hoặc màn hình Căn cước điện tử"></textarea>
+      <details class="live" id="lt_cccd"><summary>Đọc chữ bằng Apple (Live Text, Vision)</summary>
+        <p class="goi-y">Cách 1: bấm "Chụp, đọc bằng Phím tắt", chụp thẻ CCCD hoặc màn hình Căn cước điện tử, phím tắt tự mở lại Safari, bấm "Dán chữ đã đọc". Cách 2: chạm vào ô dưới, chọn "Quét văn bản" rồi đưa camera vào thẻ CCCD hoặc màn hình Căn cước điện tử. Cách 3: mở ảnh trong app Ảnh, chạm giữ chữ, Chọn tất cả, Sao chép, dán vào ô. App tự tách thông tin khi có chữ trong ô.</p>
+        <div class="nut"><button class="chinh nutPhimTat" data-n="cccd">Chụp, đọc bằng Phím tắt</button><button class="nutDanLt" data-n="cccd">Dán chữ đã đọc</button></div>
+        <details class="goi-y"><summary>Cài phím tắt "Tuan tra doc chu" (1 lần)</summary>Mở app Phím tắt, bấm +, đặt tên đúng: Tuan tra doc chu. Thêm lần lượt 4 tác vụ: 1. Chụp ảnh (Take Photo); 2. Trích xuất văn bản từ hình ảnh (Extract Text from Image); 3. Sao chép vào bảng tạm (Copy to Clipboard); 4. Mở ứng dụng (Open App), chọn Safari. Phím tắt đọc chữ bằng Apple Vision ngay trong máy, không gửi ra ngoài.</details>
+        <textarea id="liveCccd" rows="4" placeholder="Chữ trên CCCD hoặc màn hình Căn cước điện tử"></textarea>
         <div class="nut"><button id="nutLiveCccd">Tách thông tin CCCD</button></div>
       </details>
       <p class="goi-y">Ưu tiên quét QR hoặc chụp ảnh mặt trước thẻ (có QR): app lấy QR rồi đọc thêm chữ để bổ sung quê quán, quốc tịch, giá trị đến và đối chiếu chéo. Chụp thêm mặt sau thẻ (cùng nút) để lấy ngày cấp, nơi cấp và đối chiếu dòng mã máy đọc (MRZ). Ô nền vàng: cần đối chiếu với thẻ.</p>
@@ -210,12 +213,15 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
       <div class="nut">
         <button class="chinh" id="nutQuetGplx">Quét QR GPLX</button>
         <button id="nutAnhGplx">Chọn ảnh GPLX</button>
+        <button class="nutMoLt" data-n="gplx">Đọc bằng Apple</button>
       </div>
       <input type="file" id="fileGplx" accept="image/*" class="an">
       <div id="gplxBao" class="canh an"></div>
-      <details class="live"><summary>Dán chữ quét bằng iPhone (Live Text)</summary>
-        <p class="goi-y">Chạm vào ô dưới, chọn "Quét văn bản" rồi đưa camera vào GPLX; hoặc mở ảnh GPLX (ảnh chụp màn hình VNeID) trong app Ảnh, chạm giữ chữ, Chọn tất cả, Sao chép rồi dán vào ô. iPhone đọc chữ ngay trên máy, không gửi ra ngoài.</p>
-        <textarea id="liveGplx" rows="4" placeholder="Dán chữ trên GPLX"></textarea>
+      <details class="live" id="lt_gplx"><summary>Đọc chữ bằng Apple (Live Text, Vision)</summary>
+        <p class="goi-y">Cách 1: bấm "Chụp, đọc bằng Phím tắt", chụp GPLX, phím tắt tự mở lại Safari, bấm "Dán chữ đã đọc". Cách 2: chạm vào ô dưới, chọn "Quét văn bản" rồi đưa camera vào GPLX. Cách 3: mở ảnh trong app Ảnh, chạm giữ chữ, Chọn tất cả, Sao chép, dán vào ô. App tự tách thông tin khi có chữ trong ô.</p>
+        <div class="nut"><button class="chinh nutPhimTat" data-n="gplx">Chụp, đọc bằng Phím tắt</button><button class="nutDanLt" data-n="gplx">Dán chữ đã đọc</button></div>
+        <details class="goi-y"><summary>Cài phím tắt "Tuan tra doc chu" (1 lần)</summary>Mở app Phím tắt, bấm +, đặt tên đúng: Tuan tra doc chu. Thêm lần lượt 4 tác vụ: 1. Chụp ảnh (Take Photo); 2. Trích xuất văn bản từ hình ảnh (Extract Text from Image); 3. Sao chép vào bảng tạm (Copy to Clipboard); 4. Mở ứng dụng (Open App), chọn Safari. Phím tắt đọc chữ bằng Apple Vision ngay trong máy, không gửi ra ngoài.</details>
+        <textarea id="liveGplx" rows="4" placeholder="Chữ trên GPLX"></textarea>
         <div class="nut"><button id="nutLiveGplx">Tách thông tin GPLX</button></div>
       </details>
       <div class="nut an" id="hangDocGplx"><button id="nutDocGplx">Đọc lại chữ trên ảnh GPLX</button></div>
@@ -268,6 +274,13 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
         <div><label for="f_dkxcap">Ngày cấp đăng ký</label><input id="f_dkxcap" placeholder="dd/mm/yyyy"></div>
         <div><label for="f_dkxhan">Giá trị đến</label><input id="f_dkxhan" placeholder="dd/mm/yyyy"></div>
       </div>
+<details class="live" id="lt_dkx"><summary>Đọc chữ bằng Apple (Live Text, Vision)</summary>
+        <p class="goi-y">Cách 1: bấm "Chụp, đọc bằng Phím tắt", chụp giấy đăng ký xe, phím tắt tự mở lại Safari, bấm "Dán chữ đã đọc". Cách 2: chạm vào ô dưới, chọn "Quét văn bản" rồi đưa camera vào giấy đăng ký xe. Cách 3: mở ảnh trong app Ảnh, chạm giữ chữ, Chọn tất cả, Sao chép, dán vào ô. App tự tách thông tin khi có chữ trong ô.</p>
+        <div class="nut"><button class="chinh nutPhimTat" data-n="dkx">Chụp, đọc bằng Phím tắt</button><button class="nutDanLt" data-n="dkx">Dán chữ đã đọc</button></div>
+        <details class="goi-y"><summary>Cài phím tắt "Tuan tra doc chu" (1 lần)</summary>Mở app Phím tắt, bấm +, đặt tên đúng: Tuan tra doc chu. Thêm lần lượt 4 tác vụ: 1. Chụp ảnh (Take Photo); 2. Trích xuất văn bản từ hình ảnh (Extract Text from Image); 3. Sao chép vào bảng tạm (Copy to Clipboard); 4. Mở ứng dụng (Open App), chọn Safari. Phím tắt đọc chữ bằng Apple Vision ngay trong máy, không gửi ra ngoài.</details>
+        <textarea id="liveDkx" rows="4" placeholder="Chữ trên giấy đăng ký xe"></textarea>
+        <div class="nut"><button id="nutLiveDkx">Tách thông tin đăng ký xe</button></div>
+      </details>
       <p class="goi-y" id="dkxNguonTxt"></p>
       </div>
       <div class="nut"><button class="chinh" id="nutChupPt">Chụp ảnh phương tiện</button><button id="nutThuVienPt">Chọn từ thư viện</button></div>
@@ -400,7 +413,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.16.0";
+const PHIEN_BAN = "0.17.0";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -2413,6 +2426,38 @@ $("fileDkx").onchange = async e => {
 };
 DKX_TRUONG.forEach(([k]) => $("f_" + k).addEventListener("input", () => { dkxNguon[k] = "Tay"; ghiNguonDkx(); }));
 CCCD_TRUONG.forEach(([k]) => { const e = $("f_" + k); e.addEventListener("input", () => { cccdNguon[k] = "Tay"; ghiNguonCccd(); }); e.addEventListener("change", () => { cccdNguon[k] = "Tay"; ghiNguonCccd(); }); });
+/* ===== Đọc chữ bằng Apple (Live Text, Vision) =====
+   Safari không cho web app gọi Vision. Cầu nối: phím tắt iPhone "Tuan tra doc chu" (Chụp ảnh, Trích xuất văn bản, Sao chép, Mở Safari) chạy Vision trong máy;
+   app dán chữ từ bộ nhớ tạm rồi tự tách. Hoặc "Quét văn bản" của bàn phím iPhone (cũng là Live Text) điền thẳng vào ô. */
+const TEN_PHIM_TAT = "Tuan tra doc chu";
+$("nutLiveDkx").onclick = () => {
+  const t = nfc($("liveDkx").value).trim(); if (!t) return hienBao("bienBao", "Chưa có chữ trong ô.", "loi");
+  const kq = tachDkxChu(t), tim = apDungDkx(kq, "Live Text");
+  hienBao("bienBao", tim.length ? "Đã tách từ chữ Apple: " + tim.join(", ") + ". Đối chiếu từng ô với giấy." : "Không tách được thông tin đăng ký xe từ chữ.", tim.length ? "ok" : "loi");
+};
+const NUT_TACH = { cccd: "nutLiveCccd", gplx: "nutLiveGplx", dkx: "nutLiveDkx" }, O_LT = { cccd: "liveCccd", gplx: "liveGplx", dkx: "liveDkx" };
+function moLt(n) { const d = $("lt_" + n); d.open = true; d.scrollIntoView({ block: "start", behavior: "smooth" }); }
+document.querySelectorAll(".nutMoLt").forEach(b => b.onclick = () => moLt(b.dataset.n));
+document.querySelectorAll(".nutPhimTat").forEach(b => b.onclick = () => {
+  try { localStorage.setItem("ltCho", b.dataset.n); } catch (e) {}
+  guiNhapNgay(); location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(TEN_PHIM_TAT);
+});
+async function danLt(n) {
+  try { localStorage.removeItem("ltCho"); } catch (e) {}
+  document.querySelectorAll(".nutDanLt").forEach(b => b.classList.remove("chinh"));
+  let t = "";
+  try { t = await navigator.clipboard.readText(); } catch (e) {}
+  const o = $(O_LT[n]); moLt(n);
+  if (!t || !t.trim()) { o.focus(); return hienBao({ cccd: "cccdBao", gplx: "gplxBao", dkx: "bienBao" }[n], "Không đọc được bộ nhớ tạm. Chạm giữ vào ô chữ, chọn Dán.", "loi"); }
+  o.value = t; $(NUT_TACH[n]).click();
+}
+document.querySelectorAll(".nutDanLt").forEach(b => b.onclick = () => danLt(b.dataset.n));
+/* quay lại từ phím tắt: làm nổi nút Dán của mục đang chờ (đọc bộ nhớ tạm cần một lần chạm) */
+function cho_lt() { let n = ""; try { n = localStorage.getItem("ltCho"); } catch (e) {} if (!n || !$("lt_" + n)) return; moLt(n); const b = document.querySelector(`.nutDanLt[data-n="${n}"]`); if (b) b.classList.add("chinh"); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cho_lt(); });
+addEventListener("pageshow", cho_lt);
+/* chữ điền vào ô (Quét văn bản, dán): tự tách sau khi ngừng nhập 1,2 giây */
+Object.entries(O_LT).forEach(([n, id]) => { let h = 0; $(id).addEventListener("input", () => { clearTimeout(h); h = setTimeout(() => { if (nfc($(id).value).trim().length >= 25) $(NUT_TACH[n]).click(); }, 1200); }); });
 ["nutLiveCccd", "nutLiveGplx", "nutLiveDkx"].forEach(id => { const n = $(id); if (!n || !n.onclick) return; const f = n.onclick; n.onclick = ev => { const t = chupO(); const r = f.call(n, ev); Promise.resolve(r).finally(() => luoiAnToan(t)); return r; }; });
 $("nutGps").onclick = () => {
   if (!navigator.geolocation) return alert("Máy không hỗ trợ lấy tọa độ.");
