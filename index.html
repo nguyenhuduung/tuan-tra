@@ -10535,7 +10535,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.17.1";
+const PHIEN_BAN = "0.17.2";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -12556,15 +12556,15 @@ CCCD_TRUONG.forEach(([k]) => { const e = $("f_" + k); e.addEventListener("input"
 const NHAN_LT = [
   ["cmnd", /SO CHUNG MINH NHAN DAN(?: 9 SO)?|SO CMND/],
   ["cccd", /SO DINH DANH CA NHAN|SO DINH DANH|PERSONAL IDENTIFICATION NUMBER|PERSONAL IDENTIFICATION|SO\s*\/\s*NO\b\.?|\bSO\s*:/],
-  ["ten", /HO,? CHU DEM VA TEN KHAI SINH|HO,? CHU DEM VA TEN|HO VA TEN|HO TEN|FULL NAME/],
+  ["ten", /HO,? CHU DEM VA TEN KHAI SINH|HO,? CHU DEM VA TEN|HO VA TEN|HO TEN|FU[LI1]{1,2} ?NAME/],
   ["ngaysinh", /NGAY,? THANG,? NAM SINH|NGAY SINH|DATE OF BIRTH/],
   ["gioitinh", /GIOI TINH|\bSEX\b/],
-  ["quoctich", /QUOC TICH|NATIONALITY/],
+  ["quoctich", /QUOC TICH|NATIONAL[A-Z]*/],
   ["dantoc", /DAN TOC|ETHNICITY/],
   ["tongiao", /TON GIAO|RELIGION/],
-  ["quequan", /QUE QUAN|PLACE OF ORIGIN/],
-  ["diachi", /NOI THUONG TRU|PLACE OF RESIDENCE|NOI CU TRU/],
-  ["cccdhan", /CO GIA TRI DEN|DATE OF EXPIRY|NGAY HET HAN/],
+  ["quequan", /QUE QUAN|P[LR]ACE OF ORIGIN/],
+  ["diachi", /NOI THUONG TRU|P[LR]ACE OF RESIDENCE|NOI CU TRU/],
+  ["cccdhan", /[CD]O GIA TRI DEN|[CD]O GIA [A-Z]{1,3} [DS][EI]N\b|DATE OF EXPIRY|NGAY HET HAN/],
   ["ngaycap", /NGAY CAP CAN CUOC(?: CONG DAN)?(?: GAN NHAT)?|NGAY,? THANG,? NAM CAP|NGAY CAP|DATE OF ISSUE/],
   ["_", /CONG HOA XA HOI CHU NGHIA VIET NAM|DOC LAP - TU DO - HANH PHUC|SOCIALIST REPUBLIC OF VIET ?NAM|INDEPENDENCE - FREEDOM - HAPPINESS|CAN CUOC CONG DAN|CITIZEN IDENTITY CARD|IDENTITY CARD|\bCAN CUOC\b|NOI DANG KY KHAI SINH|PLACE OF BIRTH|NOI SINH|NOI TAM TRU|NOI O HIEN TAI|DAC DIEM NHAN DANG|PERSONAL IDENTIFICATION MARKS|NHOM MAU|NGHE NGHIEP|SO THUE BAO|DANG KY TAI KHOAN|CAP NHAT LAN CUOI|NGON TRO|FINGERPRINT|CUC TRUONG|DIRECTOR GENERAL|GIAM DOC/]
 ];
@@ -12574,9 +12574,9 @@ function tachNhanLt(txt) {
   for (const [k, re] of NHAN_LT) { const g = new RegExp(re.source, "g"); let m; while ((m = g.exec(kd))) { if (!m[0]) { g.lastIndex++; continue; } ds.push({ k, a: m.index, b: m.index + m[0].length }); } }
   ds.sort((x, y) => x.a - y.a || (y.b - y.a) - (x.b - x.a));
   const nhan = []; for (const d of ds) if (!nhan.length || d.a >= nhan[nhan.length - 1].b) nhan.push(d); /* bỏ nhãn nằm trong nhãn dài hơn */
-  nhan.forEach((d, i) => { d.v = t.slice(d.b, i + 1 < nhan.length ? nhan[i + 1].a : t.length).replace(/^[\s\/:.,-]+/, "").replace(/[\s\/:,-]+$/, "").trim(); });
+  nhan.forEach((d, i) => { d.v = t.slice(d.b, i + 1 < nhan.length ? nhan[i + 1].a : t.length).replace(/^[ \t]*\/[ \t]*[A-Za-z][A-Za-z .']{0,30}(?::|(?=\n)|$)/, "").replace(/^[\s\/:.,-]+/, "").replace(/[\s\/:,-]+$/, "").trim(); });
   const kq = {}, tu = k => nhan.findIndex(d => d.k === k);
-  const timKieu = (k, f) => { const i = tu(k); if (i < 0) return ""; for (let j = i; j < Math.min(nhan.length, i + 5); j++) { if (j > i + 1 && nhan[j].k === k && nhan[j - 1].k !== k) break; const v = f(nhan[j].v); if (v) return v; } return ""; };
+  const timKieu = (k, f) => { for (let i = 0; i < nhan.length; i++) { if (nhan[i].k !== k) continue; const v0 = f(nhan[i].v); if (v0) return v0; } for (let i = 0; i < nhan.length; i++) { if (nhan[i].k !== k) continue; for (let j = i + 1; j < Math.min(nhan.length, i + 5); j++) { if (nhan[j].k === k && nhan[j - 1].k !== k) break; const v = f(nhan[j].v); if (v) return v; } } return ""; };
   const ngay = v => { const m = /(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*((?:19|20)\d{2})/.exec(v); return m && +m[1] <= 31 && +m[2] <= 12 ? m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + m[3] : ""; };
   /* giá trị ngày đã có nhãn khác dùng thì không lấy lại */
   kq.cccd = timKieu("cccd", v => (v.replace(/(\d)[ .](?=\d)/g, "$1").match(/(?<!\d)\d{12}(?!\d)/) || [""])[0]);
@@ -12586,9 +12586,17 @@ function tachNhanLt(txt) {
   kq.han = timKieu("cccdhan", v => /KH[OÔ]NG TH[OỜ]I H[AẠ]N/i.test(v) ? "Không thời hạn" : ngay(v));
   kq.ngaycap = timKieu("ngaycap", ngay);
   if (kq.han && kq.han === kq.ngaysinh) kq.han = "";
+  if (kq.ngaysinh && (!kq.ngaycap || !kq.han)) {
+    const con = [...new Set((t.match(/\b\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*(?:19|20)\d{2}\b/g) || []).map(ngay).filter(x => x && x !== kq.ngaysinh && x !== kq.ngaycap && x !== kq.han))];
+    const so = x => +x.slice(6) * 372 + +x.slice(3, 5) * 31 + +x.slice(0, 2), sn = so(kq.ngaysinh);
+    if (!kq.ngaycap) for (const c of con.filter(x => so(x) > sn)) { const h = hanCccdTinh(kq.ngaysinh, c); if (kq.han ? h === kq.han : con.includes(h) || h === "Không thời hạn") { kq.ngaycap = c; if (!kq.han && h !== "Không thời hạn") kq.han = h; break; } }
+    if (!kq.han && kq.ngaycap) { const h = hanCccdTinh(kq.ngaysinh, kq.ngaycap); if (con.includes(h)) kq.han = h; }
+  }
   kq.gioitinh = timKieu("gioitinh", v => /(^|[^A-Za-zÀ-ỹ])N[ỮữU][^A-Za-zÀ-ỹ]?($|\s)/i.test(v + " ") && !/^NAM/i.test(v) ? "Nữ" : /(^|[^A-Za-zÀ-ỹ])NAM($|[^A-Za-zÀ-ỹ])/i.test(v.replace(/Vi[eệ]t\s*Nam/gi, "")) ? "Nam" : "");
   kq.quoctich = timKieu("quoctich", v => /VI[EỆ]T\s*NAM/i.test(v) ? "Việt Nam" : "");
-  const chu = (k, mot) => { const d = nhan.find(x => x.k === k && /[A-Za-zÀ-ỹ]{2}/.test(x.v)); if (!d) return ""; let v = d.v; if (!v || !/[A-Za-zÀ-ỹ]{2}/.test(v)) return ""; const dong = v.split(/\n+/).map(x => x.trim()).filter(Boolean); return mot ? dong[0] : dong.join(", ").replace(/,\s*,/g, ",").replace(/\s+/g, " "); };
+  const chu = (k, mot) => { const d = nhan.find(x => x.k === k && /[A-Za-zÀ-ỹ]{2}/.test(x.v)); if (!d) return ""; let v = d.v; if (!v || !/[A-Za-zÀ-ỹ]{2}/.test(v)) return ""; let dong = v.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const cat = dong.findIndex(x => /\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{4}|^(S[eẹ]o|N[oố]t ru[oồ]i)\b|^\W/i.test(x)); if (cat > 0) dong = dong.slice(0, cat); else if (cat === 0) return "";
+    if (k === "ten") { const h = dong.find(x => x === x.toUpperCase() && /[A-ZÀ-Ỹ]{2}/.test(x)); dong = h ? [h] : dong; } return mot ? dong[0] : dong.join(", ").replace(/,\s*,/g, ",").replace(/\s+/g, " "); };
   kq.ten = (chu("ten", true) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, " ").replace(/\s+/g, " ").trim();
   if (kq.ten && kq.ten !== kq.ten.toUpperCase()) kq.ten = ""; /* họ tên trên giấy tờ in hoa */
   kq.dantoc = (chu("dantoc", true) || "").replace(/[^A-Za-zÀ-ỹ\s]/g, "").trim();
