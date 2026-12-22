@@ -15,6 +15,14 @@ Web app chạy offline trên iPhone (Safari, thêm vào Màn hình chính): qué
 - Kết quả: "Không vi phạm" lưu ngay; "Có vi phạm" mở phần hành vi, số biên bản, tạm giữ, ảnh vi phạm.
 - File Excel có 3 bảng: "Đã kiểm soát" (mọi lượt, rút gọn), "Vi phạm" (đủ thông tin, mỗi hành vi một dòng, chung mã lượt), "Tổng hợp ca".
 
+## Biên bản, quyết định (từ bản 0.19.0)
+
+- Mở ở tab Danh sách, nút "Biên bản" của lượt có vi phạm. Mã nguồn: `ma-nguon/bieu-mau.js` (nội dung mẫu, ghi file Word), phần màn hình trong `ma-nguon/app.html`.
+- Biểu mẫu theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP: Mẫu biên bản số 01, 15, 26 và Mẫu quyết định số 20.
+- Ô chưa có dữ liệu in dòng chấm để ghi tay. App không tự điền giờ lập, số quyết định, thời hạn tạm giữ, quyền giải trình.
+- Xuất Word, xem trước, in. Gói cuối ca có thêm thư mục `bieu-mau/` chứa các biểu mẫu đã lưu.
+- Luật Xử lý vi phạm hành chính số 40/2026/QH16 có hiệu lực từ 01/01/2028. Khi có nghị định mới thay biểu mẫu thì sửa `bieu-mau.js`.
+
 Bản 0.3 – chạy thử bằng dữ liệu giả trước khi dùng thật.
 
 ## Đăng nhập bằng tài khoản quản trị cấp (từ bản 0.13.0, máy chủ Firebase)
