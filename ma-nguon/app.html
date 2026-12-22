@@ -96,29 +96,31 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 .bm-goi button{font-weight:400;font-size:13.5px;text-align:left}
 #bmXem .bm-than{background:#d9d5d1}
 .bm-trang{background:#fff;color:#000;font:13pt/1.35 "Times New Roman",Times,serif;letter-spacing:0;padding:26px 20px;margin:0 auto 16px;max-width:210mm;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-.bm-trang p{margin:3pt 0;text-indent:1cm;text-align:justify;white-space:pre-line}
+.bm-trang p{margin:0 0 6pt;text-indent:1cm;text-align:justify;white-space:pre-line}
 .bm-trang p.giua{text-align:center;text-indent:0}
-.bm-trang p.trai{text-align:left}
 #bmBao{margin:0 0 12px}
 .bm-trang p.to{font-size:14pt;margin-top:10pt}
-.bm-trang p.gach::after,.bm-trang .gach::after{content:"";display:block;width:80px;border-bottom:1px solid #000;margin:3px auto 6px}
+.bm-trang p.to{margin-bottom:0}
+.bm-trang .gach{display:table!important;margin-left:auto!important;margin-right:auto!important}
+.bm-trang .gach::after{content:"";display:block;width:40%;border-bottom:1px solid #000;margin:3px auto 4px}
+.bm-trang .gach.het::after{width:100%}
 .bm-trang p.bm-dong{display:flex;align-items:flex-end;gap:4px;text-align:left}
 .bm-trang p.bm-dong .bm-nhan:first-child{text-indent:1cm}
 .bm-trang p.bm-dong .bm-nhan:empty{display:none}
 .bm-trang .bm-nhan,.bm-trang .bm-gt{text-indent:0}
 .bm-trang .bm-gt{flex:1 1 auto}
 .bm-trang .bm-gt.trong{flex:1 1 60px;min-width:60px;height:1.2em;border-bottom:1.5px dotted #000}
-.bm-trang table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12pt;margin:6px 0}
+.bm-trang table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13pt;margin:6px 0}
 .bm-trang th,.bm-trang td{border:1px solid #000;padding:3px 4px;word-break:break-word;vertical-align:top}
 .bm-trang th{text-align:center}
-.bm-somau{text-align:right;font-weight:700;font-size:12pt}
 .bm-dau{display:flex;gap:8px;text-align:center;font-size:12pt}
 .bm-dau>div:first-child{flex:42}.bm-dau>div:last-child{flex:58}.bm-dau>div>*{display:block}
+.bm-dau .het,.bm-dau .so,.bm-dau i{font-size:13pt}
 .bm-ky{display:flex;gap:8px;margin-top:12px;text-align:center;break-inside:avoid}
-.bm-ky-o{flex:1;white-space:pre-line}.bm-ky-o>*{display:block}.bm-ky-o.nn{text-align:left;font-size:11pt}
+.bm-ky-o{flex:1;white-space:pre-line}.bm-ky-o>*{display:block}.bm-ky-o.nn{text-align:left;font-size:11pt}.bm-ky-o.nn b{font-size:12pt;font-style:italic}
 .bm-cho{height:56px}
 .bm-sang{border-top:1px dashed #999;margin:18px 0}
-@media (max-width:600px){#bmXem .bm-trang{font-size:10.5pt;padding:18px 14px}#bmXem .bm-trang p{text-indent:.6cm}#bmXem .bm-trang p.giua,#bmXem .bm-trang .bm-nhan,#bmXem .bm-trang .bm-gt{text-indent:0}#bmXem .bm-trang p.bm-dong{padding-left:.6cm}#bmXem .bm-trang p.bm-dong .bm-nhan:first-child{text-indent:0}#bmXem .bm-trang p.bm-dong .bm-nhan{flex:0 1 auto}#bmXem .bm-trang p.bm-dong .bm-nhan:not(:first-child){white-space:nowrap}#bmXem .bm-dau,#bmXem .bm-somau{font-size:7.2pt}#bmXem .bm-trang table{font-size:8.5pt}#bmXem .bm-ky{font-size:9pt}}
+@media (max-width:600px){#bmXem .bm-trang{font-size:10.5pt;padding:18px 14px}#bmXem .bm-trang p{text-indent:.6cm}#bmXem .bm-trang p.giua,#bmXem .bm-trang .bm-nhan,#bmXem .bm-trang .bm-gt{text-indent:0}#bmXem .bm-trang p.bm-dong{padding-left:.6cm;flex-wrap:wrap}#bmXem .bm-trang p.bm-dong .bm-nhan:first-child{text-indent:0}#bmXem .bm-trang p.bm-dong .bm-nhan{flex:0 1 auto}#bmXem .bm-trang p.bm-dong .bm-nhan:not(:first-child){white-space:nowrap}#bmXem .bm-dau{font-size:7.2pt}#bmXem .bm-dau .het,#bmXem .bm-dau .so,#bmXem .bm-dau i{font-size:7.8pt}#bmXem .bm-trang table{font-size:8.5pt}#bmXem .bm-ky{font-size:9pt}}
 #inBm{display:none}
 @page{size:A4;margin:2cm 1.6cm 2cm 3cm}
 @media print{
@@ -500,6 +502,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 </div>
 <div id="bmXem" class="an">
   <div class="bm-tren"><span>Xem trước</span><button id="bmXemDong">Đóng</button></div>
+  <p class="goi-y" style="margin:8px 14px">Bản in trực tiếp không có số trang. In bản chính thức từ file Word để đúng thể thức.</p>
   <div class="bm-than" id="bmTrang"></div>
   <div class="bm-duoi"><button id="bmIn">In hoặc lưu PDF</button><button id="bmWord2" class="chinh">Xuất Word</button></div>
 </div>
@@ -3049,7 +3052,7 @@ async function moBm(l) {
     t.append(T("small", "", M.mau + (M.ma === "MBB15" ? ". Chỉ lập khi tạm giữ không cùng thời điểm lập biên bản vi phạm hành chính" : "")));
     i.onchange = () => { bmChonMa = BIEU_MAU.map(y => y.ma).filter(m => k.querySelector(`[data-mau="${m}"]`).checked); hienNhomBm(); }; n.append(i, t); chon.append(n);
   }
-  chon.append(T("p", "goi-y", "Theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP. Ô để trống được in dòng chấm để ghi tay."));
+  chon.append(T("p", "goi-y", "Theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP. Thể thức theo Nghị định 30/2020/NĐ-CP. Ô để trống được in dòng chấm để ghi tay."));
   if (!giu.length) chon.append(T("p", "goi-y", "Lượt này chưa chọn giấy tờ, phương tiện tạm giữ. Bấm Sửa ở tab Danh sách để chọn trước khi lập quyết định tạm giữ."));
   k.append(chon);
   NHOM_BM.forEach((g, j) => {
