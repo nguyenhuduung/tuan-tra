@@ -57,7 +57,7 @@ function bmMacDinh(l, ca, nho) {
   const moTa = `Hồi ${bmGio(l.thoigian)}, tại ${bmCham(l.diadiem)}, ${l.ten ? "ông (bà) " + l.ten : "người vi phạm"} điều khiển ${l.loaipt && l.loaipt !== "Khác" ? l.loaipt.charAt(0).toLowerCase() + l.loaipt.slice(1) : "phương tiện"} biển số ${bmCham(l.bienso, 16)} đã có ${hv.length > 1 ? "các hành vi" : "hành vi"}:`;
   const pt = giu.includes("Phương tiện"), gt = giu.filter(x => x !== "Phương tiện");
   const dd = [["Màu sơn", l.mausac], ["số khung", l.sokhung], ["số máy", l.somay]].filter(x => x[1]).map(x => x[0] + " " + x[1]).join(", ");
-  return Object.assign({ cqtren: "PHÒNG CẢNH SÁT GIAO THÔNG CÔNG AN TỈNH GIA LAI", cq: "TRẠM CẢNH SÁT GIAO THÔNG TUY PHƯỚC", cbcq: "Trạm Cảnh sát giao thông Tuy Phước, Phòng Cảnh sát giao thông Công an tỉnh Gia Lai", qdcqtren: "PHÒNG CẢNH SÁT GIAO THÔNG CÔNG AN TỈNH GIA LAI", qdcq: "TRẠM CẢNH SÁT GIAO THÔNG TUY PHƯỚC", diadanh: "Gia Lai", linhvuc: "trật tự, an toàn giao thông đường bộ" }, nho || {}, {
+  return Object.assign({ cqtren: "CÔNG AN TỈNH GIA LAI", cq: "PHÒNG CẢNH SÁT GIAO THÔNG", cbcq: "Trạm Cảnh sát giao thông Tuy Phước, Phòng Cảnh sát giao thông Công an tỉnh Gia Lai", qdcqtren: "CÔNG AN TỈNH GIA LAI", qdcq: "PHÒNG CẢNH SÁT GIAO THÔNG", diadanh: "Gia Lai", linhvuc: "trật tự, an toàn giao thông đường bộ" }, nho || {}, {
     cblap: (ca || {}).canbo || "", sobb: l.sobb || "", noilap: l.diadiem || "", doituong: "Cá nhân", noio: l.diachi || "", giaitrinh: "Để trống, ghi tay", khongky: "Không in",
     hanhvi: hv.length ? moTa + "\n" + hv.map((h, i) => (hv.length > 1 ? `${i + 1}. ` : "") + gonHanhVi(h.hanhvi) + ".").join("\n") : "",
     dieukhoan: hv.map((h, i) => h.dieukhoan ? (hv.length > 1 ? `Hành vi ${i + 1}: ` : "") + h.dieukhoan : "").filter(Boolean).join("\n"),
