@@ -17,7 +17,9 @@ Web app chạy offline trên iPhone (Safari, thêm vào Màn hình chính): qué
 
 ## Biên bản, quyết định (từ bản 0.19.0)
 
-- Sau khi chọn hành vi vi phạm, bấm "Lưu và lập biên bản vi phạm hành chính" để mở luôn biên bản của lượt. Từ biên bản, chọn mẫu lập tiếp: quyết định tạm giữ, biên bản niêm phong; các mẫu dùng chung dữ liệu.
+- Sau khi chọn hành vi vi phạm, bấm "Lưu và lập biên bản vi phạm hành chính" để mở luôn biên bản của lượt. Các mẫu dùng chung dữ liệu và lập theo thứ tự (hàm `bmBuoc`):
+  - Tạm giữ xe (có hoặc không kèm giấy tờ): biên bản vi phạm hành chính, biên bản niêm phong, quyết định tạm giữ.
+  - Chỉ tạm giữ giấy tờ: biên bản vi phạm hành chính, quyết định tạm giữ.
 - Mở lại ở tab Danh sách, nút "Biên bản" của lượt có vi phạm. Mã nguồn: `ma-nguon/bieu-mau.js` (nội dung mẫu, ghi file Word), phần màn hình trong `ma-nguon/app.html`.
 - Biểu mẫu theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP: Mẫu biên bản số 01, 26 và Mẫu quyết định số 20.
 - Thể thức theo Phụ lục I Nghị định 30/2020/NĐ-CP: khổ A4, lề, cỡ chữ, đường kẻ, số trang. Số trang chỉ có trong file Word, không có khi in trực tiếp từ app.

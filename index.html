@@ -89,7 +89,7 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 #bmChonMau .bm-goi button.chon{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red)}
 #bmChonMau .bm-goi small{display:block;color:var(--mu);font-weight:400;margin-top:2px}
 #bmChonMau .bm-tiep{margin-top:16px}
-#bmChonMau .goi-y.do{color:var(--red);font-weight:700}
+#bmChonMau .bm-goi button:disabled{opacity:.55}
 .bm-nhom{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-top:10px}
 .bm-nhom summary{padding:10px 0;font-weight:700;color:var(--red);cursor:pointer}
 .bm-nhom[open]{padding-bottom:14px}
@@ -13169,9 +13169,12 @@ function suaLuot(l) {
    nên hai bản luôn giống nhau. Ô chưa có dữ liệu in dòng chấm để ghi tay; app không tự đoán. */
 const BIEU_MAU = [
   { ma: "MBB01", ten: "Biên bản vi phạm hành chính", mau: "Mẫu biên bản số 01", tep: "BienBanVPHC" },
-  { ma: "MQD20", ten: "Quyết định tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu quyết định số 20", tep: "QuyetDinhTamGiu" },
-  { ma: "MBB26", ten: "Biên bản niêm phong tang vật, phương tiện bị tạm giữ", mau: "Mẫu biên bản số 26", tep: "BienBanNiemPhong" }
+  { ma: "MBB26", ten: "Biên bản niêm phong tang vật, phương tiện bị tạm giữ", mau: "Mẫu biên bản số 26", tep: "BienBanNiemPhong" },
+  { ma: "MQD20", ten: "Quyết định tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu quyết định số 20", tep: "QuyetDinhTamGiu" }
 ];
+/* Quy trình lập biểu mẫu. Tạm giữ xe (có hoặc không kèm giấy tờ): biên bản vi phạm, biên bản niêm phong, quyết định tạm giữ.
+   Chỉ tạm giữ giấy tờ: biên bản vi phạm, quyết định tạm giữ. Không tạm giữ: chỉ biên bản vi phạm. */
+function bmBuoc(l) { const g = String(l.tamgiu || "").split("; ").filter(Boolean); return !g.length ? ["MBB01"] : g.includes("Phương tiện") ? ["MBB01", "MBB26", "MQD20"] : ["MBB01", "MQD20"]; }
 const LY_DO_GIU = [
   "Để xác minh tình tiết mà nếu không tạm giữ thì không có căn cứ ra quyết định xử phạt (điểm a khoản 1 Điều 125 Luật Xử lý vi phạm hành chính).",
   "Để ngăn chặn ngay hành vi vi phạm hành chính mà nếu không tạm giữ thì sẽ gây hậu quả nghiêm trọng cho xã hội (điểm b khoản 1 Điều 125 Luật Xử lý vi phạm hành chính).",
@@ -13413,14 +13416,13 @@ async function duLieuBm(l, ca, nho) { const goc = bmMacDinh(l, Object.assign({ c
 function bmDuMau(b, chon) { return Object.assign({}, b, { chon, coNp: chon.includes("MBB26") }); }
 async function moBm(l) {
   const x = await duLieuBm(l); bmLuot = l; bmGoc = x.goc;
-  bmChonMa = BIEU_MAU.map(M => M.ma).filter(m => m === "MBB01" || (l.bm && l.bm.chon.includes(m))); bmDang = "MBB01";
+  bmChonMa = bmBuoc(l).filter(m => m === "MBB01" || (l.bm && l.bm.chon.includes(m))); bmDang = "MBB01";
   $("bmTieuDe").textContent = `Biên bản, quyết định: lượt ${l.stt}`; $("bmBao").classList.add("an");
   const k = $("bmNoiDung"); k.textContent = "";
   const T = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
   const chon = T("div", "the"); chon.id = "bmChonMau"; k.append(chon);
   NHOM_BM.forEach(g => {
     const d = T("details", "bm-nhom"); d.dataset.nhom = g.ten; d.append(T("summary", "", g.ten));
-    if (g.ten === "Tạm giữ") { const n = T("div", "chon-nhieu"); n.id = "bmTamGiu"; TAM_GIU.forEach(t => { const y = T("button", "", t); y.type = "button"; y.onclick = () => doiTamGiu(t); n.append(y); }); d.append(T("label", "", "Giấy tờ, phương tiện bị tạm giữ"), n); }
     for (const [ma, nhan, kieu, goiY, them] of g.o) {
       const h = T("div"), lb = T("label", "", nhan), v = x.b[ma] || ""; if (them === "tc") h.dataset.tc = "1"; lb.htmlFor = "bm_" + ma;
       const e = T(Array.isArray(kieu) ? "select" : kieu === "dai" ? "textarea" : "input"); e.id = "bm_" + ma; if (goiY) e.placeholder = goiY;
@@ -13433,7 +13435,7 @@ async function moBm(l) {
     }
     k.append(d);
   });
-  $("bm_doituong").onchange = hienNhomBm; veTamGiuBm(); moMau("MBB01");
+  $("bm_doituong").onchange = hienNhomBm; const tiep = T("div", "nut"); tiep.id = "bmTiep"; k.append(tiep); moMau("MBB01");
   $("bieuMau").classList.remove("an"); k.parentElement.scrollTop = 0;
 }
 function hienNhomBm() {
@@ -13441,25 +13443,28 @@ function hienNhomBm() {
   document.querySelectorAll("#bmNoiDung [data-tc]").forEach(e => e.classList.toggle("an", !tc));
   document.querySelectorAll("#bmNoiDung [data-nhom]").forEach(e => { const m = NHOM_CUA_MAU[e.dataset.nhom]; e.classList.toggle("an", !!m && !m.includes(bmDang)); });
 }
-/* Thẻ đầu màn hình: các mẫu đã lập (bấm để chuyển) và các mẫu lập tiếp từ biên bản vi phạm hành chính */
+/* Thẻ đầu màn hình: chọn giấy tờ, phương tiện tạm giữ; các bước của quy trình tương ứng. Bước sau chỉ mở khi đã lập bước trước. */
+const tenMau = ma => BIEU_MAU.find(M => M.ma === ma).ten;
+const bmKeTiep = () => bmBuoc(bmLuot).find(m => !bmChonMa.includes(m));
 function veChonMau() {
-  const k = $("bmChonMau"), giu = bmGiu(bmLuot), T = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
+  const k = $("bmChonMau"), giu = bmGiu(bmLuot), buoc = bmBuoc(bmLuot), ke = bmKeTiep(), T = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
   const nut = (chu, lop, lam) => { const y = T("button", lop, chu); y.type = "button"; y.onclick = lam; return y; };
-  k.textContent = ""; k.append(T("h2", "", "Biểu mẫu của lượt này"));
-  const da = T("div", "bm-goi"); BIEU_MAU.filter(M => bmChonMa.includes(M.ma)).forEach(M => { const y = nut(M.ten, M.ma === bmDang ? "chon" : "", () => { moMau(M.ma); }); y.dataset.mau = M.ma; y.setAttribute("aria-pressed", M.ma === bmDang); y.append(T("small", "", M.mau)); da.append(y); }); k.append(da);
-  const con = BIEU_MAU.filter(M => !bmChonMa.includes(M.ma));
-  if (con.length) {
-    k.append(T("h2", "bm-tiep", "Lập tiếp từ biên bản vi phạm hành chính"));
-    const n = T("div", "bm-goi"); con.forEach(M => { const y = nut("+ " + M.ten, "", () => themMau(M.ma)); y.dataset.them = M.ma; y.append(T("small", "", M.mau)); n.append(y); }); k.append(n);
-  }
+  k.textContent = ""; k.append(T("h2", "", "Giấy tờ, phương tiện bị tạm giữ"));
+  const g = T("div", "chon-nhieu"); g.id = "bmTamGiu"; TAM_GIU.forEach(t => { const y = nut(t, giu.includes(t) ? "chon" : "", () => doiTamGiu(t)); y.setAttribute("aria-pressed", giu.includes(t)); g.append(y); }); k.append(g);
+  k.append(T("h2", "bm-tiep", buoc.length === 3 ? "Quy trình tạm giữ xe" : buoc.length === 2 ? "Quy trình tạm giữ giấy tờ" : "Không tạm giữ"));
+  const da = T("div", "bm-goi"); buoc.forEach((ma, i) => {
+    const co = bmChonMa.includes(ma), y = nut(`${i + 1}. ${tenMau(ma)}`, ma === bmDang ? "chon" : "", () => co ? moMau(ma) : themMau(ma));
+    y.dataset.mau = ma; y.setAttribute("aria-pressed", ma === bmDang); y.disabled = !co && ma !== ke;
+    y.append(T("small", "", BIEU_MAU.find(M => M.ma === ma).mau + (ma === bmDang ? ". Đang mở" : co ? ". Đã lập" : ma === ke ? ". Bấm để lập tiếp" : `. Lập sau bước ${i}`))); da.append(y);
+  }); k.append(da);
   const duoi = T("div", "nut"); if (bmChonMa.length > 1) duoi.append(nut(`Xuất Word cả ${bmChonMa.length} biểu mẫu`, "", () => xuatWord(true))); if (bmDang !== "MBB01") duoi.append(nut("Bỏ biểu mẫu đang mở", "nguy", boMau)); if (duoi.children.length) k.append(duoi);
   k.append(T("p", "goi-y", "Theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP. Thể thức theo Nghị định 30/2020/NĐ-CP. Ô để trống được in dòng chấm để ghi tay."));
-  if (bmDang !== "MBB01" && !(bmDang === "MBB26" ? giu.includes("Phương tiện") : giu.length)) k.append(T("p", "goi-y do", bmDang === "MBB26" ? "Chưa chọn phương tiện bị tạm giữ. Chọn ở mục Tạm giữ bên dưới." : "Chưa chọn giấy tờ, phương tiện bị tạm giữ. Chọn ở mục Tạm giữ bên dưới."));
+  const tiep = $("bmTiep"); tiep.textContent = ""; if (ke) tiep.append(nut(`Lập tiếp bước ${buoc.indexOf(ke) + 1}: ${tenMau(ke)}`, "", () => themMau(ke)));
 }
 function moMau(ma) { bmDang = ma; $("bmBao").classList.add("an"); veChonMau(); hienNhomBm(); document.querySelectorAll("#bmNoiDung [data-nhom]").forEach(e => { e.open = NHOM_MO[ma].includes(e.dataset.nhom); }); $("bmNoiDung").parentElement.scrollTop = 0; }
 /* Lập mẫu tiếp theo: lưu biên bản trước, rồi mở mẫu mới dùng chung dữ liệu */
 async function themMau(ma) {
-  const cu = bmChonMa.slice(); bmChonMa = BIEU_MAU.map(M => M.ma).filter(m => cu.includes(m) || m === ma);
+  const cu = bmChonMa.slice(); bmChonMa = bmBuoc(bmLuot).filter(m => cu.includes(m) || m === ma);
   try { await luuBm(); } catch (e) { bmChonMa = cu; return baoBm("Chưa lưu được: " + e.message + ".", "loi"); }
   moMau(ma);
   const b = docBm(), t = [["sobb", "số biên bản"], ["giolap", "giờ lập biên bản"]].filter(([k]) => !b[k]).map(x => x[1]), g = [];
@@ -13473,14 +13478,16 @@ async function boMau() {
   try { await luuBm(); } catch (e) { bmChonMa = cu; return baoBm("Chưa lưu được: " + e.message + ".", "loi"); }
   moMau("MBB01");
 }
-function veTamGiuBm() { const g = bmGiu(bmLuot); [...$("bmTamGiu").children].forEach(y => { const c = g.includes(y.textContent); y.classList.toggle("chon", c); y.setAttribute("aria-pressed", c); }); }
 /* Đổi giấy tờ, phương tiện tạm giữ ngay trên biểu mẫu; giữ nguyên phần mô tả đã sửa của các mục còn lại */
 function doiTamGiu(t) {
   const l = bmLuot, cu = bmGiu(l), moi = TAM_GIU.filter(x => x === t ? !cu.includes(x) : cu.includes(x)), giay = ds => ds.filter(x => x !== "Phương tiện"), dong = $("bm_giugt").value.split("\n");
-  l.tamgiu = moi.join("; "); const m = bmMacDinh(l, {}, {}), md = m.giugt.split("\n");
+  /* đổi quy trình: mẫu đã lập không còn trong quy trình mới thì hỏi trước khi bỏ */
+  const con = bmBuoc({ tamgiu: moi.join("; ") }), bo = bmChonMa.filter(m => !con.includes(m));
+  if (bo.length && !confirm(`Bỏ "${t}" thì quy trình không còn: ${bo.map(tenMau).join("; ")}. Bỏ biểu mẫu này khỏi lượt?`)) return;
+  bmChonMa = bmChonMa.filter(m => con.includes(m)); l.tamgiu = moi.join("; "); const m = bmMacDinh(l, {}, {}), md = m.giugt.split("\n");
   $("bm_giugt").value = giay(moi).map((x, i) => giay(cu).includes(x) ? dong[giay(cu).indexOf(x)] || "" : md[i] || "").join("\n");
   if (t === "Phương tiện") $("bm_giupt").value = m.giupt;
-  bmGoc.giupt = m.giupt; bmGoc.giugt = m.giugt; veTamGiuBm(); veChonMau();
+  bmGoc.giupt = m.giupt; bmGoc.giugt = m.giugt; if (bo.includes(bmDang)) moMau("MBB01"); else veChonMau();
 }
 const docBm = () => Object.fromEntries(NHOM_BM.flatMap(g => g.o).map(([ma]) => [ma, $("bm_" + ma).value.trim()]));
 /* Chỉ lưu ô khác giá trị gốc, để sửa lượt thì biểu mẫu nhận dữ liệu mới. Riêng ô ghi nhớ luôn lưu cùng lượt, để đổi người ký về sau không làm đổi biên bản cũ. */
@@ -13608,7 +13615,7 @@ $("nutXuat").onclick = async () => {
     if (l.anhgplx) { zip.file(`anh/${l.id}_gplx.jpg`, l.anhgplx.split(",")[1], { base64: true }); soAnh++; }
   }
   let soBm = 0; const nhoBm = await layNhoBm();
-  for (const l of ds) if (l.bm && l.ketqua === "Có vi phạm") { const b = bmDuMau((await duLieuBm(l, c, nhoBm)).b, l.bm.chon); for (const M of bmChon(b)) { zip.file("bieu-mau/" + bmTenTep(M, l), await taoDocx(dungMau(M.ma, l, b), M.ten)); soBm++; } }
+  for (const l of ds) if (l.bm && l.ketqua === "Có vi phạm") { const b = bmDuMau((await duLieuBm(l, c, nhoBm)).b, bmBuoc(l).filter(m => l.bm.chon.includes(m))); for (const M of bmChon(b)) { zip.file("bieu-mau/" + bmTenTep(M, l), await taoDocx(dungMau(M.ma, l, b), M.ten)); soBm++; } }
   const dsVp = ds.filter(l => l.ketqua === "Có vi phạm"), vp = dsVp.length, soHv = dsVp.reduce((n, l) => n + dsHanhVi(l).length, 0);
   zip.file("du_lieu.json", JSON.stringify({ phienBan: PHIEN_BAN, xuat: d.toISOString(), ca: c, hanhVi: Object.fromEntries(dsVp.map(l => [l.id, dsHanhVi(l)])), cot: COT.map(x => x[0]), dong: ds.map(l => COT.map(x => { const v = x[1](l, c); return v == null ? "" : String(v); })) }));
   zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Số hành vi vi phạm: ${soHv}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Số biên bản, quyết định (thư mục bieu-mau): ${soBm}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));

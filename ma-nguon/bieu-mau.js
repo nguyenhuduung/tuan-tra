@@ -8,9 +8,12 @@
    nên hai bản luôn giống nhau. Ô chưa có dữ liệu in dòng chấm để ghi tay; app không tự đoán. */
 const BIEU_MAU = [
   { ma: "MBB01", ten: "Biên bản vi phạm hành chính", mau: "Mẫu biên bản số 01", tep: "BienBanVPHC" },
-  { ma: "MQD20", ten: "Quyết định tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu quyết định số 20", tep: "QuyetDinhTamGiu" },
-  { ma: "MBB26", ten: "Biên bản niêm phong tang vật, phương tiện bị tạm giữ", mau: "Mẫu biên bản số 26", tep: "BienBanNiemPhong" }
+  { ma: "MBB26", ten: "Biên bản niêm phong tang vật, phương tiện bị tạm giữ", mau: "Mẫu biên bản số 26", tep: "BienBanNiemPhong" },
+  { ma: "MQD20", ten: "Quyết định tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu quyết định số 20", tep: "QuyetDinhTamGiu" }
 ];
+/* Quy trình lập biểu mẫu. Tạm giữ xe (có hoặc không kèm giấy tờ): biên bản vi phạm, biên bản niêm phong, quyết định tạm giữ.
+   Chỉ tạm giữ giấy tờ: biên bản vi phạm, quyết định tạm giữ. Không tạm giữ: chỉ biên bản vi phạm. */
+function bmBuoc(l) { const g = String(l.tamgiu || "").split("; ").filter(Boolean); return !g.length ? ["MBB01"] : g.includes("Phương tiện") ? ["MBB01", "MBB26", "MQD20"] : ["MBB01", "MQD20"]; }
 const LY_DO_GIU = [
   "Để xác minh tình tiết mà nếu không tạm giữ thì không có căn cứ ra quyết định xử phạt (điểm a khoản 1 Điều 125 Luật Xử lý vi phạm hành chính).",
   "Để ngăn chặn ngay hành vi vi phạm hành chính mà nếu không tạm giữ thì sẽ gây hậu quả nghiêm trọng cho xã hội (điểm b khoản 1 Điều 125 Luật Xử lý vi phạm hành chính).",
