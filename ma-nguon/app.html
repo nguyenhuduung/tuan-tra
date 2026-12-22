@@ -3087,7 +3087,7 @@ function veChonMau() {
   const con = BIEU_MAU.filter(M => !bmChonMa.includes(M.ma));
   if (con.length) {
     k.append(T("h2", "bm-tiep", "Lập tiếp từ biên bản vi phạm hành chính"));
-    const n = T("div", "bm-goi"); con.sort((a, b) => (a.ma === "MBB15") - (b.ma === "MBB15")).forEach(M => { const y = nut("+ " + M.ten, "", () => themMau(M.ma)); y.dataset.them = M.ma; y.append(T("small", "", M.mau + (M.ma === "MBB15" ? ". Chỉ lập khi tạm giữ không cùng thời điểm lập biên bản vi phạm hành chính" : ""))); n.append(y); }); k.append(n);
+    const n = T("div", "bm-goi"); con.forEach(M => { const y = nut("+ " + M.ten, "", () => themMau(M.ma)); y.dataset.them = M.ma; y.append(T("small", "", M.mau)); n.append(y); }); k.append(n);
   }
   const duoi = T("div", "nut"); if (bmChonMa.length > 1) duoi.append(nut(`Xuất Word cả ${bmChonMa.length} biểu mẫu`, "", () => xuatWord(true))); if (bmDang !== "MBB01") duoi.append(nut("Bỏ biểu mẫu đang mở", "nguy", boMau)); if (duoi.children.length) k.append(duoi);
   k.append(T("p", "goi-y", "Theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP. Thể thức theo Nghị định 30/2020/NĐ-CP. Ô để trống được in dòng chấm để ghi tay."));
@@ -3101,7 +3101,6 @@ async function themMau(ma) {
   moMau(ma);
   const b = docBm(), t = [["sobb", "số biên bản"], ["giolap", "giờ lập biên bản"]].filter(([k]) => !b[k]).map(x => x[1]), g = [];
   if (t.length) g.push("Biên bản vi phạm hành chính chưa có " + t.join(", ") + ", phần căn cứ của biểu mẫu này in dòng chấm.");
-  if (ma === "MBB15") g.push("Danh mục tạm giữ chuyển từ biên bản vi phạm hành chính sang biên bản tạm giữ. Nếu đã xuất biểu mẫu khác thì xuất lại.");
   if (ma === "MBB26" && cu.includes("MQD20")) g.push("Quyết định tạm giữ có thêm mục về việc niêm phong. Nếu đã xuất quyết định thì xuất lại.");
   if (g.length) baoBm(g.join(" "));
 }
@@ -3136,7 +3135,7 @@ $("bmDong").onclick = async () => {
 };
 $("bmLuu").onclick = async () => { try { await luuBm(); const t = bmThieu(bmLuot, bmDuMau(docBm(), [bmDang])); baoBm("Đã lưu." + (t.length ? " Chưa có: " + t.join(", ") + "." : ""), t.length ? "" : "ok"); } catch (e) { baoBm("Chưa lưu được: " + e.message + ".", "loi"); } };
 /* Mặc định chỉ dựng mẫu đang mở; ca = true thì dựng mọi mẫu đã lập của lượt */
-function dungCacMau(ca) { const b = bmDuMau(docBm(), bmChonMa); return bmChon(b).filter(M => ca || M.ma === bmDang).map(M => ({ M, khoi: dungMau(M.ma, bmLuot, b, bmChonMa.includes("MBB15")) })); }
+function dungCacMau(ca) { const b = bmDuMau(docBm(), bmChonMa); return bmChon(b).filter(M => ca || M.ma === bmDang).map(M => ({ M, khoi: dungMau(M.ma, bmLuot, b) })); }
 $("bmMoXem").onclick = () => { const k = $("bmTrang"); k.textContent = ""; dungCacMau().forEach(x => k.append(veMau(x.khoi))); $("bmXem").classList.remove("an"); k.scrollTop = 0; };
 $("bmXemDong").onclick = () => $("bmXem").classList.add("an");
 $("bmIn").onclick = () => { const k = $("inBm"); k.textContent = ""; dungCacMau().forEach(x => k.append(veMau(x.khoi))); document.body.classList.add("in-bm"); window.print(); };
@@ -3246,7 +3245,7 @@ $("nutXuat").onclick = async () => {
     if (l.anhgplx) { zip.file(`anh/${l.id}_gplx.jpg`, l.anhgplx.split(",")[1], { base64: true }); soAnh++; }
   }
   let soBm = 0; const nhoBm = await layNhoBm();
-  for (const l of ds) if (l.bm && l.ketqua === "Có vi phạm") { const b = bmDuMau((await duLieuBm(l, c, nhoBm)).b, l.bm.chon); for (const M of bmChon(b)) { zip.file("bieu-mau/" + bmTenTep(M, l), await taoDocx(dungMau(M.ma, l, b, b.chon.includes("MBB15")), M.ten)); soBm++; } }
+  for (const l of ds) if (l.bm && l.ketqua === "Có vi phạm") { const b = bmDuMau((await duLieuBm(l, c, nhoBm)).b, l.bm.chon); for (const M of bmChon(b)) { zip.file("bieu-mau/" + bmTenTep(M, l), await taoDocx(dungMau(M.ma, l, b), M.ten)); soBm++; } }
   const dsVp = ds.filter(l => l.ketqua === "Có vi phạm"), vp = dsVp.length, soHv = dsVp.reduce((n, l) => n + dsHanhVi(l).length, 0);
   zip.file("du_lieu.json", JSON.stringify({ phienBan: PHIEN_BAN, xuat: d.toISOString(), ca: c, hanhVi: Object.fromEntries(dsVp.map(l => [l.id, dsHanhVi(l)])), cot: COT.map(x => x[0]), dong: ds.map(l => COT.map(x => { const v = x[1](l, c); return v == null ? "" : String(v); })) }));
   zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Số hành vi vi phạm: ${soHv}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Số biên bản, quyết định (thư mục bieu-mau): ${soBm}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));

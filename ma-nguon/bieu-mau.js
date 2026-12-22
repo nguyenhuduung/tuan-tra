@@ -1,14 +1,13 @@
 /* ===================== BIÊN BẢN, QUYẾT ĐỊNH =====================
    Biểu mẫu theo Phụ lục Nghị định 118/2021/NĐ-CP, đã sửa đổi bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP:
    - Mẫu biên bản số 01 (biên bản vi phạm hành chính): bản thay thế ban hành kèm theo Nghị định 190/2025/NĐ-CP.
-   - Mẫu biên bản số 15 (biên bản tạm giữ), số 26 (biên bản niêm phong), Mẫu quyết định số 20 (quyết định tạm giữ):
+   - Mẫu biên bản số 26 (biên bản niêm phong), Mẫu quyết định số 20 (quyết định tạm giữ):
      bản của Nghị định 118/2021/NĐ-CP, thay cụm từ theo khoản 15 Điều 1 Nghị định 190/2025/NĐ-CP.
    Thể thức, kỹ thuật trình bày theo Phụ lục I Nghị định 30/2020/NĐ-CP: khổ A4, lề, cỡ chữ, đường kẻ, số trang.
    Mỗi mẫu dựng một lần thành danh sách khối (đoạn, dòng điền, bảng, ô ký). Danh sách này vẽ ra trang xem trước và ghi ra file Word,
    nên hai bản luôn giống nhau. Ô chưa có dữ liệu in dòng chấm để ghi tay; app không tự đoán. */
 const BIEU_MAU = [
   { ma: "MBB01", ten: "Biên bản vi phạm hành chính", mau: "Mẫu biên bản số 01", tep: "BienBanVPHC" },
-  { ma: "MBB15", ten: "Biên bản tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu biên bản số 15", tep: "BienBanTamGiu" },
   { ma: "MQD20", ten: "Quyết định tạm giữ tang vật, phương tiện, giấy phép, chứng chỉ hành nghề", mau: "Mẫu quyết định số 20", tep: "QuyetDinhTamGiu" },
   { ma: "MBB26", ten: "Biên bản niêm phong tang vật, phương tiện bị tạm giữ", mau: "Mẫu biên bản số 26", tep: "BienBanNiemPhong" }
 ];
@@ -25,14 +24,14 @@ const NHOM_BM = [
   { ten: "Hành vi, ý kiến", o: [["hanhvi", "Hành vi vi phạm hành chính", "dai"], ["dieukhoan", "Quy định tại", "dai"], ["thiethai", "Cá nhân, tổ chức bị thiệt hại (nếu có)", "chu"], ["ykvp", "Ý kiến trình bày của người vi phạm", "dai"], ["ykck", "Ý kiến của đại diện chính quyền, người chứng kiến (nếu có)", "dai"], ["ykth", "Ý kiến của cá nhân, tổ chức bị thiệt hại (nếu có)", "dai"]] },
   { ten: "Người chứng kiến, đại diện chính quyền, phiên dịch", o: [["ckten", "Người chứng kiến", "chu"], ["cknghe", "Nghề nghiệp", "chu"], ["ckdc", "Địa chỉ", "chu"], ["cqten", "Đại diện chính quyền", "chu"], ["cqcv", "Chức vụ", "chu"], ["cqcq", "Cơ quan", "chu"], ["pdten", "Người phiên dịch", "chu"], ["pdnghe", "Nghề nghiệp", "chu"], ["pddc", "Địa chỉ", "chu"]] },
   { ten: "Giải trình, hẹn làm việc", o: [["giaitrinh", "Quyền giải trình (khoản 1 Điều 61)", ["Để trống, ghi tay", "Không được quyền giải trình", "Được quyền giải trình", "Có hành vi được, có hành vi không"]], ["gtkhong", "Hành vi không được giải trình, quy định tại", "dai", "Chỉ ghi khi biên bản có nhiều hành vi"], ["gtduoc", "Hành vi được giải trình, quy định tại", "dai", "Chỉ ghi khi biên bản có nhiều hành vi"], ["gtnguoi", "Chức danh, cơ quan của người có thẩm quyền xử phạt", "chu"], ["hengio", "Yêu cầu có mặt vào", "gio"], ["hennoi", "Địa điểm làm việc", "chu"], ["dientu", "Nhận biên bản, quyết định bằng phương thức điện tử (số điện thoại, thư điện tử, tài khoản định danh)", "chu"], ["khongky", "Mục \"không ký biên bản\"", ["Không in", "In để ghi tay"]]] },
-  { ten: "Tạm giữ", o: [["giupt", "Phương tiện: tình trạng, đặc điểm", "dai", "Để trống nếu không tạm giữ"], ["giugt", "Giấy tờ: tình trạng, đặc điểm", "dai", "Để trống nếu không tạm giữ"], ["giughi", "Ghi chú", "chu"], ["sobbtg", "Số biên bản tạm giữ (nếu lập riêng)", "chu"], ["giolaptg", "Bắt đầu lập biên bản tạm giữ (nếu lập riêng)", "gio"], ["gioxongtg", "Lập xong biên bản tạm giữ", "gio"]] },
+  { ten: "Tạm giữ", o: [["giupt", "Phương tiện: tình trạng, đặc điểm", "dai", "Để trống nếu không tạm giữ"], ["giugt", "Giấy tờ: tình trạng, đặc điểm", "dai", "Để trống nếu không tạm giữ"], ["giughi", "Ghi chú", "chu"]] },
   { ten: "Quyết định tạm giữ", o: [["soqd", "Số quyết định", "chu"], ["qdcqtren", "Tên cơ quan chủ quản trực tiếp", "chu"], ["qdcq", "Tên cơ quan ra quyết định", "chu"], ["diadanh", "Địa danh", "chu"], ["ngayqd", "Ngày ra quyết định", "ngay"], ["qdthamquyen", "Thẩm quyền ban hành (chức danh và cơ quan)", "chu", "Ví dụ: Trạm trưởng Trạm Cảnh sát giao thông ..."], ["gqxp", "Số quyết định giao quyền xử phạt (nếu có)", "chu"], ["gqxpngay", "Ngày quyết định giao quyền", "ngay"], ["lydogiu", "Lý do tạm giữ", "dai", "", "lydo"], ["hangiu", "Thời hạn tạm giữ", "chu", "Ví dụ: 07 ngày làm việc"], ["giutu", "Từ ngày", "ngay"], ["giuden", "Đến ngày", "ngay"], ["noigiu", "Địa điểm tạm giữ", "chu"], ["qdthuchien", "Gửi cho (để tổ chức thực hiện)", "chu"], ["qdphoihop", "Gửi cho (để biết và phối hợp thực hiện)", "chu"], ["kychucvu", "Chức vụ của người ký", "chu"], ["kyten", "Họ và tên người ký", "chu"]] },
   { ten: "Niêm phong", o: [["sobbnp", "Số biên bản niêm phong", "chu"], ["giolapnp", "Bắt đầu lập biên bản niêm phong", "gio"], ["gioxongnp", "Lập xong biên bản niêm phong", "gio"], ["noinp", "Địa điểm lập biên bản niêm phong", "chu"], ["gdten", "Người thành niên trong gia đình người vi phạm (khi người vi phạm vắng mặt)", "chu"], ["gdnghe", "Nghề nghiệp", "chu"], ["gddc", "Địa chỉ", "chu"], ["bqten", "Người bảo quản tang vật, phương tiện", "chu"], ["bqcv", "Chức vụ", "chu"], ["bqcq", "Cơ quan", "chu"], ["npdd", "Đặc điểm niêm phong", "dai", "Vị trí dán niêm phong, tình trạng khi niêm phong"], ["npyk", "Ý kiến bổ sung khác (nếu có)", "dai"]] }
 ];
 const BM_NHO = ["cqtren", "cq", "cbcq", "linhvuc", "cbchucvu", "gtnguoi", "hennoi", "qdcqtren", "qdcq", "diadanh", "qdthamquyen", "noigiu", "qdthuchien", "qdphoihop", "kychucvu", "kyten", "bqten", "bqcv", "bqcq"];
 /* Nhóm ô nhập dùng cho từng mẫu (không ghi ở đây thì mẫu nào cũng dùng) và nhóm mở sẵn khi lập mẫu đó */
-const NHOM_CUA_MAU = { "Cơ quan, cán bộ lập biên bản": ["MBB01", "MBB15", "MBB26"], "Hành vi, ý kiến": ["MBB01", "MBB15"], "Người chứng kiến, đại diện chính quyền, phiên dịch": ["MBB01", "MBB15", "MBB26"], "Quyết định tạm giữ": ["MQD20"], "Niêm phong": ["MBB26"], "Giải trình, hẹn làm việc": ["MBB01", "MBB15"] };
-const NHOM_MO = { MBB01: ["Cơ quan, cán bộ lập biên bản", "Số, thời gian, địa điểm"], MBB15: ["Tạm giữ"], MQD20: ["Tạm giữ", "Quyết định tạm giữ"], MBB26: ["Tạm giữ", "Niêm phong"] };
+const NHOM_CUA_MAU = { "Cơ quan, cán bộ lập biên bản": ["MBB01", "MBB26"], "Hành vi, ý kiến": ["MBB01"], "Người chứng kiến, đại diện chính quyền, phiên dịch": ["MBB01", "MBB26"], "Quyết định tạm giữ": ["MQD20"], "Niêm phong": ["MBB26"], "Giải trình, hẹn làm việc": ["MBB01"] };
+const NHOM_MO = { MBB01: ["Cơ quan, cán bộ lập biên bản", "Số, thời gian, địa điểm"], MQD20: ["Tạm giữ", "Quyết định tạm giữ"], MBB26: ["Tạm giữ", "Niêm phong"] };
 
 /* Câu trong danh mục có phần "Phạt tiền từ ... thực hiện hành vi": biên bản chỉ ghi hành vi, chưa ghi mức phạt */
 function gonHanhVi(t) {
@@ -83,20 +82,19 @@ const bNhieu = (gt, so) => String(gt || "").trim() ? String(gt).trim().split(/\n
 const bKy = (...o) => ({ k: "k", o });
 function bmDau(cqTren, cq, so, mau, diaDanhNgay) { return { k: "dau", cqTren, cq, so, mau, diaDanhNgay }; }
 
-function dungMau(ma, l, b, coTg) {
+function dungMau(ma, l, b) {
   const M = BIEU_MAU.find(x => x.ma === ma), tc = b.doituong === "Tổ chức", ong = tc ? "tổ chức" : "ông (bà)", ong2 = tc ? "Tổ chức" : "Ông (bà)", ca = tc ? "người đại diện của tổ chức" : "cá nhân", caTc = tc ? "tổ chức" : "cá nhân";
   const nguoi = tc ? (b.tcuq || b.tcdd) : l.ten, bt = tc ? b.tctten : l.ten, do_ = bmDoGiu(l, b), r = [];
   const loaiGiu = do_.pt.length && do_.gt.length ? "tang vật, phương tiện vi phạm hành chính và giấy phép, chứng chỉ hành nghề" : do_.gt.length ? "giấy phép, chứng chỉ hành nghề" : do_.pt.length ? "tang vật, phương tiện vi phạm hành chính" : "tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề";
   const them = (...x) => x.forEach(y => Array.isArray(y) ? r.push(...y) : r.push(y));
   const soTt = (n, x) => n ? n + ". " + x : x;
-  /* Phần thông tin cá nhân, tổ chức dùng chung cho cả bốn mẫu */
+  /* Phần thông tin cá nhân, tổ chức dùng chung cho các mẫu */
   const thongTin = (n, uyQuyen) => tc
     ? [bO(soTt(n, "Tên của tổ chức:"), b.tctten), bO("Địa chỉ trụ sở chính:", b.tcdc), bO("Mã số doanh nghiệp:", b.tcms), bO("Số GCN đăng ký đầu tư/doanh nghiệp hoặc GP thành lập/đăng ký hoạt động:", b.tcgp), bO("Ngày cấp:", b.tcgpngay ? bmNgay(b.tcgpngay) : "", "Nơi cấp:", b.tcgpnoi), bO("Người đại diện theo pháp luật:", b.tcdd, "Giới tính:", b.tcddgt), bO("Chức danh:", b.tcddcd)].concat(uyQuyen ? [bO("Người đại diện theo ủy quyền:", b.tcuq, "Giới tính:", b.tcuqgt)] : [])
     : [bO(soTt(n, "Họ và tên:"), l.ten, "Giới tính:", l.gioitinh), bO("Ngày, tháng, năm sinh:", l.ngaysinh, "Quốc tịch:", l.quoctich), bO("Nghề nghiệp:", b.nghe), bO("Nơi ở hiện tại:", b.noio), bO("Số định danh cá nhân/Hộ chiếu:", l.cccd), bO("Ngày cấp:", l.ngaycap, "Nơi cấp:", l.cccdnoicap)];
   const giaoTrucTiep = (loai, nhan) => [{ k: "sang" }, bD(`${loai} đã giao trực tiếp cho ${ca} ${loai === "Biên bản" ? "vi phạm" : "bị áp dụng biện pháp ngăn chặn tạm giữ " + loaiGiu} vào hồi ${bmGio("")}`), bKy(null, [nhan, "(Ký, ghi rõ họ và tên)", ""])];
   const bang = (dau, rong, ds, lay) => ({ k: "t", dau, rong, dong: (ds.length ? ds : [{}]).map((x, i) => lay(x, i).map(y => y || "")) });
   const lapXong = (gio, soBan, giao) => bD(`Biên bản lập xong hồi ${bmGio(gio)}, gồm ${bmCham(b.soto, 4)} tờ, được lập thành ${soBan} bản có nội dung và giá trị như nhau; đã đọc lại cho những người có tên nêu trên cùng nghe, công nhận là đúng và cùng ký tên dưới đây; ${giao}`);
-  const soGiu = coTg ? { so: b.sobbtg, duoi: "BB-TG", ngay: b.giolaptg } : { so: b.sobb, duoi: "BB-VPHC", ngay: b.giolap };
   const cotGiu = ["STT", "Tên tang vật, phương tiện vi phạm hành chính", "Đơn vị tính", "Số lượng", "Chủng loại", "Tình trạng, đặc điểm", "Ghi chú"], rongGiu = [9, 23, 10, 10, 13, 24, 11];
   const dongGiu = (x, i) => [x.ten ? String(i + 1) : "", x.ten, x.dvt, x.sl, x.loai, x.dd, x.ghi];
   const kyVp = [tc ? "NGƯỜI ĐẠI DIỆN\nCỦA TỔ CHỨC VI PHẠM" : "CÁ NHÂN VI PHẠM", "(Ký, ghi rõ họ và tên)", ""];
@@ -116,7 +114,7 @@ function dungMau(ma, l, b, coTg) {
     them(bD(`8. Chúng tôi đã yêu cầu ${caTc} vi phạm chấm dứt ngay hành vi vi phạm.`));
     const coGiu = do_.pt.length + do_.gt.length > 0;
     them(bO("9. Các biện pháp ngăn chặn và bảo đảm xử lý vi phạm hành chính được áp dụng (nếu có), gồm:", coGiu ? "Tạm giữ " + loaiGiu + "." : ""));
-    if (coGiu && !coTg) them(bD("Tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề bị tạm giữ, gồm:"), bang(["STT", "Tên TVPTVPHC, GP, CCHN", "ĐVT", "Số lượng", "Chủng loại", "Tình trạng, đặc điểm", "Ghi chú"], rongGiu, do_.pt.concat(do_.gt), dongGiu), bD("Ngoài những tang vật, phương tiện vi phạm hành chính và các giấy tờ nêu trên, chúng tôi không tạm giữ thêm thứ gì khác."));
+    if (coGiu) them(bD("Tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề bị tạm giữ, gồm:"), bang(["STT", "Tên TVPTVPHC, GP, CCHN", "ĐVT", "Số lượng", "Chủng loại", "Tình trạng, đặc điểm", "Ghi chú"], rongGiu, do_.pt.concat(do_.gt), dongGiu), bD("Ngoài những tang vật, phương tiện vi phạm hành chính và các giấy tờ nêu trên, chúng tôi không tạm giữ thêm thứ gì khác."));
     const kg = /^Không được|không$/.test(b.giaitrinh), dg = /^Được|^Có/.test(b.giaitrinh), o = x => x ? "☒" : "☐", nd = (c, t) => c ? (t ? " " + t : /^Có/.test(b.giaitrinh) ? " " + ".".repeat(60) : "") : b.giaitrinh === "Để trống, ghi tay" ? " " + ".".repeat(60) : "";
     const nhieuHv = dsHanhVi(l).length > 1 || b.giaitrinh === "Để trống, ghi tay" || b.gtkhong || b.gtduoc, duoi = nhieuHv ? " đối với hành vi vi phạm quy định tại" : "";
     them(bD("10. Quyền và thời hạn giải trình:"), bD(`a) Không được quyền giải trình (do không thuộc trường hợp quy định tại khoản 1 Điều 61 Luật Xử lý vi phạm hành chính): ${o(kg)}${duoi}${nhieuHv ? nd(kg, b.gtkhong) || " " + ".".repeat(30) : ""}`), bD(`b) Được quyền giải trình (do thuộc trường hợp quy định tại khoản 1 Điều 61 Luật Xử lý vi phạm hành chính): ${o(dg)}${duoi}${nhieuHv ? nd(dg, b.gtduoc) || " " + ".".repeat(30) : ""}`));
@@ -127,21 +125,11 @@ function dungMau(ma, l, b, coTg) {
     if (b.khongky === "In để ghi tay") them(bO(`Lý do ông (bà) ${bmCham(nguoi)} ${ca} vi phạm không ký biên bản:`, ""), bO(`Lý do ông (bà) ${bmCham(b.ckten || b.cqten)} ${b.ckten || !b.cqten ? "người chứng kiến" : "đại diện chính quyền cấp xã"} không ký xác nhận:`, ""));
     them(bKy(kyVp, ["NGƯỜI LẬP BIÊN BẢN", "(Ký, ghi rõ chức vụ, họ và tên)", ""]), bKy(["CÁ NHÂN/NGƯỜI ĐẠI DIỆN\nCỦA TỔ CHỨC BỊ THIỆT HẠI", "(Ký, ghi rõ họ và tên)", ""], ["ĐẠI DIỆN CHÍNH QUYỀN", "(Ký, ghi rõ chức vụ, họ và tên)", ""]), bKy(["NGƯỜI PHIÊN DỊCH", "(Ký, ghi rõ họ và tên)", ""], ["NGƯỜI CHỨNG KIẾN", "(Ký, ghi rõ họ và tên)", ""]), giaoTrucTiep("Biên bản", "NGƯỜI NHẬN BIÊN BẢN"));
   }
-  if (ma === "MBB15") {
-    them(bmDau(b.cqtren, b.cq, `Số: ${bmSo(b.sobbtg)}/BB-TG`, M.mau), bD([bB("BIÊN BẢN")], { giua: 1, to: 1 }), bD([bB("Tạm giữ tang vật, phương tiện vi phạm hành chính,\ngiấy phép, chứng chỉ hành nghề")], { giua: 1, gach: 1 }));
-    them(bD(`Hôm nay, hồi ${bmGio(b.giolaptg)}, tại ${bmCham(b.noilap, 60)}`), bD([bB("Chúng tôi gồm:")]), bD("1. Người có thẩm quyền lập biên bản:"), bO("Họ và tên:", b.cblap, "Chức vụ:", b.cbchucvu), bO("Cơ quan:", b.cbcq), bD("2. Với sự chứng kiến của:"), bO("Họ và tên:", b.ckten, "Nghề nghiệp:", b.cknghe), bO("Địa chỉ:", b.ckdc));
-    them(bD([bB(`Tiến hành tạm giữ và lập biên bản tạm giữ ${loaiGiu} của ${ong} có tên sau đây:`)]), thongTin(1));
-    them(bD("2. Tang vật, phương tiện vi phạm hành chính bị tạm giữ, gồm:"), bang(cotGiu, rongGiu, do_.pt, dongGiu), bD("3. Giấy phép, chứng chỉ hành nghề bị tạm giữ, gồm:"), bang(["STT", "Tên giấy phép, chứng chỉ hành nghề", "Số lượng", "Tình trạng, đặc điểm", "Ghi chú"], [9, 32, 11, 31, 17], do_.gt, (x, i) => [x.ten ? String(i + 1) : "", x.ten, x.sl, x.dd, x.ghi]));
-    them(bD("Ngoài những tang vật, phương tiện vi phạm hành chính và các giấy tờ nêu trên, chúng tôi không tạm giữ thêm thứ gì khác."), bD(`4. Ý kiến trình bày của ${ca} vi phạm:`), bNhieu(b.ykvp, 2), bD("5. Ý kiến trình bày của người chứng kiến (nếu có):"), bNhieu(b.ykck, 2), bD("6. Ý kiến bổ sung (nếu có):"), bNhieu("", 2));
-    them(lapXong(b.gioxongtg, bmCham(b.soban, 4), `giao cho ông (bà) ${bmCham(nguoi)} là ${ca} vi phạm 01 bản hoặc cha mẹ/người giám hộ của người chưa thành niên vi phạm 01 bản, 01 bản lưu hồ sơ.`));
-    if (b.khongky === "In để ghi tay") them(bO(`Lý do ông (bà) ${bmCham(nguoi)} ${ca} vi phạm không ký biên bản:`, ""));
-    them(bKy(kyVp, ["NGƯỜI LẬP BIÊN BẢN", "(Ký, ghi rõ chức vụ, họ và tên)", ""]), bKy(["NGƯỜI CHỨNG KIẾN", "(Ký, ghi rõ họ và tên)", ""], null), giaoTrucTiep("Biên bản", "NGƯỜI NHẬN BIÊN BẢN"));
-  }
   if (ma === "MQD20") {
     const n = tachNgay(b.ngayqd);
     them(bmDau(b.qdcqtren, b.qdcq, `Số: ${bmSo(b.soqd)}/QĐ-TG`, M.mau, `${bmCham(b.diadanh, 10)}, ngày ${n ? n.d : "...."} tháng ${n ? bmThang(n.m) : "...."} năm ${n ? n.y : "........"}`), bD([bB("QUYẾT ĐỊNH")], { giua: 1, to: 1 }), bD([bB("Tạm giữ tang vật, phương tiện vi phạm hành chính,\ngiấy phép, chứng chỉ hành nghề")], { giua: 1, gach: 1 }), bD([bB(b.qdthamquyen ? b.qdthamquyen.toUpperCase() : ".".repeat(60))], { giua: 1 }));
     them(bD([bI("Căn cứ Điều 125 Luật Xử lý vi phạm hành chính (sửa đổi, bổ sung năm 2020 và năm 2025);")]));
-    them(bD([bI(coTg ? `Căn cứ Biên bản số: ${bmSo(b.sobbtg)}/BB-TG lập ngày ${bmNgay(b.giolaptg)} tạm giữ tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề${b.gqxp ? ";" : "."}` : `Căn cứ Biên bản vi phạm hành chính số: ${bmSo(b.sobb)}/BB-VPHC lập ngày ${bmNgay(b.giolap)}${b.gqxp ? ";" : "."}`)]));
+    them(bD([bI(`Căn cứ Biên bản vi phạm hành chính số: ${bmSo(b.sobb)}/BB-VPHC lập ngày ${bmNgay(b.giolap)}${b.gqxp ? ";" : "."}`)]));
     if (b.gqxp) them(bD([bI(`Căn cứ Quyết định số: ${bmSo(b.gqxp)}/QĐ-GQXP ngày ${bmNgay(b.gqxpngay)} về việc giao quyền xử phạt vi phạm hành chính.`)]));
     them(bD([bB("QUYẾT ĐỊNH:")], { giua: 1 }), bD([bB("Điều 1.")]), bD(`1. Tạm giữ ${loaiGiu} đối với ${ong} có tên sau đây:`), thongTin(0));
     them(bD("2. Tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề bị tạm giữ theo biên bản tạm giữ kèm theo Quyết định này."), b.lydogiu ? bD("3. Lý do tạm giữ: " + b.lydogiu) : [bO("3. Lý do tạm giữ:", ""), bO("", "")]);
@@ -154,12 +142,12 @@ function dungMau(ma, l, b, coTg) {
   }
   if (ma === "MBB26") {
     them(bmDau(b.cqtren, b.cq, `Số: ${bmSo(b.sobbnp)}/BB-NPTG`, M.mau), bD([bB("BIÊN BẢN")], { giua: 1, to: 1 }), bD([bB("Niêm phong tang vật, phương tiện vi phạm hành chính\nbị tạm giữ theo thủ tục hành chính")], { giua: 1, gach: 1 }));
-    them(bD(coTg ? `Căn cứ Biên bản số: ${bmSo(b.sobbtg)}/BB-TG lập ngày ${bmNgay(b.giolaptg)} tạm giữ tang vật, phương tiện vi phạm hành chính, giấy phép, chứng chỉ hành nghề.` : `Căn cứ Biên bản vi phạm hành chính số: ${bmSo(b.sobb)}/BB-VPHC lập ngày ${bmNgay(b.giolap)}.`));
+    them(bD(`Căn cứ Biên bản vi phạm hành chính số: ${bmSo(b.sobb)}/BB-VPHC lập ngày ${bmNgay(b.giolap)}.`));
     them(bD(`Hôm nay, hồi ${bmGio(b.giolapnp)}, tại ${bmCham(b.noinp, 60)}`), bD([bB("Chúng tôi gồm:")]), bD("1. Người có thẩm quyền lập biên bản – Người niêm phong:"), bO("Họ và tên:", b.cblap, "Chức vụ:", b.cbchucvu), bO("Cơ quan:", b.cbcq));
     them(bD("2. Với sự chứng kiến của:"), bO("a) Họ và tên:", b.gdten, "Nghề nghiệp:", b.gdnghe), bO("Địa chỉ:", b.gddc), bO("b) Họ và tên:", b.ckten, "Nghề nghiệp:", b.cknghe), bO("Địa chỉ:", b.ckdc), bO("c) Họ và tên:", b.cqten, "Chức vụ:", b.cqcv), bO("Cơ quan/Tổ chức:", b.cqcq));
     them(bD(`3. ${ong2} vi phạm có tang vật, phương tiện vi phạm hành chính bị tạm giữ phải được niêm phong:`), thongTin(0));
     them(bD("4. Người có trách nhiệm bảo quản tang vật, phương tiện vi phạm hành chính bị tạm giữ phải niêm phong:"), bO("Họ và tên:", b.bqten, "Chức vụ:", b.bqcv), bO("Cơ quan:", b.bqcq));
-    them(bD([bB(`Tiến hành niêm phong và lập biên bản niêm phong tang vật, phương tiện vi phạm hành chính bị tạm giữ theo Biên bản số: ${bmSo(soGiu.so)}/${soGiu.duoi}.`)]), bD("1. Tang vật, phương tiện vi phạm hành chính niêm phong, gồm:"), bang(cotGiu, rongGiu, do_.pt.map(x => Object.assign({}, x, { dd: [x.dd, b.npdd].filter(Boolean).join(". ") })), dongGiu));
+    them(bD([bB(`Tiến hành niêm phong và lập biên bản niêm phong tang vật, phương tiện vi phạm hành chính bị tạm giữ theo Biên bản số: ${bmSo(b.sobb)}/BB-VPHC.`)]), bD("1. Tang vật, phương tiện vi phạm hành chính niêm phong, gồm:"), bang(cotGiu, rongGiu, do_.pt.map(x => Object.assign({}, x, { dd: [x.dd, b.npdd].filter(Boolean).join(". ") })), dongGiu));
     them(bD("2. Ý kiến bổ sung khác (nếu có):"), bNhieu(b.npyk, 2), bD(`3. Số tang vật, phương tiện vi phạm hành chính được niêm phong nêu trên đã giao cho ông (bà) ${bmCham(b.bqten)} thuộc cơ quan ${bmCham(b.bqcq)} chịu trách nhiệm bảo quản.`));
     them(lapXong(b.gioxongnp, "03", `giao cho ông (bà) ${bmCham(nguoi)} là ${ca} vi phạm 01 bản, giao cho ông (bà) ${bmCham(b.bqten)} là người bảo quản tang vật, phương tiện vi phạm hành chính được niêm phong 01 bản và 01 bản lưu hồ sơ.`));
     them(bKy(kyVp, ["NGƯỜI NIÊM PHONG", "(Ký, ghi rõ chức vụ, họ và tên)", ""]), bKy(["ĐẠI DIỆN CHÍNH QUYỀN", "(Ký, ghi rõ chức vụ, họ và tên)", ""], ["NGƯỜI BẢO QUẢN TANG VẬT,\nPHƯƠNG TIỆN", "(Ký, ghi rõ chức vụ, họ và tên)", ""]), bKy(["NGƯỜI CHỨNG KIẾN", "(Ký, ghi rõ họ và tên)", ""], null), giaoTrucTiep("Biên bản", "NGƯỜI NHẬN BIÊN BẢN"));
@@ -246,7 +234,6 @@ function bmThieu(l, b) {
   can(c.length, [["ten", "họ tên người vi phạm", l], ["cccd", "số định danh cá nhân", l], ["nghe", "nghề nghiệp"]]);
   can(c.some(x => x !== "MQD20"), [["cblap", "người lập biên bản"], ["cbchucvu", "chức vụ người lập"]]);
   can(c.includes("MBB01"), [["sobb", "số biên bản vi phạm hành chính"], ["giolap", "giờ lập biên bản"], ["hanhvi", "hành vi vi phạm"], ["dieukhoan", "điều khoản"]]);
-  can(c.includes("MBB15"), [["sobbtg", "số biên bản tạm giữ"], ["giolaptg", "giờ lập biên bản tạm giữ"]]);
   can(c.includes("MQD20"), [["soqd", "số quyết định"], ["ngayqd", "ngày ra quyết định"], ["qdthamquyen", "thẩm quyền ban hành"], ["lydogiu", "lý do tạm giữ"], ["hangiu", "thời hạn tạm giữ"], ["giutu", "ngày bắt đầu tạm giữ"], ["giuden", "ngày hết hạn tạm giữ"], ["noigiu", "địa điểm tạm giữ"], ["kyten", "người ký quyết định"]]);
   can(c.includes("MBB26"), [["sobbnp", "số biên bản niêm phong"], ["giolapnp", "giờ lập biên bản niêm phong"], ["bqten", "người bảo quản"]]);
   if (c.includes("MBB01") && b.giaitrinh === "Để trống, ghi tay") t.push("quyền giải trình");
