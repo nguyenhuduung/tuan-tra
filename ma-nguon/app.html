@@ -78,6 +78,62 @@ input.nghi,select.nghi,textarea.nghi{border-color:#c77700!important;background:#
 #chiTiet img{max-width:100%;border-radius:12px;margin:8px 0}
 #chiTiet .ct-chan{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 24px);border-top:1px solid var(--line)}
 #chiTiet .ct-chan button{flex:1}
+/* Biên bản, quyết định */
+#bieuMau,#bmXem{position:fixed;inset:0;height:100vh;height:100dvh;z-index:16;background:#f3f1ef;display:flex;flex-direction:column}
+#bmXem{z-index:17}
+.bm-tren{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;border-bottom:1px solid var(--line);font-family:Georgia,serif;font-size:18px;color:var(--red)}
+.bm-than{flex:1;overflow:auto;padding:12px 14px}
+.bm-duoi{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}
+.bm-duoi button{flex:1;padding-left:8px;padding-right:8px}
+#bmChonMau .bm-goi button{text-align:left}
+#bmChonMau .bm-goi button.chon{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red)}
+#bmChonMau .bm-goi small{display:block;color:var(--mu);font-weight:400;margin-top:2px}
+#bmChonMau .bm-tiep{margin-top:16px}
+#bmChonMau .bm-goi button:disabled{opacity:.55}
+.bm-nhom{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-top:10px}
+.bm-nhom summary{padding:10px 0;font-weight:700;color:var(--red);cursor:pointer}
+.bm-nhom[open]{padding-bottom:14px}
+.bm-nhom textarea{min-height:84px}
+.bm-goi{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bm-goi button{font-weight:400;font-size:13.5px;text-align:left}
+#bmXem .bm-than{background:#d9d5d1}
+.bm-trang{background:#fff;color:#000;font:13pt/1.35 "Times New Roman",Times,serif;letter-spacing:0;padding:26px 20px;margin:0 auto 16px;max-width:210mm;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.bm-trang p{margin:0 0 6pt;text-indent:1cm;text-align:justify;white-space:pre-line}
+.bm-trang p.giua{text-align:center;text-indent:0}
+#bmBao{margin:0 0 12px}
+.bm-trang p.to{font-size:14pt;margin-top:10pt}
+.bm-trang p.to{margin-bottom:0}
+.bm-trang .gach{display:table!important;margin-left:auto!important;margin-right:auto!important}
+.bm-trang .gach::after{content:"";display:block;width:40%;border-bottom:1px solid #000;margin:3px auto 4px}
+.bm-trang .gach.het::after{width:100%}
+.bm-trang p.bm-dong{display:flex;align-items:flex-end;gap:4px;text-align:left}
+.bm-trang p.bm-dong .bm-nhan:first-child{text-indent:1cm}
+.bm-trang p.bm-dong .bm-nhan:empty{display:none}
+.bm-trang .bm-nhan,.bm-trang .bm-gt{text-indent:0}
+.bm-trang .bm-gt{flex:1 1 auto}
+.bm-trang .bm-gt.trong{flex:1 1 60px;min-width:60px;height:1.2em;border-bottom:1.5px dotted #000}
+.bm-trang table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13pt;margin:6px 0}
+.bm-trang th,.bm-trang td{border:1px solid #000;padding:3px 4px;word-break:break-word;vertical-align:top}
+.bm-trang th{text-align:center}
+.bm-dau{display:flex;gap:8px;text-align:center;font-size:12pt}
+.bm-dau>div:first-child{flex:42}.bm-dau>div:last-child{flex:58}.bm-dau>div>*{display:block}
+.bm-dau .het,.bm-dau .so,.bm-dau i{font-size:13pt}
+.bm-ky{display:flex;gap:8px;margin-top:12px;text-align:center;break-inside:avoid}
+.bm-ky-o{flex:1;white-space:pre-line}.bm-ky-o>*{display:block}.bm-ky-o.nn{text-align:left;font-size:11pt}.bm-ky-o.nn b{font-size:12pt;font-style:italic}
+.bm-cho{height:56px}
+.bm-sang{border-top:1px dashed #999;margin:18px 0}
+@media (max-width:600px){#bmXem .bm-trang{font-size:10.5pt;padding:18px 14px}#bmXem .bm-trang p{text-indent:.6cm}#bmXem .bm-trang p.giua,#bmXem .bm-trang .bm-nhan,#bmXem .bm-trang .bm-gt{text-indent:0}#bmXem .bm-trang p.bm-dong{padding-left:.6cm;flex-wrap:wrap}#bmXem .bm-trang p.bm-dong .bm-nhan:first-child{text-indent:0}#bmXem .bm-trang p.bm-dong .bm-nhan{flex:0 1 auto}#bmXem .bm-trang p.bm-dong .bm-nhan:not(:first-child){white-space:nowrap}#bmXem .bm-dau{font-size:7.2pt}#bmXem .bm-dau .het,#bmXem .bm-dau .so,#bmXem .bm-dau i{font-size:7.8pt}#bmXem .bm-trang table{font-size:8.5pt}#bmXem .bm-ky{font-size:9pt}}
+#inBm{display:none}
+@page{size:A4;margin:2cm 1.6cm 2cm 3cm}
+@media print{
+ body.in-bm{background:#fff}
+ body.in-bm::before{display:none}
+ body.in-bm>*:not(#inBm){display:none!important}
+ body.in-bm #inBm{display:block}
+ #inBm .bm-trang{padding:0;margin:0;max-width:none;box-shadow:none;break-after:page}
+ #inBm .bm-trang:last-child{break-after:auto}
+ #inBm .bm-sang{border:0;margin:0;break-after:page}
+}
 #camera{position:fixed;inset:0;height:100vh;height:100dvh;z-index:20;background:#000;display:flex;flex-direction:column}
 #camera video{flex:1;width:100%;object-fit:cover}
 #camera .khung{position:absolute;left:50%;top:42%;width:70vw;max-width:340px;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold2);border-radius:16px;box-shadow:0 0 0 9999px rgba(18,9,10,.55)}
@@ -374,6 +430,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 
     <div class="nut">
       <button class="chinh" id="nutLuu">Lưu lượt kiểm soát</button>
+      <button id="nutLuuBb" class="an">Lưu và lập biên bản vi phạm hành chính</button>
       <button id="nutXoaForm">Làm mới</button>
     </div>
     <div id="luuBao" class="canh an"></div>
@@ -441,10 +498,22 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
   <button data-tab="tabCa">Ca &amp; xuất</button>
 </nav>
 
+<div id="bieuMau" class="an">
+  <div class="bm-tren"><span id="bmTieuDe"></span><button id="bmDong">Đóng</button></div>
+  <div class="bm-than"><div id="bmBao" class="canh an" role="status"></div><div id="bmNoiDung"></div></div>
+  <div class="bm-duoi"><button id="bmLuu">Lưu</button><button id="bmMoXem">Xem trước</button><button id="bmWord" class="chinh">Xuất Word</button></div>
+</div>
+<div id="bmXem" class="an">
+  <div class="bm-tren"><span>Xem trước</span><button id="bmXemDong">Đóng</button></div>
+  <p class="goi-y" style="margin:8px 14px">Bản in trực tiếp không có số trang. In bản chính thức từ file Word để đúng thể thức.</p>
+  <div class="bm-than" id="bmTrang"></div>
+  <div class="bm-duoi"><button id="bmIn">In hoặc lưu PDF</button><button id="bmWord2" class="chinh">Xuất Word</button></div>
+</div>
+<div id="inBm"></div>
 <div id="chiTiet" class="an">
   <div class="ct-dau"><b id="ctTieuDe"></b><button id="ctDong">Đóng</button></div>
   <div id="ctNoiDung"></div>
-  <div class="ct-chan"><button id="ctSua" class="chinh">Sửa lượt này</button><button id="ctDong2">Đóng</button></div>
+  <div class="ct-chan"><button id="ctBm" class="chinh">Biên bản, quyết định</button><button id="ctSua">Sửa lượt này</button><button id="ctDong2">Đóng</button></div>
 </div>
 <div id="camera" class="an">
   <button class="quayLai" id="nutQuayLaiCam">‹ Quay lại</button>
@@ -463,7 +532,7 @@ textarea.key{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.18.0";
+const PHIEN_BAN = "0.19.0";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -667,7 +736,7 @@ $("nutQuenPin").onclick = async () => {
 };
 async function dangXuat(ly) {
   await guiNhapNgay(); await xoaCfg("phien"); if (ly) await xoaCfg("phienOff");
-  khoaMa = null; tkHienTai = null; phien = null; daGhiNho = false; quyen = { n: false, s: false, x: false }; dongCam(); $("chiTiet").classList.add("an");
+  khoaMa = null; tkHienTai = null; phien = null; daGhiNho = false; quyen = { n: false, s: false, x: false }; dongCam(); $("chiTiet").classList.add("an"); dongBm();
   $("khoa").classList.remove("an"); if (ly) baoKhoa(ly); else $("khoaLoi").classList.add("an"); scrollTo(0, 0);
 }
 $("nutKhoaNgay").onclick = () => dangXuat("");
@@ -2686,7 +2755,7 @@ function veKetQua() {
   const vp = $("f_ketqua").value === "Có vi phạm";
   $("khoiVp").classList.toggle("an", !vp); $("nutCoVp").classList.toggle("chon", vp); $("nutKhongVp").classList.toggle("chon", !vp && !!dangSua);
   $("nutKhongVpGhi").textContent = dangSua ? "Đổi kết quả của lượt đang sửa" : "Lưu ngay, chuyển lượt tiếp theo";
-  $("nutLuu").classList.toggle("an", !vp && !dangSua); if (!dangSua) $("nutLuu").textContent = "Lưu lượt có vi phạm";
+  $("nutLuu").classList.toggle("an", !vp && !dangSua); $("nutLuuBb").classList.toggle("an", !vp); if (!dangSua) $("nutLuu").textContent = "Lưu lượt có vi phạm";
   const giu = $("f_tamgiu").value.split("; "); [...$("chonTamGiu").children].forEach(b => { const c = giu.includes(b.textContent); b.classList.toggle("chon", c); b.setAttribute("aria-pressed", c); });
   napHvTuO();
 }
@@ -2867,10 +2936,13 @@ function thieuHoSo(l) {
 let dangLuu = false, soLuotNhap = 0; /* soLuotNhap: tăng khi sang lượt khác, để ảnh đang đọc của lượt trước không điền vào lượt sau */
 veKetQua();
 $("nutLuu").onclick = () => luuLuot();
+/* Liên kết: có hành vi vi phạm thì lưu lượt rồi mở luôn biên bản vi phạm hành chính của lượt đó */
+$("nutLuuBb").onclick = async () => { const ma = await luuLuot(); if (!ma) return; const l = (await tatCaLuot()).find(x => x.id === ma); if (l) await moBm(l); };
 async function luuLuot() { /* chặn bấm hai lần liên tiếp tạo hai lượt */
-  if (dangLuu) return; dangLuu = true;
-  try { await ghiLuotNhap(); } catch (e) { hienBao("luuBao", "Chưa lưu được: " + e.message, "loi"); } finally { dangLuu = false; }
+  if (dangLuu) return; dangLuu = true; let ma = "";
+  try { ma = await ghiLuotNhap(); } catch (e) { hienBao("luuBao", "Chưa lưu được: " + e.message, "loi"); } finally { dangLuu = false; }
   if (!$("luuBao").classList.contains("an")) $("luuBao").scrollIntoView({ block: "nearest" });
+  return ma; /* mã lượt vừa lưu; không có nếu chưa lưu được */
 }
 async function ghiLuotNhap() {
   $("luuBao").classList.add("an");
@@ -2893,18 +2965,19 @@ async function ghiLuotNhap() {
   if (l.tracuu === "Đang bị tạm giữ" && l.ketqua !== "Có vi phạm") { if (!confirm("GPLX đang bị tạm giữ nhưng kết quả kiểm soát là \"Không vi phạm\". Vẫn lưu?")) return; }
   l.tracuulc = l.tracuu !== "Chưa tra cứu" ? (traCuuLuc || gioNay(new Date())) : "";
   l.thoigian = tgLuot(new Date());
-  let sttLuu = 0;
+  let sttLuu = 0, maLuu = dangSua;
   if (dangSua) { const cu = ds.find(x => x.id === dangSua); Object.assign(cu, l); if (anhBien) cu.anh = anhBien; if (anhGplx) cu.anhgplx = anhGplx; cu.anhpt = anhPt.slice(); cu.anhvp = anhVp.slice(); await ghiLuot(cu); sttLuu = cu.stt; dangSua = null; }
   else {
     const may = (await layCfgCa()).may || "MAY", now = new Date();
     const stt = ds.reduce((m, x) => Math.max(m, x.stt), 0) + 1;
     const ma = `${may}-${now.getFullYear()}${hai(now.getMonth() + 1)}${hai(now.getDate())}-${hai(now.getHours())}${hai(now.getMinutes())}-${String(stt).padStart(3, "0")}`;
     const trung = l.cccd && ds.find(x => x.cccd === l.cccd);
-    await ghiLuot({ id: ma, stt, ...l, anh: anhBien || "", anhgplx: anhGplx || "", anhpt: anhPt.slice(), anhvp: anhVp.slice() }); sttLuu = stt;
+    await ghiLuot({ id: ma, stt, ...l, anh: anhBien || "", anhgplx: anhGplx || "", anhpt: anhPt.slice(), anhvp: anhVp.slice() }); sttLuu = stt; maLuu = ma;
     if (trung) alert("Lưu ý: CCCD này đã có trong ca (lượt " + trung.stt + ").");
   }
   const thieuHs = thieuHoSo(l);
   lamMoi(); hienBao("luuTop", `Đã lưu lượt ${sttLuu}: ${l.ketqua}.` + (thieuHs.length ? ` Hồ sơ còn thiếu: ${thieuHs.join(", ")}. Bổ sung ở tab Danh sách, nút Sửa.` : ""), thieuHs.length ? "" : "ok"); await capNhatDem(); scrollTo(0, 0);
+  return maLuu;
 }
 function lamMoi() {
   soLuotNhap++; soAnhCho = 0; chuoiGiay = {}; $("hoiLoai").textContent = ""; $("quetBao").classList.add("an"); $("luuBao").classList.add("an");
@@ -2935,6 +3008,7 @@ async function veDs() {
     const nut = document.createElement("div"); nut.style.display = "flex"; nut.style.flexDirection = "column"; nut.style.gap = "6px";
     const s = document.createElement("button"); s.textContent = "Sửa"; s.onclick = () => suaLuot(l);
     const x = document.createElement("button"); x.textContent = "Xóa"; x.className = "nguy"; x.onclick = async () => { if (!quyen.x) return alert("Tài khoản không có quyền xóa lượt."); if (confirm("Xóa lượt " + l.stt + "?")) { await xoaLuot(l.id); veDs(); } };
+    if (l.ketqua === "Có vi phạm") { const bm = document.createElement("button"); bm.textContent = "Biên bản"; bm.onclick = () => moBm(l); nut.append(bm); }
     nut.append(s, x); d.append(img, tt, nut); k.append(d);
   }
 }
@@ -2947,6 +3021,7 @@ function moChiTiet(l) {
     const h = document.createElement("div"); h.className = "ct-hang"; const a = document.createElement("span"), b = document.createElement("span"); a.textContent = ten; b.textContent = v; h.append(a, b); k.append(h); });
   for (const [u, ten] of [[l.anh, "Ảnh giấy đăng ký xe"], [l.anhgplx, "Ảnh GPLX"]].concat((l.anhpt || []).map((x, i) => [x, "Ảnh phương tiện " + (i + 1)]), (l.anhvp || []).map((x, i) => [x, "Ảnh vi phạm " + (i + 1)]))) if (u) { const t = document.createElement("div"); t.className = "goi-y"; t.textContent = ten; const i = document.createElement("img"); i.src = u; i.alt = ten; k.append(t, i); }
   $("ctSua").onclick = () => { $("chiTiet").classList.add("an"); suaLuot(l); };
+  $("ctBm").classList.toggle("an", l.ketqua !== "Có vi phạm"); $("ctBm").onclick = () => { $("chiTiet").classList.add("an"); moBm(l); };
   $("chiTiet").classList.remove("an"); k.scrollTop = 0;
 }
 $("ctDong").onclick = $("ctDong2").onclick = () => $("chiTiet").classList.add("an");
@@ -2961,6 +3036,126 @@ function suaLuot(l) {
   const tg = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(l.thoigian || ""); gioQuet = tg ? new Date(+tg[3], +tg[2] - 1, +tg[1], +tg[4], +tg[5]) : null; $("f_tgtay").value = gioQuet ? gioO(gioQuet) : ""; veTg(); kiemTraDl();
   apQuyen(); document.querySelector('nav button[data-tab="tabMoi"]').click();
 }
+
+/*BIEU_MAU*/
+
+/* --- Màn hình nhập, xem trước, xuất biểu mẫu --- */
+/* bmChonMa: các mẫu đã lập cho lượt; bmDang: mẫu đang mở. Bắt đầu từ biên bản vi phạm hành chính, từ đó chọn mẫu lập tiếp theo. */
+let bmLuot = null, bmGoc = {}, bmChonMa = [], bmDang = "MBB01";
+const bmGiu = l => String(l.tamgiu || "").split("; ").filter(Boolean);
+function dongBm() { bmLuot = null; $("bieuMau").classList.add("an"); $("bmXem").classList.add("an"); $("bmNoiDung").textContent = ""; $("bmTrang").textContent = ""; $("inBm").textContent = ""; }
+const layNhoBm = async () => { const x = await layCfg("bieumau"); return x ? giaiMa(x) : {}; };
+/* Dữ liệu biểu mẫu của một lượt = giá trị gốc (lượt, ca, phần ghi nhớ) + các ô cán bộ đã sửa lưu trong l.bm */
+async function duLieuBm(l, ca, nho) { const goc = bmMacDinh(l, Object.assign({ canbo: "" }, tkHienTai && tkHienTai.ten ? { canbo: tkHienTai.ten } : {}, Object.fromEntries(Object.entries(ca || await layCfgCa()).filter(x => x[1]))), nho || await layNhoBm()); return { goc, b: Object.assign({}, goc, (l.bm || {}).o) }; }
+function bmDuMau(b, chon) { return Object.assign({}, b, { chon, coNp: chon.includes("MBB26") }); }
+async function moBm(l) {
+  const x = await duLieuBm(l); bmLuot = l; bmGoc = x.goc;
+  bmChonMa = bmBuoc(l).filter(m => m === "MBB01" || (l.bm && l.bm.chon.includes(m))); bmDang = "MBB01";
+  $("bmTieuDe").textContent = `Biên bản, quyết định: lượt ${l.stt}`; $("bmBao").classList.add("an");
+  const k = $("bmNoiDung"); k.textContent = "";
+  const T = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
+  const chon = T("div", "the"); chon.id = "bmChonMau"; k.append(chon);
+  NHOM_BM.forEach(g => {
+    const d = T("details", "bm-nhom"); d.dataset.nhom = g.ten; d.append(T("summary", "", g.ten));
+    for (const [ma, nhan, kieu, goiY, them] of g.o) {
+      const h = T("div"), lb = T("label", "", nhan), v = x.b[ma] || ""; if (them === "tc") h.dataset.tc = "1"; lb.htmlFor = "bm_" + ma;
+      const e = T(Array.isArray(kieu) ? "select" : kieu === "dai" ? "textarea" : "input"); e.id = "bm_" + ma; if (goiY) e.placeholder = goiY;
+      if (Array.isArray(kieu)) kieu.forEach(o => e.append(T("option", "", o))); else if (kieu === "gio") e.type = "datetime-local"; else if (kieu === "ngay") e.type = "date";
+      e.value = v; h.append(lb, e);
+      if (kieu === "gio") { const n = T("button", "", "Lấy giờ hiện tại"); n.type = "button"; n.style.marginTop = "6px"; n.onclick = () => { e.value = gioO(new Date()); }; h.append(n); }
+      if (them === "lydo") { const n = T("div", "bm-goi"); LY_DO_GIU.forEach(t => { const y = T("button", "", t); y.type = "button"; y.onclick = () => { e.value = t; }; n.append(y); }); h.append(n); }
+      if (ma === "noio" && l.diachi) h.append(T("p", "goi-y", "Đang lấy theo nơi thường trú trên CCCD. Sửa lại nếu nơi ở hiện tại khác."));
+      d.append(h);
+    }
+    k.append(d);
+  });
+  $("bm_doituong").onchange = hienNhomBm; const tiep = T("div", "nut"); tiep.id = "bmTiep"; k.append(tiep); moMau("MBB01");
+  $("bieuMau").classList.remove("an"); k.parentElement.scrollTop = 0;
+}
+function hienNhomBm() {
+  const tc = $("bm_doituong").value === "Tổ chức";
+  document.querySelectorAll("#bmNoiDung [data-tc]").forEach(e => e.classList.toggle("an", !tc));
+  document.querySelectorAll("#bmNoiDung [data-nhom]").forEach(e => { const m = NHOM_CUA_MAU[e.dataset.nhom]; e.classList.toggle("an", !!m && !m.includes(bmDang)); });
+}
+/* Thẻ đầu màn hình: chọn giấy tờ, phương tiện tạm giữ; các bước của quy trình tương ứng. Bước sau chỉ mở khi đã lập bước trước. */
+const tenMau = ma => BIEU_MAU.find(M => M.ma === ma).ten;
+const bmKeTiep = () => bmBuoc(bmLuot).find(m => !bmChonMa.includes(m));
+function veChonMau() {
+  const k = $("bmChonMau"), giu = bmGiu(bmLuot), buoc = bmBuoc(bmLuot), ke = bmKeTiep(), T = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
+  const nut = (chu, lop, lam) => { const y = T("button", lop, chu); y.type = "button"; y.onclick = lam; return y; };
+  k.textContent = ""; k.append(T("h2", "", "Giấy tờ, phương tiện bị tạm giữ"));
+  const g = T("div", "chon-nhieu"); g.id = "bmTamGiu"; TAM_GIU.forEach(t => { const y = nut(t, giu.includes(t) ? "chon" : "", () => doiTamGiu(t)); y.setAttribute("aria-pressed", giu.includes(t)); g.append(y); }); k.append(g);
+  k.append(T("h2", "bm-tiep", buoc.length === 3 ? "Quy trình tạm giữ xe" : buoc.length === 2 ? "Quy trình tạm giữ giấy tờ" : "Không tạm giữ"));
+  const da = T("div", "bm-goi"); buoc.forEach((ma, i) => {
+    const co = bmChonMa.includes(ma), y = nut(`${i + 1}. ${tenMau(ma)}`, ma === bmDang ? "chon" : "", () => co ? moMau(ma) : themMau(ma));
+    y.dataset.mau = ma; y.setAttribute("aria-pressed", ma === bmDang); y.disabled = !co && ma !== ke;
+    y.append(T("small", "", BIEU_MAU.find(M => M.ma === ma).mau + (ma === bmDang ? ". Đang mở" : co ? ". Đã lập" : ma === ke ? ". Bấm để lập tiếp" : `. Lập sau bước ${i}`))); da.append(y);
+  }); k.append(da);
+  const duoi = T("div", "nut"); if (bmChonMa.length > 1) duoi.append(nut(`Xuất Word cả ${bmChonMa.length} biểu mẫu`, "", () => xuatWord(true))); if (bmDang !== "MBB01") duoi.append(nut("Bỏ biểu mẫu đang mở", "nguy", boMau)); if (duoi.children.length) k.append(duoi);
+  k.append(T("p", "goi-y", "Theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP. Thể thức theo Nghị định 30/2020/NĐ-CP. Ô để trống được in dòng chấm để ghi tay."));
+  const tiep = $("bmTiep"); tiep.textContent = ""; if (ke) tiep.append(nut(`Lập tiếp bước ${buoc.indexOf(ke) + 1}: ${tenMau(ke)}`, "", () => themMau(ke)));
+}
+function moMau(ma) { bmDang = ma; $("bmBao").classList.add("an"); veChonMau(); hienNhomBm(); document.querySelectorAll("#bmNoiDung [data-nhom]").forEach(e => { e.open = NHOM_MO[ma].includes(e.dataset.nhom); }); $("bmNoiDung").parentElement.scrollTop = 0; }
+/* Lập mẫu tiếp theo: lưu biên bản trước, rồi mở mẫu mới dùng chung dữ liệu */
+async function themMau(ma) {
+  const cu = bmChonMa.slice(); bmChonMa = bmBuoc(bmLuot).filter(m => cu.includes(m) || m === ma);
+  try { await luuBm(); } catch (e) { bmChonMa = cu; return baoBm("Chưa lưu được: " + e.message + ".", "loi"); }
+  moMau(ma);
+  const b = docBm(), t = [["sobb", "số biên bản"], ["giolap", "giờ lập biên bản"]].filter(([k]) => !b[k]).map(x => x[1]), g = [];
+  if (t.length) g.push("Biên bản vi phạm hành chính chưa có " + t.join(", ") + ", phần căn cứ của biểu mẫu này in dòng chấm.");
+  if (ma === "MBB26" && cu.includes("MQD20")) g.push("Quyết định tạm giữ có thêm mục về việc niêm phong. Nếu đã xuất quyết định thì xuất lại.");
+  if (g.length) baoBm(g.join(" "));
+}
+async function boMau() {
+  const M = BIEU_MAU.find(x => x.ma === bmDang); if (!confirm(`Bỏ "${M.ten}" khỏi lượt này?`)) return;
+  const cu = bmChonMa; bmChonMa = cu.filter(m => m !== bmDang);
+  try { await luuBm(); } catch (e) { bmChonMa = cu; return baoBm("Chưa lưu được: " + e.message + ".", "loi"); }
+  moMau("MBB01");
+}
+/* Đổi giấy tờ, phương tiện tạm giữ ngay trên biểu mẫu; giữ nguyên phần mô tả đã sửa của các mục còn lại */
+function doiTamGiu(t) {
+  const l = bmLuot, cu = bmGiu(l), moi = TAM_GIU.filter(x => x === t ? !cu.includes(x) : cu.includes(x)), giay = ds => ds.filter(x => x !== "Phương tiện"), dong = $("bm_giugt").value.split("\n");
+  /* đổi quy trình: mẫu đã lập không còn trong quy trình mới thì hỏi trước khi bỏ */
+  const con = bmBuoc({ tamgiu: moi.join("; ") }), bo = bmChonMa.filter(m => !con.includes(m));
+  if (bo.length && !confirm(`Bỏ "${t}" thì quy trình không còn: ${bo.map(tenMau).join("; ")}. Bỏ biểu mẫu này khỏi lượt?`)) return;
+  bmChonMa = bmChonMa.filter(m => con.includes(m)); l.tamgiu = moi.join("; "); const m = bmMacDinh(l, {}, {}), md = m.giugt.split("\n");
+  $("bm_giugt").value = giay(moi).map((x, i) => giay(cu).includes(x) ? dong[giay(cu).indexOf(x)] || "" : md[i] || "").join("\n");
+  if (t === "Phương tiện") $("bm_giupt").value = m.giupt;
+  bmGoc.giupt = m.giupt; bmGoc.giugt = m.giugt; if (bo.includes(bmDang)) moMau("MBB01"); else veChonMau();
+}
+const docBm = () => Object.fromEntries(NHOM_BM.flatMap(g => g.o).map(([ma]) => [ma, $("bm_" + ma).value.trim()]));
+/* Chỉ lưu ô khác giá trị gốc, để sửa lượt thì biểu mẫu nhận dữ liệu mới. Riêng ô ghi nhớ luôn lưu cùng lượt, để đổi người ký về sau không làm đổi biên bản cũ. */
+async function luuBm() {
+  const l = bmLuot, b = docBm(); if (!quyen.s && !quyen.n) throw new Error("tài khoản không có quyền lưu");
+  if (b.sobb && b.sobb !== l.sobb) { l.sobb = b.sobb; bmGoc.sobb = b.sobb; }
+  l.bm = { chon: bmChonMa.slice(), o: Object.fromEntries(Object.entries(b).filter(([k, v]) => BM_NHO.includes(k) || v !== (bmGoc[k] || "").trim())) };
+  await ghiLuot(l); await ghiCfg("bieumau", await maHoa(Object.fromEntries(BM_NHO.map(k => [k, b[k]]))));
+  return b;
+}
+const baoBm = (t, loai) => { const e = $("bmBao"); e.textContent = t; e.className = "canh " + (loai || ""); e.parentElement.scrollTop = 0; };
+$("bmDong").onclick = async () => {
+  if (bmLuot && confirm("Lưu nội dung biểu mẫu trước khi đóng?")) { try { await luuBm(); } catch (e) { return baoBm("Chưa lưu được: " + e.message + ".", "loi"); } }
+  dongBm(); veDs();
+};
+$("bmLuu").onclick = async () => { try { await luuBm(); const t = bmThieu(bmLuot, bmDuMau(docBm(), [bmDang])); baoBm("Đã lưu." + (t.length ? " Chưa có: " + t.join(", ") + "." : ""), t.length ? "" : "ok"); } catch (e) { baoBm("Chưa lưu được: " + e.message + ".", "loi"); } };
+/* Mặc định chỉ dựng mẫu đang mở; ca = true thì dựng mọi mẫu đã lập của lượt */
+function dungCacMau(ca) { const b = bmDuMau(docBm(), bmChonMa); return bmChon(b).filter(M => ca || M.ma === bmDang).map(M => ({ M, khoi: dungMau(M.ma, bmLuot, b) })); }
+$("bmMoXem").onclick = () => { const k = $("bmTrang"); k.textContent = ""; dungCacMau().forEach(x => k.append(veMau(x.khoi))); $("bmXem").classList.remove("an"); k.scrollTop = 0; };
+$("bmXemDong").onclick = () => $("bmXem").classList.add("an");
+$("bmIn").onclick = () => { const k = $("inBm"); k.textContent = ""; dungCacMau().forEach(x => k.append(veMau(x.khoi))); document.body.classList.add("in-bm"); window.print(); };
+window.addEventListener("afterprint", () => { document.body.classList.remove("in-bm"); $("inBm").textContent = ""; });
+async function xuatWord(ca) {
+  $("bmXem").classList.add("an");
+  try {
+    const l = bmLuot, t = bmThieu(l, bmDuMau(docBm(), ca ? bmChonMa : [bmDang])); if (quyen.s || quyen.n) await luuBm();
+    const tep = await Promise.all(dungCacMau(ca).map(async x => new File([await taoDocx(x.khoi, x.M.ten)], bmTenTep(x.M, l), { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })));
+    window.__bmCuoi = tep; /* dùng khi chạy thử */
+    if (navigator.canShare && navigator.canShare({ files: tep })) await navigator.share({ files: tep });
+    else for (const f of tep) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    baoBm(`Đã xuất ${tep.length} file Word.` + (t.length ? " Phần in dòng chấm để ghi tay: " + t.join(", ") + "." : ""), t.length ? "" : "ok");
+  } catch (e) { if (e.name !== "AbortError") baoBm("Lỗi xuất: " + e.message, "loi"); }
+}
+$("bmWord").onclick = $("bmWord2").onclick = () => xuatWord(false);
 
 /* ===================== 8. THÔNG TIN CA ===================== */
 const DON_VI = "Trạm CSGT Tuy Phước - Phòng PC08 - Công an tỉnh Gia Lai"; /* đơn vị cố định, không sửa trong app */
@@ -3053,9 +3248,11 @@ $("nutXuat").onclick = async () => {
     (l.anhvp || []).forEach((u, i) => { zip.file(`anh/${l.id}_vipham_${i + 1}.jpg`, u.split(",")[1], { base64: true }); soAnh++; });
     if (l.anhgplx) { zip.file(`anh/${l.id}_gplx.jpg`, l.anhgplx.split(",")[1], { base64: true }); soAnh++; }
   }
+  let soBm = 0; const nhoBm = await layNhoBm();
+  for (const l of ds) if (l.bm && l.ketqua === "Có vi phạm") { const b = bmDuMau((await duLieuBm(l, c, nhoBm)).b, bmBuoc(l).filter(m => l.bm.chon.includes(m))); for (const M of bmChon(b)) { zip.file("bieu-mau/" + bmTenTep(M, l), await taoDocx(dungMau(M.ma, l, b), M.ten)); soBm++; } }
   const dsVp = ds.filter(l => l.ketqua === "Có vi phạm"), vp = dsVp.length, soHv = dsVp.reduce((n, l) => n + dsHanhVi(l).length, 0);
   zip.file("du_lieu.json", JSON.stringify({ phienBan: PHIEN_BAN, xuat: d.toISOString(), ca: c, hanhVi: Object.fromEntries(dsVp.map(l => [l.id, dsHanhVi(l)])), cot: COT.map(x => x[0]), dong: ds.map(l => COT.map(x => { const v = x[1](l, c); return v == null ? "" : String(v); })) }));
-  zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Số hành vi vi phạm: ${soHv}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));
+  zip.file("KIEM_TRA.txt", [`File: ${ten}.xlsx`, `Tổng số lượt: ${ds.length}`, `Có vi phạm: ${vp}`, `Số hành vi vi phạm: ${soHv}`, `Không vi phạm: ${ds.length - vp}`, `Số ảnh: ${soAnh}`, `Số biên bản, quyết định (thư mục bieu-mau): ${soBm}`, `Xuất lúc: ${gioNay(d)}`, `Phiên bản app: ${PHIEN_BAN}`].join("\r\n"));
   const blob = await zip.generateAsync({ type: "blob" }), file = new File([blob], ten + ".zip", { type: "application/zip" });
   window.__goiCuoi = blob; /* dùng khi chạy thử */
   try {
