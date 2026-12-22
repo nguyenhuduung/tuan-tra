@@ -24,20 +24,25 @@ button:hover{filter:brightness(.97)}
 select,input[type=search]{font:14px var(--font);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .tk{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
 .tk b{color:var(--red)}
-.ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+.ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));gap:14px}
 .luot{position:relative}
 .luot.xong{opacity:.6}
 .luot .dau{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .luot .dau h3{margin:0;font-size:15px;flex:1}
 .nhan{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:rgba(21,128,61,.1);color:var(--ok)}
 .nhan.vp{background:var(--sel);color:var(--red)}
+.nhan.chua{background:#fff3c4;color:#7a4a00}
+.nhan.thieu{background:#fdecea;color:var(--er)}
+tr.nhom td{background:var(--sel);color:var(--red);font-weight:700;font-size:12.5px}
+td.v.trong{color:var(--er);font-weight:600}
+td.n button.da{background:rgba(21,128,61,.12);color:var(--ok)}
 .nhan.tg{background:#fdecea;color:var(--er)}
 table{width:100%;border-collapse:collapse}
 td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
 td.k{color:var(--mu);width:38%;font-size:12.5px}
 td.v{font-weight:600;word-break:break-word}
-td.n{width:60px;text-align:right}
-td.n button{padding:3px 10px;font-size:12px}
+td.n{width:78px;text-align:right}
+td.n button{padding:3px 10px;font-size:12px;white-space:nowrap}
 .anh{display:flex;gap:8px;margin-top:8px}
 .anh img{height:90px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .chu-nho{font-size:12px;color:var(--mu)}
@@ -66,16 +71,17 @@ td.n button{padding:3px 10px;font-size:12px}
     <ol style="margin:0;padding-left:20px">
       <li>Chép gói <code>TuanTra_*.zip</code> từ USB vào máy. Bấm "Chọn gói tuần tra", chọn một hoặc nhiều gói.</li>
       <li>Mở trang XLVP (Thêm mới vụ việc) ở cửa sổ bên cạnh.</li>
-      <li>Ở từng lượt có vi phạm: bấm "Chép" cạnh mỗi ô, dán vào ô tương ứng trên trang XLVP. Đối chiếu ảnh biển số, ảnh GPLX.</li>
-      <li>Lưu vụ việc trên XLVP xong, bấm "Đã nhập XLVP" ở lượt đó.</li>
-      <li>Cuối buổi: bấm "Xuất bảng đối chiếu" để lưu danh sách đã nhập / chưa nhập.</li>
+      <li>Trang chỉ hiện các lượt có vi phạm. Bấm "Chép" cạnh mỗi ô, dán vào ô tương ứng trên trang XLVP. Ô đã chép có dấu ✓. Đối chiếu ảnh giấy tờ, ảnh vi phạm.</li>
+      <li>Lượt "Thiếu thông tin": xem dòng "Còn thiếu", bổ sung trên app rồi xuất lại gói, hoặc nhập trực tiếp trên XLVP theo hồ sơ giấy.</li>
+      <li>Lưu vụ việc trên XLVP xong, bấm "Đánh dấu đã nhập" ở lượt đó.</li>
+      <li>Cuối buổi: bấm "Xuất bảng đối chiếu" để lưu danh sách theo trạng thái.</li>
     </ol>
     <p class="chu-nho">Trang chạy trong máy, không cần mạng, không gửi dữ liệu đi đâu. Không tự điền, không tự lưu trên trang XLVP.</p>
   </div>
   <div class="the an" id="thanhLoc" hidden>
     <div class="tk" id="thongKe"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-      <select id="loc"><option value="vp">Chỉ lượt có vi phạm</option><option value="chua">Có vi phạm, chưa nhập XLVP</option><option value="tat">Tất cả lượt</option></select>
+      <select id="loc"><option value="">Tất cả lượt vi phạm</option><option>Chưa nhập</option><option>Thiếu thông tin</option><option>Đã nhập</option></select>
       <input type="search" id="tim" placeholder="Tìm: tên, CCCD, biển số, số biên bản">
       <button id="nutXuat">Xuất bảng đối chiếu</button>
     </div>
@@ -112,10 +118,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-/* Các ô cần nhập lên XLVP, theo thứ tự trên biểu mẫu (chốt lại khi có HTML trang Thêm mới vụ việc) */
-const O_NHAP = ["Tên người vi phạm", "CCCD/CMND", "Ngày sinh", "Giới tính", "Quốc tịch", "Dân tộc", "Tôn giáo", "Quê quán", "Địa chỉ thường trú", "Ngày cấp", "CCCD có giá trị đến", "Nơi cấp CCCD", "Số GPLX", "Hạng", "Ngày cấp GPLX", "GPLX có giá trị đến", "Nơi cấp GPLX", "Điểm còn lại của GPLX", "Trạng thái GPLX", "Biển số/Số đăng ký", "Tên chủ xe", "Địa chỉ chủ xe", "Nhãn hiệu", "Số loại", "Số máy", "Số khung", "Màu sơn", "Số chỗ ngồi", "Ngày cấp đăng ký", "Giá trị đến", "Loại phương tiện", "Thời gian vi phạm", "Địa điểm vi phạm", "Nội dung vi phạm", "Điều khoản áp dụng", "Mức phạt theo danh mục", "Số biên bản", "Cán bộ lập"];
+/* THỨ TỰ Ô NHẬP LÊN XLVP: sửa thứ tự nhóm, thứ tự ô tại đây khi có ảnh trang Thêm mới vụ việc.
+   Mỗi nhóm: [tên nhóm, [các cột trong gói tuần tra]]. Nhóm có "*" lặp lại theo từng hành vi vi phạm. */
+const NHOM_NHAP = [
+  ["Vụ việc", ["Số biên bản", "Thời gian vi phạm", "Địa điểm vi phạm", "Cán bộ lập"]],
+  ["Người vi phạm", ["Tên người vi phạm", "Ngày sinh", "Giới tính", "Quốc tịch", "Dân tộc", "Tôn giáo", "CCCD/CMND", "Ngày cấp", "Nơi cấp CCCD", "CCCD có giá trị đến", "Quê quán", "Địa chỉ thường trú"]],
+  ["Giấy phép lái xe", ["Số GPLX", "Hạng", "Ngày cấp GPLX", "GPLX có giá trị đến", "Nơi cấp GPLX", "Điểm còn lại của GPLX", "Trạng thái GPLX"]],
+  ["Phương tiện", ["Biển số/Số đăng ký", "Loại phương tiện", "Nhãn hiệu", "Số loại", "Màu sơn", "Số máy", "Số khung", "Số chỗ ngồi", "Tên chủ xe", "Địa chỉ chủ xe", "Ngày cấp đăng ký", "Giá trị đến"]],
+  ["Hành vi vi phạm*", ["Nội dung vi phạm", "Điều khoản áp dụng", "Mức phạt theo danh mục"]],
+  ["Tạm giữ", ["Tạm giữ giấy tờ, phương tiện", "Chi tiết tạm giữ"]]
+];
+/* ô bắt buộc để lập vụ việc; trùng với O_HO_SO trong app.html */
+const BAT_BUOC = ["Tên người vi phạm", "CCCD/CMND", "Ngày sinh", "Địa chỉ thường trú", "Biển số/Số đăng ký", "Địa điểm vi phạm", "Nội dung vi phạm", "Số biên bản"];
+const COT_HV = ["Nội dung vi phạm", "Điều khoản áp dụng", "Mức phạt theo danh mục"], MA = "Mã lượt kiểm soát";
 const KHOA_DA = "xlvp_da_nhap";
-let dsLuot = [], anh = new Map(), daNhap = JSON.parse(localStorage.getItem(KHOA_DA) || "{}");
+let dsLuot = [], soLuotGoi = new Map(), daChep = new Set(), anh = new Map(), daNhap = JSON.parse(localStorage.getItem(KHOA_DA) || "{}");
 const luuDa = () => localStorage.setItem(KHOA_DA, JSON.stringify(daNhap));
 function bao(t) { const e = $("bao"); e.textContent = t; e.classList.add("hien"); clearTimeout(bao.h); bao.h = setTimeout(() => e.classList.remove("hien"), 1500); }
 async function chep(t) {
@@ -123,95 +140,111 @@ async function chep(t) {
   catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
   bao("Đã chép: " + (t.length > 40 ? t.slice(0, 40) + "…" : t));
 }
-/* đọc bảng từ file Excel tuần tra: tiêu đề dòng 7, dữ liệu từ dòng 9 */
+/* Bảng: tiêu đề dòng 7, dữ liệu từ dòng 9. Trả về danh sách đối tượng theo tên cột. */
+const thanhLuot = (cot, dong) => dong.map(d => Object.fromEntries(cot.map((c, i) => [c, String(d[i] ?? "").trim()])));
+const laVp = l => l["Kết quả kiểm soát"] === "Có vi phạm";
+const hvCua = l => ({ "Nội dung vi phạm": l["Nội dung vi phạm"] || "", "Điều khoản áp dụng": l["Điều khoản áp dụng"] || "", "Mức phạt theo danh mục": l["Mức phạt theo danh mục"] || "" });
+/* file Excel từ bản 0.18: bảng "Đã kiểm soát" (mọi lượt) và "Vi phạm" (mỗi hành vi một dòng, gộp lại theo mã lượt); bản cũ: một bảng */
 function docXlsx(buf) {
-  const wb = XLSX.read(buf, { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]];
-  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
-  return { cot: aoa[6] || [], dong: aoa.slice(8).filter(r => r.some(v => String(v).trim())) };
+  const wb = XLSX.read(buf, { type: "array" });
+  const doc = ten => { const aoa = XLSX.utils.sheet_to_json(wb.Sheets[ten], { header: 1, raw: false, defval: "" }); return { cot: aoa[6] || [], ds: thanhLuot(aoa[6] || [], aoa.slice(8).filter(r => r.some(v => String(v).trim()))) }; };
+  const b = doc(wb.SheetNames[0]); if (!b.cot.includes(MA)) return { ds: null };
+  if (!wb.Sheets["Vi phạm"]) return { ds: b.ds };
+  const theo = new Map();
+  for (const d of doc("Vi phạm").ds) { const l = theo.get(d[MA]); if (l) l._hv.push(hvCua(d)); else theo.set(d[MA], { ...d, STT: d["Lượt số"], "Kết quả kiểm soát": "Có vi phạm", _hv: [hvCua(d)] }); }
+  return { ds: b.ds.map(l => ({ ...l, ...(theo.get(l[MA]) || {}) })) };
 }
 async function napTep(f) {
   const ten = f.name, buf = await f.arrayBuffer();
-  let bang = null;
-  const dau = new Uint8Array(buf.slice(0, 4)), laZip = dau[0] === 0x50 && dau[1] === 0x4b;
-  let laXlsx = false;
-  if (laZip) { const z0 = await JSZip.loadAsync(buf); laXlsx = !!z0.file("[Content_Types].xml") && !!z0.file("xl/workbook.xml"); }
-  if (laZip && !laXlsx) {
-    const z = await JSZip.loadAsync(buf);
+  let ds = null, xuat = "";
+  const z = await JSZip.loadAsync(buf);
+  if (z.file("xl/workbook.xml")) ds = docXlsx(buf).ds;
+  else {
     const j = z.file("du_lieu.json");
-    if (j) bang = JSON.parse(await j.async("string"));
-    else { const x = Object.keys(z.files).find(n => /\.xlsx$/i.test(n)); if (!x) throw new Error("Gói không có dữ liệu"); bang = docXlsx(await z.file(x).async("arraybuffer")); }
-    for (const n of Object.keys(z.files)) if (/^anh\/.+\.jpg$/i.test(n)) anh.set(n, URL.createObjectURL(new Blob([await z.file(n).async("arraybuffer")], { type: "image/jpeg" })));
-  } else bang = docXlsx(buf);
-  const ci = Object.fromEntries(bang.cot.map((c, i) => [c, i]));
-  if (!("Mã lượt kiểm soát" in ci)) throw new Error("Không phải file dữ liệu tuần tra (thiếu cột Mã lượt kiểm soát)");
-  let moi = 0, trung = 0;
-  for (const d of bang.dong) {
-    const l = {}; for (const c of bang.cot) l[c] = String(d[ci[c]] ?? "").trim();
-    l._goi = ten;
-    if (dsLuot.some(x => x["Mã lượt kiểm soát"] === l["Mã lượt kiểm soát"])) { trung++; continue; }
-    dsLuot.push(l); moi++;
+    if (j) {
+      const b = JSON.parse(await j.async("string")); xuat = b.xuat || "";
+      if (b.cot.includes(MA)) ds = thanhLuot(b.cot, b.dong);
+      if (ds) for (const l of ds) if (b.hanhVi && b.hanhVi[l[MA]]) l._hv = b.hanhVi[l[MA]].map(h => ({ "Nội dung vi phạm": h.hanhvi, "Điều khoản áp dụng": h.dieukhoan, "Mức phạt theo danh mục": h.mucphat }));
+    } else { const x = Object.keys(z.files).find(n => /\.xlsx$/i.test(n)); if (!x) throw new Error("Gói không có dữ liệu"); ds = docXlsx(await z.file(x).async("arraybuffer")).ds; }
   }
-  return { ten, moi, trung, tong: bang.dong.length };
+  if (!ds) throw new Error("Không phải file dữ liệu tuần tra (thiếu cột Mã lượt kiểm soát)");
+  for (const n of Object.keys(z.files)) if (/^anh\/.+\.jpg$/i.test(n)) anh.set(n, URL.createObjectURL(new Blob([await z.file(n).async("arraybuffer")], { type: "image/jpeg" })));
+  let moi = 0, trung = 0, capNhat = 0;
+  for (const l of ds) {
+    soLuotGoi.set(l[MA], laVp(l)); l._goi = ten; l._xuat = xuat; if (!l._hv) l._hv = [hvCua(l)];
+    const i = dsLuot.findIndex(x => x[MA] === l[MA]);
+    if (i >= 0 && !(xuat > dsLuot[i]._xuat)) { trung++; continue; }
+    if (i >= 0) { dsLuot.splice(i, 1, ...(laVp(l) ? [l] : [])); capNhat++; } /* gói xuất sau: thay bằng dữ liệu mới (đã sửa, bổ sung trên app) */
+    else if (laVp(l)) { dsLuot.push(l); moi++; }
+  }
+  return { ten, moi, trung, capNhat, tong: ds.length, vp: ds.filter(laVp).length };
 }
+/* trạng thái nhập: Đã nhập (cán bộ đánh dấu), Thiếu thông tin (thiếu ô bắt buộc), Chưa nhập */
+function thieu(l) {
+  const t = BAT_BUOC.filter(c => c === "Nội dung vi phạm" ? !l._hv.some(h => h[c]) : !l[c]); if (l._hv.some(h => !h["Điều khoản áp dụng"])) t.push("Điều khoản áp dụng"); return t;
+}
+const trangThai = l => daNhap[l[MA]] ? "Đã nhập" : thieu(l).length ? "Thiếu thông tin" : "Chưa nhập";
 $("tep").onchange = async e => {
   const kq = [], loi = [];
   for (const f of e.target.files) { try { kq.push(await napTep(f)); } catch (x) { loi.push(f.name + ": " + x.message); } }
   e.target.value = "";
   const cb = $("canhBao"); cb.innerHTML = "";
   const them = (t, l) => { const d = document.createElement("div"); d.className = "canh" + (l ? " loi" : ""); d.textContent = t; cb.append(d); };
-  kq.forEach(k => them(`${k.ten}: ${k.tong} lượt trong file, nạp mới ${k.moi}${k.trung ? ", bỏ qua " + k.trung + " lượt đã nạp" : ""}.`));
+  kq.forEach(k => them(`${k.ten}: ${k.tong} lượt đã kiểm soát, ${k.vp} lượt có vi phạm. Nạp mới ${k.moi} lượt vi phạm${k.capNhat ? ", cập nhật " + k.capNhat + " lượt theo gói xuất sau" : ""}${k.trung ? ", bỏ qua " + k.trung + " lượt đã nạp" : ""}.`));
   loi.forEach(t => them(t, true));
   $("thanhLoc").hidden = false; $("huongDan").hidden = dsLuot.length > 0; ve();
 };
 $("loc").onchange = ve; $("tim").oninput = ve;
 function ve() {
-  const loc = $("loc").value, q = $("tim").value.trim().toUpperCase();
-  const vp = dsLuot.filter(l => l["Kết quả kiểm soát"] === "Có vi phạm"), daN = vp.filter(l => daNhap[l["Mã lượt kiểm soát"]]).length;
-  const tg = dsLuot.filter(l => l["Tra cứu tạm giữ GPLX"] === "Đang bị tạm giữ").length;
+  const loc = $("loc").value, q = $("tim").value.trim().toUpperCase(), dem = t => dsLuot.filter(l => trangThai(l) === t).length;
   $("thongKe").innerHTML = "";
-  [["Tổng số lượt", dsLuot.length], ["Có vi phạm", vp.length], ["Đã nhập XLVP", daN], ["Chưa nhập XLVP", vp.length - daN], ["GPLX đang bị tạm giữ", tg]].forEach(([k, v]) => { const s = document.createElement("span"); s.append(k + ": "); const b = document.createElement("b"); b.textContent = v; s.append(b); $("thongKe").append(s); });
-  let ds = loc === "tat" ? dsLuot : vp; if (loc === "chua") ds = ds.filter(l => !daNhap[l["Mã lượt kiểm soát"]]);
+  [["Lượt đã kiểm soát", soLuotGoi.size], ["Có vi phạm", dsLuot.length], ["Chưa nhập", dem("Chưa nhập")], ["Thiếu thông tin", dem("Thiếu thông tin")], ["Đã nhập", dem("Đã nhập")]].forEach(([k, v]) => { const s = document.createElement("span"); s.append(k + ": "); const b = document.createElement("b"); b.textContent = v; s.append(b); $("thongKe").append(s); });
+  let ds = loc ? dsLuot.filter(l => trangThai(l) === loc) : dsLuot;
   if (q) ds = ds.filter(l => ["Tên người vi phạm", "CCCD/CMND", "Biển số/Số đăng ký", "Số biên bản", "Số GPLX"].some(c => (l[c] || "").toUpperCase().includes(q)));
   const k = $("ds"); k.textContent = "";
   for (const l of ds) k.append(theLuot(l));
+  if (!ds.length) { const p = document.createElement("p"); p.className = "chu-nho"; p.textContent = "Không có lượt nào."; k.append(p); }
 }
 function theLuot(l) {
-  const ma = l["Mã lượt kiểm soát"], xong = !!daNhap[ma];
+  const ma = l[MA], tt = trangThai(l), xong = tt === "Đã nhập", con = thieu(l);
   const the = document.createElement("div"); the.className = "the luot" + (xong ? " xong" : "");
   const dau = document.createElement("div"); dau.className = "dau";
   const h = document.createElement("h3"); h.textContent = `${l["STT"]}. ${l["Tên người vi phạm"] || "(chưa có tên)"}`;
-  const n = document.createElement("span"); n.className = "nhan" + (l["Kết quả kiểm soát"] === "Có vi phạm" ? " vp" : ""); n.textContent = l["Kết quả kiểm soát"];
+  const n = document.createElement("span"); n.className = "nhan" + (tt === "Chưa nhập" ? " chua" : tt === "Thiếu thông tin" ? " thieu" : ""); n.textContent = tt;
   dau.append(h, n);
   if (l["Tra cứu tạm giữ GPLX"] === "Đang bị tạm giữ") { const t = document.createElement("span"); t.className = "nhan tg"; t.textContent = "GPLX đang bị tạm giữ"; dau.append(t); }
-  const nut = document.createElement("button"); nut.className = xong ? "" : "chinh"; nut.textContent = xong ? "Đã nhập XLVP ✓ (bấm để bỏ)" : "Đã nhập XLVP";
-  nut.onclick = () => { if (daNhap[ma]) delete daNhap[ma]; else daNhap[ma] = new Date().toLocaleString("vi-VN"); luuDa(); ve(); };
+  const nut = document.createElement("button"); nut.className = xong ? "" : "chinh"; nut.textContent = xong ? "Bỏ đánh dấu" : "Đánh dấu đã nhập";
+  nut.onclick = () => { if (daNhap[ma]) delete daNhap[ma]; else { if (con.length && !confirm("Lượt còn thiếu: " + con.join(", ") + ". Đã nhập đủ trên XLVP theo hồ sơ giấy?")) return; daNhap[ma] = new Date().toLocaleString("vi-VN"); } luuDa(); ve(); };
   dau.append(nut); the.append(dau);
+  if (con.length) { const d = document.createElement("div"); d.className = "canh loi"; d.style.margin = "0 0 8px"; d.textContent = "Còn thiếu: " + con.join(", ") + "."; the.append(d); }
   const tb = document.createElement("table");
-  for (const c of O_NHAP) {
-    const v = l[c] || ""; const tr = document.createElement("tr");
-    const a = document.createElement("td"); a.className = "k"; a.textContent = c;
-    const b = document.createElement("td"); b.className = "v"; b.textContent = v || "—";
-    const d = document.createElement("td"); d.className = "n";
-    if (v) { const bt = document.createElement("button"); bt.textContent = "Chép"; bt.onclick = () => chep(v); d.append(bt); }
+  const nhom = t => { const tr = document.createElement("tr"); tr.className = "nhom"; const a = document.createElement("td"); a.colSpan = 3; a.textContent = t; tr.append(a); tb.append(tr); };
+  const dong = (c, v, khoa) => {
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td"), d = document.createElement("td");
+    a.className = "k"; a.textContent = c; b.className = "v" + (!v && con.includes(c) ? " trong" : ""); b.style.whiteSpace = "pre-line"; b.textContent = v || (con.includes(c) ? "Thiếu" : "—"); d.className = "n";
+    if (v) { const bt = document.createElement("button"), veNut = () => { const da = daChep.has(khoa); bt.className = da ? "da" : ""; bt.textContent = da ? "Chép ✓" : "Chép"; }; bt.onclick = () => { chep(v); daChep.add(khoa); veNut(); }; veNut(); d.append(bt); }
     tr.append(a, b, d); tb.append(tr);
+  };
+  for (const [ten, cot] of NHOM_NHAP) {
+    if (ten.endsWith("*")) l._hv.forEach((h, i) => { nhom(ten.slice(0, -1) + (l._hv.length > 1 ? ` ${i + 1}/${l._hv.length}` : "")); cot.forEach(c => dong(c, h[c] || "", ma + i + c)); });
+    else { nhom(ten); cot.forEach(c => dong(c, l[c] || "", ma + c)); }
   }
   the.append(tb);
   const p = document.createElement("p"); p.className = "chu-nho";
   p.textContent = `Mã lượt: ${ma} · Cách lấy GPLX: ${l["Cách lấy GPLX"] || "—"} · Tra cứu tạm giữ: ${l["Tra cứu tạm giữ GPLX"] || "—"} ${l["Thời gian tra cứu"] || ""} · Gói: ${l._goi}${xong ? " · Đánh dấu nhập lúc " + daNhap[ma] : ""}`;
   the.append(p);
   const ha = document.createElement("div"); ha.className = "anh";
-  for (const c of ["Ảnh đăng ký xe", "Ảnh phương tiện", "Ảnh biển số", "Ảnh GPLX"]) for (const tenAnh of String(l[c] || "").split("; ").filter(Boolean)) { const u = anh.get(tenAnh); if (u) { const i = document.createElement("img"); i.src = u; i.alt = c; i.title = c; i.onclick = () => { $("xemAnh").querySelector("img").src = u; $("xemAnh").style.display = "flex"; }; ha.append(i); } }
+  for (const c of ["Ảnh vi phạm", "Ảnh đăng ký xe", "Ảnh phương tiện", "Ảnh biển số", "Ảnh GPLX"]) for (const tenAnh of String(l[c] || "").split("; ").filter(Boolean)) { const u = anh.get(tenAnh); if (u) { const i = document.createElement("img"); i.src = u; i.alt = c; i.title = c; i.onclick = () => { $("xemAnh").querySelector("img").src = u; $("xemAnh").style.display = "flex"; }; ha.append(i); } }
   if (ha.children.length) the.append(ha);
   return the;
 }
 $("xemAnh").onclick = () => $("xemAnh").style.display = "none";
 $("nutXuat").onclick = () => {
   if (!dsLuot.length) return;
-  const cot = ["Mã lượt kiểm soát", "Thời gian vi phạm", "Tên người vi phạm", "CCCD/CMND", "Biển số/Số đăng ký", "Kết quả kiểm soát", "Nội dung vi phạm", "Số biên bản", "Tra cứu tạm giữ GPLX"];
-  const aoa = [["BẢNG ĐỐI CHIẾU NHẬP XLVP TỪ DỮ LIỆU TUẦN TRA"], ["Lập lúc: " + new Date().toLocaleString("vi-VN")], [], ["STT", ...cot, "Đã nhập XLVP", "Thời điểm đánh dấu", "Gói dữ liệu"]];
-  dsLuot.forEach((l, i) => aoa.push([String(i + 1), ...cot.map(c => l[c] || ""), l["Kết quả kiểm soát"] === "Có vi phạm" ? (daNhap[l["Mã lượt kiểm soát"]] ? "Đã nhập" : "CHƯA NHẬP") : "Không phải nhập", daNhap[l["Mã lượt kiểm soát"]] || "", l._goi]));
-  const vp = dsLuot.filter(l => l["Kết quả kiểm soát"] === "Có vi phạm"), da = vp.filter(l => daNhap[l["Mã lượt kiểm soát"]]).length;
-  aoa.push([], [`Tổng: ${dsLuot.length} lượt; có vi phạm: ${vp.length}; đã nhập XLVP: ${da}; chưa nhập: ${vp.length - da}`]);
+  const cot = [MA, "Thời gian vi phạm", "Tên người vi phạm", "CCCD/CMND", "Biển số/Số đăng ký", "Số biên bản"], dem = t => dsLuot.filter(l => trangThai(l) === t).length;
+  const aoa = [["BẢNG ĐỐI CHIẾU NHẬP XLVP TỪ DỮ LIỆU TUẦN TRA"], ["Lập lúc: " + new Date().toLocaleString("vi-VN")], [], ["STT", ...cot, "Nội dung vi phạm", "Trạng thái", "Thông tin còn thiếu", "Thời điểm đánh dấu", "Gói dữ liệu"]];
+  dsLuot.forEach((l, i) => aoa.push([i + 1, ...cot.map(c => l[c] || ""), l._hv.map(h => h["Nội dung vi phạm"]).join("\n"), trangThai(l), thieu(l).join(", "), daNhap[l[MA]] || "", l._goi]));
+  aoa.push([], [`Đã kiểm soát: ${soLuotGoi.size} lượt; có vi phạm: ${dsLuot.length}; đã nhập: ${dem("Đã nhập")}; chưa nhập: ${dem("Chưa nhập")}; thiếu thông tin: ${dem("Thiếu thông tin")}`]);
   const ws = XLSX.utils.aoa_to_sheet(aoa), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "DoiChieu");
   const d = new Date(), p2 = n => String(n).padStart(2, "0");
   XLSX.writeFile(wb, `DoiChieu_XLVP_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.xlsx`);

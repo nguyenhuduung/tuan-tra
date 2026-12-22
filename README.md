@@ -7,7 +7,13 @@ Web app chạy offline trên iPhone (Safari, thêm vào Màn hình chính): qué
 - Dữ liệu tuần tra chỉ lưu trong máy (IndexedDB, mã hóa AES-GCM theo mã PIN). Kho này không chứa dữ liệu.
 
 - `ocr/`: bộ đọc chữ Tesseract.js 5.1.1 (lõi LSTM, gói vie + eng best_int), chạy trong máy.
-- `nhap-xlvp.html`: trang hỗ trợ nhập XLVP, chạy offline trên máy nội bộ (mở bằng Chrome/Edge): nạp gói tuần tra, chép từng ô, đánh dấu đã nhập, xuất bảng đối chiếu.
+- `nhap-xlvp.html`: trang hỗ trợ nhập XLVP, chạy offline trên máy nội bộ (mở bằng Chrome/Edge): nạp gói tuần tra, chỉ hiện các lượt có vi phạm, chép từng ô, trạng thái Chưa nhập / Đã nhập / Thiếu thông tin, xuất bảng đối chiếu. Thứ tự ô: hằng `NHOM_NHAP` trong `ma-nguon/nhap-xlvp.html`.
+
+## Từ bản 0.18.0
+
+- Quét chung: "Quét QR giấy tờ" giữ camera mở, tự nhận CCCD, GPLX, đăng ký xe; "Chụp/chọn ảnh giấy tờ" nhận nhiều ảnh, không có QR thì nhận loại theo chữ, không chắc thì hỏi.
+- Kết quả: "Không vi phạm" lưu ngay; "Có vi phạm" mở phần hành vi, số biên bản, tạm giữ, ảnh vi phạm.
+- File Excel có 3 bảng: "Đã kiểm soát" (mọi lượt, rút gọn), "Vi phạm" (đủ thông tin, mỗi hành vi một dòng, chung mã lượt), "Tổng hợp ca".
 
 Bản 0.3 – chạy thử bằng dữ liệu giả trước khi dùng thật.
 
