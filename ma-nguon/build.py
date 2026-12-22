@@ -10,7 +10,7 @@ out='/tmp/app/dist/'
 open(out+'index.html','w').write(s)
 open(out+'manifest.json','w').write(json.dumps({"name":"Tuần tra","short_name":"Tuần tra","start_url":"./","display":"standalone","background_color":"#f3f5f9","theme_color":"#0b3d91","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]},ensure_ascii=False,indent=1))
 open(out+'sw.js','w').write('''/* Lưu mã app vào máy để chạy không cần mạng. Không lưu dữ liệu tuần tra ở đây. */
-const BAN = "tuantra-0.17.1";
+const BAN = "tuantra-0.17.2";
 const TEP = ["./", "index.html", "manifest.json", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
