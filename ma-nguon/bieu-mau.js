@@ -30,7 +30,9 @@ const NHOM_BM = [
   { ten: "Niêm phong", o: [["sobbnp", "Số biên bản niêm phong", "chu"], ["giolapnp", "Bắt đầu lập biên bản niêm phong", "gio"], ["gioxongnp", "Lập xong biên bản niêm phong", "gio"], ["noinp", "Địa điểm lập biên bản niêm phong", "chu"], ["gdten", "Người thành niên trong gia đình người vi phạm (khi người vi phạm vắng mặt)", "chu"], ["gdnghe", "Nghề nghiệp", "chu"], ["gddc", "Địa chỉ", "chu"], ["bqten", "Người bảo quản tang vật, phương tiện", "chu"], ["bqcv", "Chức vụ", "chu"], ["bqcq", "Cơ quan", "chu"], ["npdd", "Đặc điểm niêm phong", "dai", "Vị trí dán niêm phong, tình trạng khi niêm phong"], ["npyk", "Ý kiến bổ sung khác (nếu có)", "dai"]] }
 ];
 const BM_NHO = ["cqtren", "cq", "cbcq", "linhvuc", "cbchucvu", "gtnguoi", "hennoi", "qdcqtren", "qdcq", "diadanh", "qdthamquyen", "noigiu", "qdthuchien", "qdphoihop", "kychucvu", "kyten", "bqten", "bqcv", "bqcq"];
-const NHOM_CUA_MAU = { "Tạm giữ": ["MBB01", "MBB15", "MQD20", "MBB26"], "Quyết định tạm giữ": ["MQD20"], "Niêm phong": ["MBB26"], "Giải trình, hẹn làm việc": ["MBB01"] };
+/* Nhóm ô nhập dùng cho từng mẫu (không ghi ở đây thì mẫu nào cũng dùng) và nhóm mở sẵn khi lập mẫu đó */
+const NHOM_CUA_MAU = { "Cơ quan, cán bộ lập biên bản": ["MBB01", "MBB15", "MBB26"], "Hành vi, ý kiến": ["MBB01", "MBB15"], "Người chứng kiến, đại diện chính quyền, phiên dịch": ["MBB01", "MBB15", "MBB26"], "Quyết định tạm giữ": ["MQD20"], "Niêm phong": ["MBB26"], "Giải trình, hẹn làm việc": ["MBB01", "MBB15"] };
+const NHOM_MO = { MBB01: ["Cơ quan, cán bộ lập biên bản", "Số, thời gian, địa điểm"], MBB15: ["Tạm giữ"], MQD20: ["Tạm giữ", "Quyết định tạm giữ"], MBB26: ["Tạm giữ", "Niêm phong"] };
 
 /* Câu trong danh mục có phần "Phạt tiền từ ... thực hiện hành vi": biên bản chỉ ghi hành vi, chưa ghi mức phạt */
 function gonHanhVi(t) {
@@ -241,7 +243,8 @@ const bmChon = b => BIEU_MAU.filter(M => (b.chon || []).includes(M.ma));
 /* Nội dung chưa có trong các mẫu đã chọn: chỉ nhắc, không chặn (được in dòng chấm để ghi tay) */
 function bmThieu(l, b) {
   const c = b.chon || [], t = [], can = (dk, ds) => dk && ds.forEach(([k, n, nguon]) => { if (!(nguon || b)[k]) t.push(n); });
-  can(c.length, [["ten", "họ tên người vi phạm", l], ["cccd", "số định danh cá nhân", l], ["cblap", "người lập biên bản"], ["cbchucvu", "chức vụ người lập"], ["nghe", "nghề nghiệp"]]);
+  can(c.length, [["ten", "họ tên người vi phạm", l], ["cccd", "số định danh cá nhân", l], ["nghe", "nghề nghiệp"]]);
+  can(c.some(x => x !== "MQD20"), [["cblap", "người lập biên bản"], ["cbchucvu", "chức vụ người lập"]]);
   can(c.includes("MBB01"), [["sobb", "số biên bản vi phạm hành chính"], ["giolap", "giờ lập biên bản"], ["hanhvi", "hành vi vi phạm"], ["dieukhoan", "điều khoản"]]);
   can(c.includes("MBB15"), [["sobbtg", "số biên bản tạm giữ"], ["giolaptg", "giờ lập biên bản tạm giữ"]]);
   can(c.includes("MQD20"), [["soqd", "số quyết định"], ["ngayqd", "ngày ra quyết định"], ["qdthamquyen", "thẩm quyền ban hành"], ["lydogiu", "lý do tạm giữ"], ["hangiu", "thời hạn tạm giữ"], ["giutu", "ngày bắt đầu tạm giữ"], ["giuden", "ngày hết hạn tạm giữ"], ["noigiu", "địa điểm tạm giữ"], ["kyten", "người ký quyết định"]]);
