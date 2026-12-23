@@ -15,12 +15,20 @@ Web app chạy offline trên iPhone (Safari, thêm vào Màn hình chính): qué
 - Kết quả: "Không vi phạm" lưu ngay; "Có vi phạm" mở phần hành vi, số biên bản, tạm giữ, ảnh vi phạm.
 - File Excel có 3 bảng: "Đã kiểm soát" (mọi lượt, rút gọn), "Vi phạm" (đủ thông tin, mỗi hành vi một dòng, chung mã lượt), "Tổng hợp ca".
 
+## Giao diện (từ bản 0.20.0)
+
+- Trang chính: nút "Quét giấy tờ", số lượt, việc cần làm. Lượt đang nhập chia 4 bước: Giấy tờ, Đối chiếu, Kết quả, Vi phạm. Mã nguồn: `ma-nguon/giao-dien.js` (chỉ vẽ lại từ các ô `f_...`), khung và màu trong `ma-nguon/app.html`.
+- Máy ảnh quét chung: quét QR liên tiếp; giấy tờ không có QR thì bấm nút chụp, máy ảnh vẫn mở.
+- Hành vi chọn nhanh theo loại xe: hằng `HV_NHANH` (mã trong `hanh_vi.json` và tên ngắn). Đây là danh sách tạm chọn; nội dung lưu vào lượt luôn là nguyên văn danh mục.
+- Biểu mẫu đưa ô còn thiếu lên đầu (`gomThieu`), tự lưu khi đóng hoặc ẩn app. Lượt mới và lượt đang sửa đều có nháp, mở lại đúng bước.
+- Nền sáng, nền tối hoặc theo iPhone.
+
 ## Biên bản, quyết định (từ bản 0.19.0)
 
-- Sau khi chọn hành vi vi phạm, bấm "Lưu và lập biên bản vi phạm hành chính" để mở luôn biên bản của lượt. Các mẫu dùng chung dữ liệu và lập theo thứ tự (hàm `bmBuoc`):
+- Sau khi chọn hành vi vi phạm, bấm "Lưu, lập biên bản" để mở luôn biên bản của lượt. Các mẫu dùng chung dữ liệu và lập theo thứ tự (hàm `bmBuoc`):
   - Tạm giữ xe (có hoặc không kèm giấy tờ): biên bản vi phạm hành chính, biên bản niêm phong, quyết định tạm giữ.
   - Chỉ tạm giữ giấy tờ: biên bản vi phạm hành chính, quyết định tạm giữ.
-- Mở lại ở tab Danh sách, nút "Biên bản" của lượt có vi phạm. Mã nguồn: `ma-nguon/bieu-mau.js` (nội dung mẫu, ghi file Word), phần màn hình trong `ma-nguon/app.html`.
+- Mở lại ở mục Danh sách hoặc Việc cần làm. Mã nguồn: `ma-nguon/bieu-mau.js` (nội dung mẫu, ghi file Word), phần màn hình trong `ma-nguon/app.html`.
 - Biểu mẫu theo Nghị định 118/2021/NĐ-CP, được sửa đổi, bổ sung bởi Nghị định 68/2025/NĐ-CP và Nghị định 190/2025/NĐ-CP: Mẫu biên bản số 01, 26 và Mẫu quyết định số 20.
 - Thể thức theo Phụ lục I Nghị định 30/2020/NĐ-CP: khổ A4, lề, cỡ chữ, đường kẻ, số trang. Số trang chỉ có trong file Word, không có khi in trực tiếp từ app.
 - Ô chưa có dữ liệu in dòng chấm để ghi tay. App không tự điền giờ lập, số quyết định, thời hạn tạm giữ, quyền giải trình.
