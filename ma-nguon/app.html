@@ -645,7 +645,7 @@ h3{font-size:15px;font-weight:600;color:var(--mu);margin:18px 0 8px}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const PHIEN_BAN = "0.20.0";
+const PHIEN_BAN = "0.20.1";
 
 /* ===================== 1. LƯU TRỮ MÃ HÓA (IndexedDB + AES-GCM theo mật khẩu; mật khẩu cũ dạng mã PIN vẫn dùng được) ===================== */
 const DB_TEN = "tuantra", KHO = "luot", KHO_CFG = "cauhinh";
@@ -897,6 +897,7 @@ $("fileDm").onchange = async e => {
 $("nutXoaDm").onclick = async () => { if (!confirm("Xóa danh mục đã nạp trong app?")) return; await giaoDich(KHO_CFG, "readwrite", s => s.delete("danhmuc")); danhMuc = null; await veDmInfo(); hienBao("dmBao", "Đã xóa danh mục đã nạp.", ""); };
 /* ===================== 3. CHUYỂN TAB ===================== */
 /*GIAO_DIEN*/
+/*DIA_DANH*/
 
 /* ===================== 4. ĐỌC QR CCCD ===================== */
 /* Nội dung QR CCCD gắn chip: Số CCCD|Số CMND cũ|Họ tên|Ngày sinh ddmmyyyy|Giới tính|Nơi thường trú|Ngày cấp ddmmyyyy (một số thẻ có thêm trường sau) */
@@ -1679,7 +1680,42 @@ async function docSoDo(img, v, cao) {
   c.putImageData(d, 0, 0);
   const w = await layOcr(img);
   await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "ABCDEFGHIKLMNOPQRSTUVXYZ0123456789 " });
-  try { const r = await w.recognize(cv); return r.data.text || ""; } finally { await w.setParameters({ tessedit_char_whitelist: "" }); }
+  try { const r = await w.recognize(cv, {}, { blocks: true }); return suaSoTheoLo(cv, r.data) || r.data.text || ""; } finally { await w.setParameters({ tessedit_char_whitelist: "" }); }
+}
+/* Số in đỏ trên GPLX giấy: chữ 9 hay bị đọc thành 3 (nét trên mờ). Kiểm tra hình chữ: 3 không có lỗ kín, 9 có một lỗ ở nửa trên, 8 có hai lỗ.
+   Đếm vùng trắng kín trong khung từng chữ số (ảnh đen trắng), sửa 3 thành 9 hoặc 8 theo số lỗ. */
+function soLoChu(cv, b) {
+  const x0 = Math.max(0, b.x0), y0 = Math.max(0, b.y0), w = Math.min(cv.width, b.x1) - x0, h = Math.min(cv.height, b.y1) - y0;
+  if (w < 4 || h < 6) return null;
+  const p = cv.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, w, h).data, n = w * h, den = new Uint8Array(n);
+  let tong = 0; for (let i = 0; i < n; i++) tong += p[i * 4]; const nguong = Math.min(170, tong / n * 0.85);
+  for (let i = 0; i < n; i++) den[i] = p[i * 4] < nguong ? 1 : 0;
+  const nhan = new Int32Array(n), lo = []; let so = 0;
+  for (let i = 0; i < n; i++) {
+    if (den[i] || nhan[i]) continue; so++; const st = [i]; nhan[i] = so; let dt = 0, bien = false, sy = 0;
+    while (st.length) { const j = st.pop(), x = j % w, y = (j / w) | 0; dt++; sy += y; if (x === 0 || y === 0 || x === w - 1 || y === h - 1) bien = true;
+      for (const k of [j - 1, j + 1, j - w, j + w]) { if (k < 0 || k >= n || den[k] || nhan[k]) continue; if ((k === j - 1 && x === 0) || (k === j + 1 && x === w - 1)) continue; nhan[k] = so; st.push(k); } }
+    if (!bien && dt >= n * 0.02) lo.push({ dt, tam: sy / dt / h });
+  }
+  return lo;
+}
+/* chữ 9 nét trên mờ không thành lỗ kín: vẫn có mực ở mép trái khoảng 1/3 đến 1/2 chiều cao (nét khép vòng trên); chữ 3 để trống chỗ này */
+function coNetTraiTren(cv, b) {
+  const x0 = Math.max(0, b.x0), y0 = Math.max(0, b.y0), w = Math.min(cv.width, b.x1) - x0, h = Math.min(cv.height, b.y1) - y0;
+  if (w < 4 || h < 8) return false;
+  const p = cv.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, w, h).data, g = [];
+  for (let i = 0; i < w * h; i++) g.push(p[i * 4]);
+  const nen = g.slice().sort((a, c) => a - c)[Math.floor(g.length * 0.9)];
+  let min = 255; for (let y = Math.round(h * 0.33); y < Math.round(h * 0.47); y++) for (let x = 0; x < Math.round(w * 0.35); x++) min = Math.min(min, g[y * w + x]);
+  return min < nen * 0.45;
+}
+function suaSoTheoLo(cv, data) {
+  const kt = [];
+  for (const bl of data.blocks || []) for (const pa of bl.paragraphs || []) for (const ln of pa.lines || []) for (const wd of ln.words || []) { for (const sy of wd.symbols || []) kt.push(sy); kt.push(null); }
+  if (!kt.some(x => x && x.text === "3")) return "";
+  let doi = false;
+  const t = kt.map(sy => { if (!sy) return " "; if (sy.text !== "3") return sy.text; const lo = soLoChu(cv, sy.bbox); if (!lo) return "3"; if (lo.length >= 2) { doi = true; return "8"; } if ((lo.length === 1 && lo[0].tam < 0.55) || coNetTraiTren(cv, sy.bbox)) { doi = true; return "9"; } return "3"; }).join("").replace(/\s+/g, " ").trim();
+  return doi ? t : "";
 }
 function soGiay(t) {
   const k = String(t || "").toUpperCase().replace(/[^A-Z0-9 ]/g, " ");
@@ -1907,7 +1943,56 @@ function suaDiaChi(s) {
   /* tên tỉnh ở phần cuối: sửa theo danh sách tỉnh */
   const ph = t.split(", "), cuoi = ph[ph.length - 1], cap = /^(Tỉnh|Thành phố|TP\.?)\s+/i.exec(cuoi), ten = cap ? cuoi.slice(cap[0].length) : cuoi, tn = ph.length > 1 ? suaTinh(ten) : "";
   if (tn && khoangCach(coSo(ten), coSo(tn)) <= 2) ph[ph.length - 1] = (cap ? cap[1] + " " : "") + tn;
-  return ph.join(", ");
+  return suaDiaDanh(ph).join(", ");
+}
+/* ===== Khôi phục dấu tên tỉnh, huyện, xã theo danh mục đơn vị hành chính (dia-danh.js, trước và sau sáp nhập 01/7/2025) =====
+   Mỗi phần địa chỉ (bỏ chữ Xã, Phường, Huyện...) so với tên trong tỉnh ghi ở cuối địa chỉ, cùng gốc không dấu hoặc lệch 1 ký tự: lấy tên đúng dấu gần chữ đọc nhất.
+   Phần không phải đơn vị hành chính (thôn, tổ, khu phố) mất hết dấu: chỉ thêm dấu cho chữ có một cách viết chiếm trên 80% trong danh mục. */
+let DD = null;
+function napDiaDanh() {
+  if (DD || typeof DIA_DANH_THO !== "string") return DD;
+  DD = { tinh: [], am: new Map() };
+  let tinh = null, huyen = "";
+  const them = (ten, cap) => {
+    const g = coSo(ten); if (!g) return;
+    if (!tinh.ds.has(g)) tinh.ds.set(g, []); tinh.ds.get(g).push({ ten, huyen: cap === 2 ? ten : huyen, cap });
+    for (const w of ten.split(" ")) { const k = coSo(w); if (!k) continue; if (!DD.am.has(k)) DD.am.set(k, new Map()); const m = DD.am.get(k); m.set(w, (m.get(w) || 0) + 1); }
+  };
+  for (const l of DIA_DANH_THO.split("\n")) {
+    if (l[0] === "#") { tinh = { ten: l.slice(1).replace(/\*$/, ""), ds: new Map() }; huyen = ""; DD.tinh.push(tinh); them(tinh.ten, 1); }
+    else if (l[0] === "@") { huyen = l.slice(1); them(huyen, 2); }
+    else if (tinh) for (const x of l.split("|")) if (x) them(x, 3);
+  }
+  return DD;
+}
+const CAP_DC = /^(Xã|Phường|Thị trấn|Huyện|Quận|Thị xã|Thành phố|TP\.?|Tỉnh)\s+/i;
+function suaDiaDanh(ph) {
+  const dd = napDiaDanh(); if (!dd || ph.length < 2) return ph;
+  const tach = x => { const m = CAP_DC.exec(x); return m ? [m[0], x.slice(m[0].length)] : ["", x]; };
+  /* tỉnh: phần cuối (hoặc kề cuối) khớp tên tỉnh */
+  let cs = ph.length - 1, ts = [];
+  for (const i of [ph.length - 1, ph.length - 2]) { if (i < 0) continue; const g = coSo(tach(ph[i])[1]); ts = dd.tinh.filter(t => coSo(t.ten) === g || (g.length >= 5 && khoangCach(coSo(t.ten), g) <= 1)); if (ts.length) { cs = i; break; } }
+  if (!ts.length) return ph;
+  const coDau = ph.some(x => /[^\x00-\x7F]/.test(x));
+  let huyen = "";
+  for (let i = cs - 1; i >= 0; i--) {
+    const [dau, ten] = tach(ph[i]); if (!ten || /\d/.test(ten)) continue;
+    const g = coSo(ten); let ung = [];
+    for (const t of ts) ung.push(...(t.ds.get(g) || []));
+    if (!ung.length && g.length >= 5) for (const t of ts) for (const [k, v] of t.ds) if (Math.abs(k.length - g.length) <= 1 && khoangCach(k, g) === 1) ung.push(...v);
+    if (ung.length) {
+      if (huyen) { const u2 = ung.filter(u => u.huyen === huyen || u.cap === 2); if (u2.length) ung = u2; }
+      if (!ung.some(u => u.ten === ten)) {
+        const tot = ung.slice().sort((a, b) => khoangCachDau(a.ten, ten) - khoangCachDau(b.ten, ten))[0];
+        if (new Set(ung.filter(u => coSo(u.ten) === coSo(tot.ten)).map(u => u.ten)).size === 1 || khoangCachDau(tot.ten, ten) < Math.min(...ung.filter(u => u !== tot && u.ten !== tot.ten).map(u => khoangCachDau(u.ten, ten)).concat([99]))) ph[i] = dau + tot.ten;
+      }
+      const hd = ung.find(u => u.cap === 2 && coSo(u.ten) === coSo(tach(ph[i])[1])); if (hd) huyen = hd.ten;
+      continue;
+    }
+    /* phần thôn, xóm mất hết dấu trong địa chỉ có dấu: thêm dấu theo cách viết phổ biến */
+    if (coDau && !/[^\x00-\x7F]/.test(ten)) ph[i] = dau + ten.replace(/[A-Za-z]+/g, w => { if (!/^[A-Z][a-z]+$/.test(w)) return w; const m = dd.am.get(coSo(w)); if (!m) return w; let tong = 0, top = null; for (const [f, n] of m) { tong += n; if (!top || n > top[1]) top = [f, n]; } return tong >= 10 && top[1] / tong >= 0.8 ? top[0] : w; });
+  }
+  return ph;
 }
 /* cơ quan cấp GPLX: đọc được phần đầu (hoặc bị xuống dòng) thì ghi đủ tên */
 const CO_QUAN_CAP = ["Cục Cảnh sát giao thông", "Tổng cục Đường bộ Việt Nam", "Cục Đường bộ Việt Nam", "Sở Giao thông vận tải", "Phòng Cảnh sát giao thông", "Công an tỉnh", "Công an thành phố", "Bộ Giao thông vận tải", "Bộ Công an"];
